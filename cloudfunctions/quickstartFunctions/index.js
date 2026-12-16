@@ -1059,7 +1059,7 @@ const buildStudentHomeData = async (student, identity, options = {}) => {
     loadAllStudentDocuments("studentReminders", studentId),
   ]);
   const progress = buildProgress(syncedStudent);
-  const studentLessons = courseWorkflow.sortLessonsByNumber(lessonDocuments || [])
+  const studentLessons = courseWorkflow.sortLessonsByDate(lessonDocuments || [])
     .map(withTeacherConfirmedHomeworkState)
     .map((lesson) => withHomeworkDeadlineState(lesson));
   const homeworkLessons = studentLessons.filter(hasLessonHomework);
@@ -2387,7 +2387,7 @@ const getStudentDetail = async (event) => {
       vocabularyLibrary.levels.filter((level) => !level.isReferenceOnly).map((level) => level.id),
       vocabularySettings
     ),
-    lessons: courseWorkflow.sortLessonsByNumber(lessons)
+    lessons: courseWorkflow.sortLessonsByDate(lessons)
       .map((lesson) => courseWorkflow.withApplicableLessonDuration(lesson, student))
       .map(withTeacherConfirmedHomeworkState)
       .map((lesson) => withHomeworkDeadlineState(lesson)),
@@ -3966,8 +3966,8 @@ const listLessons = async (event) => {
   return {
     success: true,
     role: identity.role,
-    // 单个学生按节次排列；跨学生列表仍按日期。
-    data: (studentId ? courseWorkflow.sortLessonsByNumber(res.data || []) : (res.data || []))
+    // 单个学生按上课日期排列，同一天按节次；跨学生列表按日期。
+    data: (studentId ? courseWorkflow.sortLessonsByDate(res.data || []) : (res.data || []))
       .map((lesson) => lessonStudent
         ? courseWorkflow.withApplicableLessonDuration(lesson, lessonStudent)
         : lesson)

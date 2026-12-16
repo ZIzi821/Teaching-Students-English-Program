@@ -449,31 +449,18 @@ const getLessonCreatedAtMs = (lesson) => {
   return Number.isNaN(parsed) ? 0 : parsed;
 };
 
-// 同日期时，较晚建立的记录排在前面。
+// 单个学生的课程列表按上课日期从新到旧排列；补录的课按它的上课日期回到对应位置，不因建立得晚而排到最前。
+// 同一天有多节时，节次大的在前；再相同时较晚建立的在前。
 const compareLessonDateDesc = (left, right) => (
   String(right.lessonDate || "").localeCompare(String(left.lessonDate || ""))
+  || getLessonNumber(right) - getLessonNumber(left)
   || getLessonCreatedAtMs(right) - getLessonCreatedAtMs(left)
   || String(right._id || "").localeCompare(String(left._id || ""))
 );
 
-// 单个学生的课程列表按“第几节”从新到旧排列；补录的课只要节次正确，就会回到正确位置。
-// 没有节次的课（如单词陪练）按日期插入：排在第一节日期早于它的有节次课程之前。
-const sortLessonsByNumber = (lessons = []) => {
-  const source = Array.isArray(lessons) ? lessons.filter(Boolean) : [];
-  const numbered = source.filter((lesson) => getLessonNumber(lesson) > 0)
-    .sort((left, right) => getLessonNumber(right) - getLessonNumber(left) || compareLessonDateDesc(left, right));
-  const unnumbered = source.filter((lesson) => getLessonNumber(lesson) <= 0).sort(compareLessonDateDesc);
-  const result = [];
-  let pending = 0;
-  numbered.forEach((lesson) => {
-    while (pending < unnumbered.length && compareLessonDateDesc(unnumbered[pending], lesson) < 0) {
-      result.push(unnumbered[pending]);
-      pending += 1;
-    }
-    result.push(lesson);
-  });
-  return result.concat(unnumbered.slice(pending));
-};
+const sortLessonsByDate = (lessons = []) => (
+  (Array.isArray(lessons) ? lessons.filter(Boolean) : []).slice().sort(compareLessonDateDesc)
+);
 
 module.exports = {
   DAY_MS,
@@ -502,7 +489,7 @@ module.exports = {
   isLateHomeworkSubmission,
   normalizeLessonDurationMinutes,
   sortHomeworkLessons,
-  sortLessonsByNumber,
+  sortLessonsByDate,
   usesLessonDurationMinutes,
   withApplicableLessonDuration,
 };

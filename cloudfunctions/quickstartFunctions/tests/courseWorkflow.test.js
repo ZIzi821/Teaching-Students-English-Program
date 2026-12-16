@@ -283,21 +283,30 @@ assert.strictEqual(
   "teacher-returned work must take priority over an existing submission"
 );
 
-// 课程列表按节次排列：补录的第 13 节即使日期与第 12 节相同、建立时间更晚，也排在第 12 节之前；
-// 没有节次的课按日期插入。
-const orderedLessons = courseWorkflow.sortLessonsByNumber([
-  { _id: "l11", lessonNo: 11, lessonDate: "2026-10-26", createdAt: "2026-10-26T10:00:00Z" },
-  { _id: "l12", lessonNo: 12, lessonDate: "2026-11-02", createdAt: "2026-11-02T12:00:00Z" },
-  { _id: "l13", lessonNo: "13", lessonDate: "2026-11-02", createdAt: "2026-11-02T09:00:00Z" },
-  { _id: "l10", lessonNo: 10, lessonDate: "2026-10-12", createdAt: "2026-10-12T10:00:00Z" },
-  { _id: "coach", lessonNo: "", lessonDate: "2026-10-20", createdAt: "2026-10-20T10:00:00Z" },
-  { _id: "late9", lessonNo: 9, lessonDate: "2026-10-30", createdAt: "2026-10-30T10:00:00Z" },
+// 课程列表按上课日期从新到旧：12 月 16 日补录的 12 月 2 日课程排在 12 月 7 日之后，不因建立得晚而排到最前；
+// 同一天的两节按节次，节次也相同时较晚建立的在前；没有节次的课按日期插入。
+const orderedLessons = courseWorkflow.sortLessonsByDate([
+  { _id: "d07", lessonNo: 26, lessonDate: "2026-12-07", createdAt: "2026-12-07T10:00:00Z" },
+  { _id: "d14", lessonNo: 29, lessonDate: "2026-12-14", createdAt: "2026-12-14T10:00:00Z" },
+  { _id: "makeup", lessonNo: 30, lessonDate: "2026-12-02", createdAt: "2026-12-16T09:00:00Z" },
+  { _id: "d12", lessonNo: 28, lessonDate: "2026-12-12", createdAt: "2026-12-12T10:00:00Z" },
+  { _id: "d09", lessonNo: 27, lessonDate: "2026-12-09", createdAt: "2026-12-09T10:00:00Z" },
+  { _id: "sameDayLater", lessonNo: "25", lessonDate: "2026-12-01", createdAt: "2026-12-01T09:00:00Z" },
+  { _id: "sameDayEarlier", lessonNo: 24, lessonDate: "2026-12-01", createdAt: "2026-12-01T12:00:00Z" },
+  { _id: "coach", lessonNo: "", lessonDate: "2026-12-10", createdAt: "2026-12-10T10:00:00Z" },
 ]);
-assert.deepStrictEqual(orderedLessons.map((lesson) => lesson._id), ["l13", "l12", "l11", "coach", "l10", "late9"]);
-assert.deepStrictEqual(courseWorkflow.sortLessonsByNumber([]), []);
 assert.deepStrictEqual(
-  courseWorkflow.sortLessonsByNumber([{ _id: "a", lessonDate: "2026-10-01" }, { _id: "b", lessonDate: "2026-10-05" }]).map((lesson) => lesson._id),
-  ["b", "a"]
+  orderedLessons.map((lesson) => lesson._id),
+  ["d14", "d12", "coach", "d09", "d07", "makeup", "sameDayLater", "sameDayEarlier"]
+);
+assert.deepStrictEqual(courseWorkflow.sortLessonsByDate([]), []);
+assert.deepStrictEqual(
+  courseWorkflow.sortLessonsByDate([
+    { _id: "first", lessonDate: "2026-10-05", createdAt: "2026-10-05T08:00:00Z" },
+    { _id: "second", lessonDate: "2026-10-05", createdAt: "2026-10-05T09:00:00Z" },
+    { _id: "old", lessonDate: "2026-10-01" },
+  ]).map((lesson) => lesson._id),
+  ["second", "first", "old"]
 );
 
 console.log("courseWorkflow tests passed");
