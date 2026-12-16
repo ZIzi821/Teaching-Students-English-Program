@@ -462,6 +462,45 @@ const sortLessonsByDate = (lessons = []) => (
   (Array.isArray(lessons) ? lessons.filter(Boolean) : []).slice().sort(compareLessonDateDesc)
 );
 
+// 参与课次编号的课程：已有正整数课次的课；单词陪练和正在删除的课不参与。
+const getNumberedLessons = (lessons = []) => (Array.isArray(lessons) ? lessons : []).filter((lesson) => (
+  lesson
+  && lesson.deleting !== true
+  && lesson.lessonTemplateKey !== "vocabulary_coaching"
+  && getLessonNumber(lesson) > 0
+));
+
+// 课次按上课日期从早到晚编号；同一天先保留原课次顺序，再按建立时间。
+const compareLessonDateAsc = (left, right) => (
+  String(left.lessonDate || "").localeCompare(String(right.lessonDate || ""))
+  || getLessonNumber(left) - getLessonNumber(right)
+  || getLessonCreatedAtMs(left) - getLessonCreatedAtMs(right)
+  || String(left._id || "").localeCompare(String(right._id || ""))
+);
+
+// 起始课次沿用学生现有的最小课次（通常是 1；若从第 13 节开始记录，就从 13 开始）。
+const getLessonNumberBase = (numbered) => (
+  numbered.length ? Math.min(...numbered.map(getLessonNumber)) - 1 : 0
+);
+
+// 返回需要改课次的课程：[{ _id, from, to }]。补录或改日期后，后面的课次依次顺延；删除后依次前移。
+const buildLessonNumberPlan = (lessons = []) => {
+  const numbered = getNumberedLessons(lessons).slice().sort(compareLessonDateAsc);
+  const base = getLessonNumberBase(numbered);
+  return numbered
+    .map((lesson, index) => ({ _id: lesson._id, from: getLessonNumber(lesson), to: base + index + 1 }))
+    .filter((item) => item._id && item.from !== item.to);
+};
+
+// 新建课程时按所选上课日期给出的课次：排在同一天及更早课程之后。
+const suggestLessonNoForDate = (lessons = [], lessonDate = "") => {
+  const numbered = getNumberedLessons(lessons);
+  const base = numbered.length ? getLessonNumberBase(numbered) : 0;
+  const date = String(lessonDate || "").trim();
+  if (!date) return base + numbered.length + 1;
+  return base + numbered.filter((lesson) => String(lesson.lessonDate || "") <= date).length + 1;
+};
+
 module.exports = {
   DAY_MS,
   HOMEWORK_LIST_GROUPS,
@@ -490,6 +529,8 @@ module.exports = {
   normalizeLessonDurationMinutes,
   sortHomeworkLessons,
   sortLessonsByDate,
+  buildLessonNumberPlan,
+  suggestLessonNoForDate,
   usesLessonDurationMinutes,
   withApplicableLessonDuration,
 };

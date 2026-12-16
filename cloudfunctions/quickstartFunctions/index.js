@@ -648,6 +648,34 @@ const attachSyncedLessonCounts = async (students) => {
   return await Promise.all((students || []).map((student) => attachSyncedLessonCount(student)));
 };
 
+// 按上课日期重新排好学生的课次：补录、改日期或删除课程后调用。只改变化了的课程。
+const syncStudentLessonNumbers = async (studentId) => {
+  const safeStudentId = String(studentId || "").trim();
+  if (!safeStudentId) return { renumberedCount: 0 };
+  const lessons = await loadAllStudentDocuments("lessons", safeStudentId);
+  const plan = courseWorkflow.buildLessonNumberPlan(lessons);
+  for (let index = 0; index < plan.length; index += 20) {
+    await Promise.all(plan.slice(index, index + 20).map((item) => (
+      db.collection("lessons").doc(item._id).update({
+        data: {
+          lessonNo: String(item.to),
+          lessonNoUpdatedAtMs: Date.now(),
+        },
+      })
+    )));
+  }
+  return { renumberedCount: plan.length };
+};
+
+const syncStudentLessonNumbersSafely = async (studentId) => {
+  try {
+    return await syncStudentLessonNumbers(studentId);
+  } catch (err) {
+    console.error("sync lesson numbers failed", studentId, err);
+    return { renumberedCount: 0, failed: true };
+  }
+};
+
 const syncStudentCompletedLessonCount = async (studentId) => {
   const { recordedLessonCount, recordedLessonMinutes } = await getStudentLessonMetrics(studentId);
   const studentRes = await db.collection("students").doc(studentId).get();
@@ -4081,6 +4109,7 @@ const getNextLessonNo = async (event) => {
 
   let maxLessonNo = 0;
   let previousLesson = null;
+  const allLessons = [];
   const requestedTemplateKey = LESSON_TEMPLATE_KEYS.includes(data.lessonTemplateKey)
     ? data.lessonTemplateKey
     : "";
@@ -4090,6 +4119,7 @@ const getNextLessonNo = async (event) => {
   for (let skip = 0; skip < countRes.total; skip += pageSize) {
     const res = await lessonsQuery.skip(skip).limit(pageSize).get();
     (res.data || []).forEach((lesson) => {
+      allLessons.push(lesson);
       const lessonNo = toLessonNoInteger(lesson.lessonNo);
       if (lessonNo && lessonNo > maxLessonNo) {
         maxLessonNo = lessonNo;
@@ -4116,10 +4146,16 @@ const getNextLessonNo = async (event) => {
     });
   }
 
+  // 课次按上课日期排列：选了较早的日期时，建议的课次插在中间，保存后后面的课次自动顺延。
+  const requestedLessonDate = /^\d{4}-\d{2}-\d{2}$/.test(String(data.lessonDate || "")) ? String(data.lessonDate) : "";
+  const nextLessonNo = requestedLessonDate
+    ? courseWorkflow.suggestLessonNoForDate(allLessons, requestedLessonDate)
+    : maxLessonNo + 1;
   return {
     success: true,
     maxLessonNo,
-    nextLessonNo: maxLessonNo + 1,
+    nextLessonNo,
+    insertsBeforeLaterLessons: nextLessonNo <= maxLessonNo,
     hasHistory: Boolean(maxLessonNo > 0 || previousLesson),
     previousLesson: buildPreviousLessonReference(previousLesson, studentRes.data),
   };
@@ -4584,6 +4620,9 @@ const addLesson = async (event) => {
     await transaction.collection("lessons").doc(lessonId).set({ data: lessonData });
     return { created: true };
   });
+  const lessonNumbers = saved.created
+    ? await syncStudentLessonNumbersSafely(lessonPayload.studentId)
+    : { renumberedCount: 0 };
   let completedLessonCount;
   try {
     completedLessonCount = await syncStudentCompletedLessonCount(lessonPayload.studentId);
@@ -4595,6 +4634,7 @@ const addLesson = async (event) => {
     success: true,
     created: saved.created,
     completedLessonCount,
+    renumberedLessonCount: lessonNumbers.renumberedCount,
   };
 };
 
@@ -4742,7 +4782,16 @@ const updateLessonWorkspace = async (event) => {
       console.error("sync lesson count after course type update failed", err);
     }
   }
-  return { success: true, lessonId, workspace, ...saved, completedLessonCount };
+  // 每次保存都核对一遍课次（只改顺序不对的课），旧数据也能在下次保存时排好。
+  const lessonNumbers = await syncStudentLessonNumbersSafely(saved.studentId);
+  return {
+    success: true,
+    lessonId,
+    workspace,
+    ...saved,
+    completedLessonCount,
+    renumberedLessonCount: lessonNumbers.renumberedCount,
+  };
 };
 
 const loadAllLessonDocuments = async (collectionName, lessonId) => {
@@ -4891,6 +4940,7 @@ const deleteLesson = async (event) => {
     },
   });
 
+  await syncStudentLessonNumbersSafely(lesson.studentId);
   let completedLessonCount;
   try {
     completedLessonCount = await syncStudentCompletedLessonCount(lesson.studentId);

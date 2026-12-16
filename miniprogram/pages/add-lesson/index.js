@@ -294,6 +294,7 @@ Page({
         data: {
           studentId: student._id,
           lessonTemplateKey: this.data.form.lessonTemplateKey,
+          lessonDate: this.data.form.lessonDate,
         },
       })
       .then((res) => {
@@ -308,9 +309,11 @@ Page({
         }
 
         const nextLessonNo = result.nextLessonNo || 1;
-        const lessonNoTip = result.hasHistory
-          ? `上次是第 ${result.maxLessonNo} 节，本次可填第 ${nextLessonNo} 节`
-          : "还没有课程记录，可从第 1 节开始";
+        const lessonNoTip = !result.hasHistory
+          ? "还没有课程记录，可从第 1 节开始"
+          : result.insertsBeforeLaterLessons
+            ? `按上课日期是第 ${nextLessonNo} 节，保存后之后的课次自动顺延`
+            : `上次是第 ${result.maxLessonNo} 节，本次是第 ${nextLessonNo} 节`;
         const previousLessonReference = result.previousLesson || null;
         const updates = {
           lessonNoTip,
@@ -346,7 +349,10 @@ Page({
   onDateChange(e) {
     this.setData({
       "form.lessonDate": e.detail.value,
-    }, () => this.checkKetWeeklyStatus());
+    }, () => {
+      this.checkKetWeeklyStatus();
+      this.updateLessonNoSuggestion();
+    });
   },
 
   onInstitutionCourseChange(e) {

@@ -309,4 +309,50 @@ assert.deepStrictEqual(
   ["second", "first", "old"]
 );
 
+// 课次按上课日期编号：12-02 补录的课（建立时拿到第 30 节）应变成第 26 节，12-07 起依次顺延。
+const renumberSource = [
+  { _id: "d01", lessonNo: "25", lessonDate: "2026-12-01" },
+  { _id: "d07", lessonNo: "26", lessonDate: "2026-12-07" },
+  { _id: "d09", lessonNo: "27", lessonDate: "2026-12-09" },
+  { _id: "d12", lessonNo: "28", lessonDate: "2026-12-12" },
+  { _id: "d14", lessonNo: "29", lessonDate: "2026-12-14" },
+  { _id: "makeup", lessonNo: "30", lessonDate: "2026-12-02", createdAt: "2026-12-16T09:00:00Z" },
+  { _id: "coach", lessonNo: "", lessonDate: "2026-12-03", lessonTemplateKey: "vocabulary_coaching" },
+];
+assert.deepStrictEqual(courseWorkflow.buildLessonNumberPlan(renumberSource), [
+  { _id: "makeup", from: 30, to: 26 },
+  { _id: "d07", from: 26, to: 27 },
+  { _id: "d09", from: 27, to: 28 },
+  { _id: "d12", from: 28, to: 29 },
+  { _id: "d14", from: 29, to: 30 },
+]);
+const renumbered = renumberSource.map((lesson) => {
+  const change = courseWorkflow.buildLessonNumberPlan(renumberSource).find((item) => item._id === lesson._id);
+  return change ? Object.assign({}, lesson, { lessonNo: String(change.to) }) : lesson;
+});
+assert.deepStrictEqual(courseWorkflow.buildLessonNumberPlan(renumbered), [], "a second pass must change nothing");
+
+// 编号从学生现有的最小课次开始；删除中间一节后后面的课次前移。
+assert.deepStrictEqual(courseWorkflow.buildLessonNumberPlan([
+  { _id: "a", lessonNo: 13, lessonDate: "2026-09-01" },
+  { _id: "c", lessonNo: 15, lessonDate: "2026-09-15" },
+]), [{ _id: "c", from: 15, to: 14 }]);
+// 同一天两节保留老师原来的先后顺序。
+assert.deepStrictEqual(courseWorkflow.buildLessonNumberPlan([
+  { _id: "second", lessonNo: 2, lessonDate: "2026-09-01", createdAt: "2026-09-01T08:00:00Z" },
+  { _id: "first", lessonNo: 1, lessonDate: "2026-09-01", createdAt: "2026-09-01T09:00:00Z" },
+]), []);
+// 正在删除的课和没有课次的旧课不参与编号。
+assert.deepStrictEqual(courseWorkflow.buildLessonNumberPlan([
+  { _id: "gone", lessonNo: 1, lessonDate: "2026-08-01", deleting: true },
+  { _id: "legacy", lessonNo: "", lessonDate: "2026-08-02" },
+  { _id: "b", lessonNo: 2, lessonDate: "2026-08-03" },
+]), []);
+
+// 新建课程的课次建议按所选日期插入。
+assert.strictEqual(courseWorkflow.suggestLessonNoForDate(renumbered, "2026-12-16"), 31);
+assert.strictEqual(courseWorkflow.suggestLessonNoForDate(renumbered, "2026-12-08"), 28);
+assert.strictEqual(courseWorkflow.suggestLessonNoForDate(renumbered, "2026-11-30"), 25);
+assert.strictEqual(courseWorkflow.suggestLessonNoForDate([], "2026-12-08"), 1);
+
 console.log("courseWorkflow tests passed");
