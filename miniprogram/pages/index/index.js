@@ -512,6 +512,11 @@ Page({
     });
   },
 
+  goMistakePhotos() {
+    if (!this.data.mistakeLearningEnabled) return;
+    wx.navigateTo({ url: this.withPreviewParams("/mistake-photos/pages/upload/index") });
+  },
+
   goHomeworkTasks() {
     const student = this.data.currentStudent;
     if (!student || !student._id) return;

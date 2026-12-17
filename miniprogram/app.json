@@ -78,6 +78,14 @@
         "pages/learning-radar/index",
         "pages/memory-evaluation/index"
       ]
+    },
+    {
+      "name": "mistakePhotos",
+      "root": "mistake-photos",
+      "pages": [
+        "pages/upload/index",
+        "pages/manage/index"
+      ]
     }
   ],
   "window": {

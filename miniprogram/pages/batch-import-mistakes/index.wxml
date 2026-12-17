@@ -1,25 +1,20 @@
 <view class="page">
-  <view class="card lesson-card" wx:if="{{lesson}}">
-    <view class="eyebrow">本次导入课程</view>
-    <view class="title">{{lesson.title}}</view>
-    <view class="meta">{{lesson.lessonDate}}</view>
+  <view class="card lesson-card">
+    <view class="eyebrow">错题放进哪节课</view>
+    <picker wx:if="{{lessons.length}}" mode="selector" range="{{lessons}}" range-key="label" value="{{lessonIndex}}" bindchange="onLessonChange">
+      <view class="lesson-picker">
+        <view class="title">{{lesson.title}}</view>
+        <view class="meta">{{lesson.lessonDate}} · 点这里换一节课</view>
+      </view>
+    </picker>
+    <view class="meta" wx:elif="{{lessonsLoading}}">正在读取课程…</view>
+    <view class="hint">期末或校内考试的错题，可以放进最近一节课，导出错题时会按这节课归类。</view>
   </view>
 
   <view class="card message-card" wx:if="{{message}}">{{message}}</view>
 
-  <view class="card computer-import-card" wx:if="{{isDevTools}}">
-    <view class="computer-import-badge">推荐方式</view>
-    <view class="section-title">从电脑读取错题 JSON</view>
-    <view class="hint">先启动电脑导入助手并选择 JSON，再点击下面按钮。导入内容使用完整文字 JSON。</view>
-    <view class="computer-import-btn {{localBridgeLoading ? 'disabled-btn' : ''}}" bindtap="loadFromComputer">
-      {{localBridgeLoading ? '正在从电脑读取...' : '从电脑导入'}}
-    </view>
-    <view class="local-bridge-status" wx:if="{{localBridgeProgressText}}">{{localBridgeProgressText}}</view>
-    <view class="local-bridge-error" wx:if="{{localBridgeError}}">{{localBridgeError}}</view>
-  </view>
-
   <view class="card">
-    <view class="section-title">{{isDevTools ? '其他导入方式：选择或粘贴错题 JSON' : '选择或粘贴错题 JSON'}}</view>
+    <view class="section-title">选择或粘贴错题 JSON</view>
     <view class="hint">每道错题必须包含完整的 questionText；长文章、整组小题和全部选项要放在同一条记录中。</view>
     <view class="file-row">
       <view class="ghost-btn compact-btn" bindtap="chooseJsonFile">从微信聊天选择 JSON</view>

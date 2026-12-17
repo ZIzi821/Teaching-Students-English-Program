@@ -8,7 +8,6 @@ const scanTargets = [
   path.join(root, "cloudfunctions", "quickstartFunctions"),
   path.join(root, "cloudfunctions", "lessonReminder"),
   path.join(root, "tools", "local-material-uploader"),
-  path.join(root, "tools", "local-mistake-importer"),
 ];
 const allowedExtensions = new Set([".js", ".json", ".wxml", ".html"]);
 const skippedDirectories = new Set(["node_modules", "tests"]);

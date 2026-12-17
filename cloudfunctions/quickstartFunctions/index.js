@@ -17,6 +17,7 @@ const followReading = require("./followReading");
 const { createFollowReadingService } = require("./followReadingService");
 const promptReading = require("./promptReading");
 const { createPromptReadingService } = require("./promptReadingService");
+const { createMistakePhotoService } = require("./mistakePhotoService");
 const RECORDING_TASK_TYPES = ["follow_reading", "prompt_reading", "ket_official", "ket_mock"];
 // 这些类型必须在专门页面按流程提交，不能走单条录音接口。
 const FLOW_RECORDING_TASK_TYPES = ["ket_mock", "follow_reading", "prompt_reading"];
@@ -59,6 +60,8 @@ const COLLECTIONS = [
   "pkChallengeProfiles",
   "scheduleEvents",
   "mistakeExports",
+  "mistakePhotos",
+  "mistakePhotoExports",
   "systemLocks",
 ];
 const VOCABULARY_DAY_MS = 24 * 60 * 60 * 1000;
@@ -6346,6 +6349,18 @@ const followReadingService = createFollowReadingService({
   getOptionalTransactionDocument,
 });
 
+const mistakePhotoService = createMistakePhotoService({
+  db,
+  cloud,
+  checkImageFile,
+  createError,
+  createOneCollection,
+  deleteUnsafeFiles,
+  ensureMistakeLearningAccess,
+  ensureTeacher,
+  getIdentity,
+});
+
 const promptReadingService = createPromptReadingService({
   db,
   cloud,
@@ -6578,6 +6593,16 @@ exports.main = async (event) => {
         return await reviewLessonRecording(event);
       case "reviewLessonRecordingBatch":
         return await reviewLessonRecordingBatch(event);
+      case "submitMistakePhotos":
+        return await mistakePhotoService.submitPhotos(event);
+      case "listMistakePhotos":
+        return await mistakePhotoService.listPhotos(event);
+      case "deleteMistakePhotos":
+        return await mistakePhotoService.deletePhotos(event);
+      case "markMistakePhotosOrganized":
+        return await mistakePhotoService.markOrganized(event);
+      case "exportMistakePhotosZip":
+        return await mistakePhotoService.exportZip(event);
       case "getPromptReadingPractice":
         return await promptReadingService.getPractice(event);
       case "submitPromptReadingBatch":

@@ -125,6 +125,8 @@
             <view class="rank-count">{{item.count}}</view>
           </view>
         </view>
+        <view class="text-link" wx:if="{{isTeacher}}" bindtap="goMistakePhotos">家长上传的错题照片 →</view>
+        <view class="text-link" wx:if="{{isTeacher}}" bindtap="goBatchImportMistakes">批量导入整理好的错题 →</view>
         <view class="text-link" wx:if="{{isTeacher}}" bindtap="goMistakeExport">导出错题汇总 →</view>
       </view>
 

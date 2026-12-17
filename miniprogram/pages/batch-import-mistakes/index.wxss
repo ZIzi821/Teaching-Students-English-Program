@@ -2,52 +2,12 @@
   background: var(--accent-soft);
 }
 
-.computer-import-card {
-  border: 2rpx solid var(--accent-line);
-  background: var(--accent-soft);
-}
-
-.computer-import-badge {
-  display: inline-flex;
-  margin-bottom: 12rpx;
-  padding: 7rpx 16rpx;
-  border-radius: 999rpx;
-  color: var(--accent);
-  background: var(--accent-soft);
-  font-size: 24rpx;
-  font-weight: 600;
-}
-
-.computer-import-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 78rpx;
+.lesson-picker {
+  margin-top: 8rpx;
+  padding: 16rpx 20rpx;
+  border: 1rpx solid var(--accent-line);
   border-radius: 16rpx;
-  color: var(--on-fill);
-  background: var(--accent);
-  font-size: 30rpx;
-  font-weight: 600;
-}
-
-.local-bridge-status,
-.local-bridge-error {
-  margin-top: 18rpx;
-  padding: 16rpx 18rpx;
-  border-radius: 16rpx;
-  font-size: 26rpx;
-  line-height: 1.55;
-  overflow-wrap: anywhere;
-}
-
-.local-bridge-status {
-  color: var(--accent);
-  background: rgba(255, 255, 255, 0.72);
-}
-
-.local-bridge-error {
-  color: var(--danger);
-  background: var(--danger-soft);
+  background: var(--surface);
 }
 
 .eyebrow,

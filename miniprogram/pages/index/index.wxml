@@ -87,6 +87,7 @@
         </view>
         <view class="ui-row home-link" wx:if="{{englishCourseEnabled}}" hover-class="ui-pressed" bindtap="goHomeworkTasks">全部课后任务</view>
         <view class="ui-row home-link" wx:if="{{mistakeLearningEnabled}}" hover-class="ui-pressed" bindtap="goMistakeReview">错题复习 · {{stats.mistakeCount}} 题</view>
+        <view class="ui-row home-link" wx:if="{{mistakeLearningEnabled}}" hover-class="ui-pressed" bindtap="goMistakePhotos">拍错题上传</view>
         <view class="ui-row home-link" wx:if="{{currentStudent.vocabularyEnabled}}" hover-class="ui-pressed" bindtap="goVocabulary">单词学习记录</view>
         <view class="ui-row home-link" wx:if="{{currentStudent.frenchLearningEnabled}}" hover-class="ui-pressed" bindtap="goFrenchLearning">法语学习</view>
       </view>

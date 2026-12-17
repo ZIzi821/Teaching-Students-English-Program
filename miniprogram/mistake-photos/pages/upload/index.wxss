@@ -1,0 +1,36 @@
+.photo-page { padding-bottom: 48rpx; }
+.state-card { margin-top: 48rpx; padding: 40rpx 30rpx; color: var(--ink-2); font-size: 30rpx; text-align: center; }
+.state-title { color: var(--ink); font-size: 34rpx; font-weight: 600; }
+.state-copy { margin-top: 12rpx; color: var(--ink-2); font-size: 26rpx; line-height: 1.6; }
+.state-action { margin-top: 24rpx; }
+
+.hero { margin: 8rpx 4rpx 24rpx; }
+.hero-title { color: var(--ink); font-size: 44rpx; font-weight: 600; }
+.hero-copy { margin-top: 8rpx; color: var(--ink-2); font-size: 26rpx; line-height: 1.6; }
+
+.upload-card { padding: 28rpx; }
+.tips { padding: 16rpx 20rpx; border-radius: 16rpx; color: var(--ink-2); background: var(--surface-2); font-size: 26rpx; line-height: 1.7; }
+.selected-grid, .photo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12rpx; margin-top: 20rpx; }
+.selected-item { position: relative; }
+.selected-image { display: block; width: 100%; height: 200rpx; border-radius: 12rpx; background: var(--surface-2); }
+.selected-remove { position: absolute; top: 8rpx; right: 8rpx; display: flex; width: 44rpx; height: 44rpx; align-items: center; justify-content: center; border-radius: 50%; color: var(--on-fill); background: var(--danger); font-size: 30rpx; }
+.choose-btn { margin-top: 20rpx; }
+.note-input { box-sizing: border-box; width: 100%; height: 88rpx; margin-top: 20rpx; padding: 0 24rpx; border: 1rpx solid var(--line-strong); border-radius: 16rpx; background: var(--surface); font-size: 30rpx; line-height: 88rpx; }
+.upload-text { margin-top: 16rpx; color: var(--accent); font-size: 26rpx; text-align: center; }
+.submit-btn { margin-top: 20rpx; }
+.disabled-btn { opacity: 0.6; }
+.preview-note { padding: 20rpx 24rpx; color: var(--ink-2); font-size: 26rpx; line-height: 1.6; }
+
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16rpx; margin: 32rpx 4rpx 8rpx; }
+.section-title { color: var(--ink); font-size: 34rpx; font-weight: 600; }
+.section-meta { color: var(--ink-3); font-size: 24rpx; }
+.empty { padding: 40rpx 0; color: var(--ink-3); font-size: 26rpx; text-align: center; }
+.date-group { margin-top: 20rpx; }
+.date-label { color: var(--ink-2); font-size: 26rpx; font-weight: 600; }
+.photo-item { min-width: 0; }
+.photo-image { display: block; width: 100%; height: 200rpx; border-radius: 12rpx; background: var(--surface-2); }
+.photo-status { margin-top: 8rpx; color: var(--warn); font-size: 24rpx; }
+.photo-status-done { color: var(--accent); }
+.photo-note { margin-top: 4rpx; overflow: hidden; color: var(--ink-3); font-size: 24rpx; text-overflow: ellipsis; white-space: nowrap; }
+.photo-delete { margin-top: 4rpx; color: var(--danger); font-size: 24rpx; }
+.retention-note { margin-top: 32rpx; color: var(--ink-3); font-size: 24rpx; line-height: 1.6; text-align: center; }

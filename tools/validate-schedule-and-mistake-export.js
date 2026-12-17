@@ -25,7 +25,6 @@ const addMistakeWxml = read("miniprogram/pages/add-mistake/index.wxml");
 const mistakeDetailWxml = read("miniprogram/pages/mistake-detail/index.wxml");
 const batchMistakeJs = read("miniprogram/pages/batch-import-mistakes/index.js");
 const batchMistakeWxml = read("miniprogram/pages/batch-import-mistakes/index.wxml");
-const localMistakeServer = read("tools/local-mistake-importer/server.js");
 const studentDetailJs = read("miniprogram/pages/student-detail/index.js");
 const studentDetailWxml = read("miniprogram/pages/student-detail/index.wxml");
 const lessonTemplates = require(path.join(root, "miniprogram", "utils", "lessonTemplates"));
@@ -117,7 +116,8 @@ assert(!backend.includes('case "checkUploadedImage"') && !backend.includes("engl
 assert(!addMistakeJs.includes("chooseImage") && !addMistakeWxml.includes("题目图片"), "Direct mistake entry still uploads images");
 assert(!mistakeDetailWxml.includes("questionImage") && !mistakeDetailWxml.includes("对应截图"), "Mistake detail still renders linked images");
 assert(!batchMistakeJs.includes("chooseImages") && !batchMistakeJs.includes("sourceImageName") && !batchMistakeWxml.includes("选择题目截图"), "Batch mistake import still accepts images");
-assert(!localMistakeServer.includes('pathname === "/api/image"'), "Local mistake importer still serves image data");
+assert(!fs.existsSync(path.join(root, "tools", "local-mistake-importer")), "The removed local mistake importer is back");
+assert(!batchMistakeJs.includes("127.0.0.1") && !batchMistakeJs.includes("LOCAL_BRIDGE"), "Batch mistake import still talks to a local helper");
 assert(mistakeDocx.includes("第一部分：错题题目") && mistakeDocx.includes("第二部分：答案与解析"), "DOCX does not separate questions from answers");
 assert(mistakeMarkdown.includes("第一部分：错题题目") && mistakeMarkdown.includes("第二部分：答案与解析"), "Markdown does not separate questions from answers");
 assert(mistakePageJs.includes("showMenu: true"), "Generated DOCX cannot be forwarded or saved from WeChat");

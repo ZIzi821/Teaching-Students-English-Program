@@ -413,6 +413,22 @@ Page({
     wx.navigateTo({ url });
   },
 
+  goMistakePhotos() {
+    const student = this.data.student;
+    if (!this.data.isTeacher || !student || !student._id) return;
+    wx.navigateTo({
+      url: "/mistake-photos/pages/manage/index?studentId=" + encodeURIComponent(student._id),
+    });
+  },
+
+  goBatchImportMistakes() {
+    const student = this.data.student;
+    if (!this.data.isTeacher || !student || !student._id) return;
+    wx.navigateTo({
+      url: "/pages/batch-import-mistakes/index?studentId=" + encodeURIComponent(student._id),
+    });
+  },
+
   goMistakeExport() {
     const student = this.data.student;
     if (!this.data.isTeacher || !student || !student._id) return;

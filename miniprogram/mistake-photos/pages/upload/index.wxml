@@ -1,0 +1,56 @@
+<view class="page photo-page">
+  <teacher-preview-banner wx:if="{{isTeacherPreview}}"></teacher-preview-banner>
+
+  <view class="card state-card" wx:if="{{state === 'loading'}}">正在读取错题照片…</view>
+
+  <view class="card state-card" wx:elif="{{state === 'error'}}">
+    <view class="state-title">请重新加载</view>
+    <view class="state-copy">{{message}}</view>
+    <view class="primary-btn state-action" bindtap="loadPhotos">重新加载</view>
+  </view>
+
+  <block wx:else>
+    <view class="hero">
+      <view class="hero-title">拍错题</view>
+      <view class="hero-copy">把做错的题拍下来上传，老师会整理进{{student.name}}的错题本。</view>
+    </view>
+
+    <view class="card upload-card" wx:if="{{canUpload}}">
+      <view class="tips">
+        <view>· 一张照片拍一页或几道题，题目和选项要拍完整、拍清楚</view>
+        <view>· 能看到孩子写的答案更好，老师会据此判断错因</view>
+        <view>· 一次最多 {{maxPhotos}} 张，可以拍照，也可以从相册选</view>
+      </view>
+      <view class="selected-grid" wx:if="{{selected.length}}">
+        <view class="selected-item" wx:for="{{selected}}" wx:key="*this">
+          <image class="selected-image" src="{{item}}" mode="aspectFill" data-index="{{index}}" bindtap="previewSelected"></image>
+          <view class="selected-remove" data-index="{{index}}" catchtap="removeSelected">×</view>
+        </view>
+      </view>
+      <view class="ghost-btn choose-btn" wx:if="{{maxPhotos > selected.length}}" bindtap="choosePhotos">{{selected.length ? '继续添加照片' : '拍照或从相册选'}}</view>
+      <input class="note-input" wx:if="{{selected.length}}" maxlength="100" placeholder="备注（可不填），例如：期中卷第 2 页" value="{{note}}" bindinput="onNoteInput" />
+      <view class="upload-text" wx:if="{{uploadText}}">{{uploadText}}</view>
+      <view class="primary-btn submit-btn {{uploading ? 'disabled-btn' : ''}}" wx:if="{{selected.length}}" bindtap="submitPhotos">{{uploading ? '正在上传…' : '上传 ' + selected.length + ' 张'}}</view>
+    </view>
+
+    <view class="card preview-note" wx:if="{{isTeacherPreview}}">教师预览可以查看学生上传的照片；上传和删除由学生或家长完成。</view>
+
+    <view class="section-head">
+      <view class="section-title">已上传</view>
+      <view class="section-meta">等老师整理 {{pendingCount}} 张 · 已整理 {{organizedCount}} 张</view>
+    </view>
+    <view class="empty" wx:if="{{!groups.length}}">还没有上传照片。</view>
+    <view class="date-group" wx:for="{{groups}}" wx:key="date" wx:for-item="group">
+      <view class="date-label">{{group.date}}</view>
+      <view class="photo-grid">
+        <view class="photo-item" wx:for="{{group.photos}}" wx:key="_id" wx:for-item="photo">
+          <image class="photo-image" src="{{photo.previewUrl}}" mode="aspectFill" data-url="{{photo.previewUrl}}" bindtap="previewPhoto"></image>
+          <view class="photo-status {{photo.status === 'organized' ? 'photo-status-done' : ''}}">{{photo.status === 'organized' ? '已整理 · ' + photo.daysUntilDeletion + ' 天后删除' : '等老师整理'}}</view>
+          <view class="photo-note" wx:if="{{photo.note}}">{{photo.note}}</view>
+          <view class="photo-delete" wx:if="{{canUpload && photo.status !== 'organized'}}" data-id="{{photo._id}}" bindtap="deletePhoto">删除</view>
+        </view>
+      </view>
+    </view>
+    <view class="retention-note">老师整理完的照片保留 {{retentionDays}} 天后自动删除，整理好的错题一直保留在错题本里。</view>
+  </block>
+</view>

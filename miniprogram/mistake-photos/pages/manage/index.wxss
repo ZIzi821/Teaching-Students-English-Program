@@ -1,0 +1,50 @@
+.manage-page { padding-bottom: 260rpx; }
+.state-card { margin-top: 48rpx; padding: 40rpx 30rpx; color: var(--ink-2); font-size: 30rpx; text-align: center; }
+.state-title { color: var(--ink); font-size: 34rpx; font-weight: 600; }
+.state-copy { margin-top: 12rpx; color: var(--ink-2); font-size: 26rpx; line-height: 1.6; }
+.state-action { margin-top: 24rpx; }
+
+.hero { margin: 8rpx 4rpx 20rpx; }
+.hero-title { color: var(--ink); font-size: 34rpx; font-weight: 600; }
+.hero-copy { margin-top: 8rpx; color: var(--ink-2); font-size: 26rpx; line-height: 1.6; }
+
+.import-row { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; padding: 24rpx 28rpx; border: 1rpx solid var(--accent-line); border-radius: 16rpx; background: var(--accent-soft); }
+.import-title { color: var(--accent); font-size: 30rpx; font-weight: 600; }
+.import-note { margin-top: 4rpx; color: var(--ink-2); font-size: 24rpx; }
+.import-arrow { color: var(--accent); font-size: 44rpx; }
+
+.filter-row { display: flex; align-items: center; gap: 12rpx; margin: 24rpx 0 8rpx; }
+.filter { padding: 10rpx 24rpx; border: 1rpx solid var(--line-strong); border-radius: 999rpx; color: var(--ink-2); background: var(--surface); font-size: 26rpx; }
+.filter-active { border-color: var(--accent); color: var(--on-fill); background: var(--accent); }
+.select-all { margin-left: auto; color: var(--accent); font-size: 26rpx; font-weight: 500; }
+
+.export-card { margin-top: 16rpx; padding: 20rpx 24rpx; border-radius: 16rpx; background: var(--info-soft); }
+.export-title { color: var(--ink); font-size: 26rpx; font-weight: 600; }
+.export-copy { margin-top: 4rpx; color: var(--ink-2); font-size: 24rpx; line-height: 1.6; word-break: break-all; }
+.export-link { margin-top: 8rpx; color: var(--info); font-size: 26rpx; font-weight: 500; }
+
+.empty { padding: 48rpx 0; color: var(--ink-3); font-size: 26rpx; text-align: center; }
+.date-group { margin-top: 24rpx; }
+.date-head { display: flex; align-items: center; justify-content: space-between; }
+.date-label { color: var(--ink-2); font-size: 26rpx; font-weight: 600; }
+.date-select { color: var(--accent); font-size: 24rpx; }
+.photo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12rpx; margin-top: 12rpx; }
+.photo-item { position: relative; min-width: 0; padding: 4rpx; border: 4rpx solid transparent; border-radius: 16rpx; }
+.photo-selected { border-color: var(--accent); background: var(--accent-soft); }
+.photo-image { display: block; width: 100%; height: 200rpx; border-radius: 12rpx; background: var(--surface-2); }
+.photo-check { position: absolute; top: 12rpx; right: 12rpx; display: flex; width: 44rpx; height: 44rpx; box-sizing: border-box; align-items: center; justify-content: center; border: 2rpx solid var(--surface); border-radius: 50%; color: var(--on-fill); background: var(--line-strong); font-size: 26rpx; }
+.photo-selected .photo-check { background: var(--accent); }
+.photo-meta { display: flex; align-items: center; justify-content: space-between; margin-top: 8rpx; }
+.photo-status { color: var(--warn); font-size: 24rpx; }
+.photo-status-done { color: var(--accent); }
+.photo-view { color: var(--info); font-size: 24rpx; }
+.photo-note { margin-top: 4rpx; overflow: hidden; color: var(--ink-3); font-size: 24rpx; text-overflow: ellipsis; white-space: nowrap; }
+.retention-note { margin-top: 32rpx; color: var(--ink-3); font-size: 24rpx; line-height: 1.6; text-align: center; }
+
+.action-bar { position: fixed; right: 0; bottom: 0; left: 0; padding: 20rpx 24rpx calc(20rpx + env(safe-area-inset-bottom)); border-top: 1rpx solid var(--line); background: var(--surface); }
+.action-count { color: var(--ink-2); font-size: 26rpx; }
+.action-buttons { display: flex; flex-wrap: wrap; gap: 12rpx; margin-top: 12rpx; }
+.action-btn { flex: 1; min-width: 150rpx; padding: 18rpx 8rpx; border: 1rpx solid var(--line-strong); border-radius: 16rpx; color: var(--accent); background: var(--surface); font-size: 26rpx; font-weight: 500; text-align: center; }
+.action-primary { border-color: var(--accent); color: var(--on-fill); background: var(--accent); }
+.action-danger { color: var(--danger); }
+.action-off { opacity: 0.5; }

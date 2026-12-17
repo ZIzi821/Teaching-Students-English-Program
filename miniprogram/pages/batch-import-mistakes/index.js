@@ -1,7 +1,4 @@
 const { callCloud } = require("../../utils/cloud");
-const LOCAL_BRIDGE_ORIGIN = "http://127.0.0.1:3210";
-const LOCAL_BRIDGE_PROTOCOL_VERSION = 2;
-const LOCAL_BRIDGE_TOKEN = "8393a7c9ed00a70b5cb76a3b466dfb1a198e73a8a9393a3f";
 const IMPORT_CHUNK_SIZE = 5;
 const IMPORT_TRANSACTION_RETRY_DELAYS_MS = [800, 1600];
 
@@ -10,6 +7,9 @@ Page({
     lessonId: "",
     studentId: "",
     lesson: null,
+    lessons: [],
+    lessonIndex: 0,
+    lessonsLoading: true,
     importText: "",
     jsonFileName: "",
     jsonValid: false,
@@ -20,46 +20,55 @@ Page({
     progressText: "",
     importedItemCount: 0,
     importTotalCount: 0,
-    isDevTools: false,
-    localBridgeLoading: false,
-    localBridgeProgressText: "",
-    localBridgeError: "",
     message: "",
     importing: false,
   },
 
+  // 从课程页进入时默认选中那节课；从学生详情或错题照片页进入时默认选中最近一节课。
   onLoad(options) {
-    this.localBridgeVersion = "";
     this.setData({
       lessonId: options.lessonId || "",
       studentId: options.studentId || "",
-      isDevTools: this.isDevToolsEnvironment(),
     });
-    this.loadLesson();
+    this.loadLessons();
   },
 
-  isDevToolsEnvironment() {
-    try {
-      const deviceInfo = typeof wx.getDeviceInfo === "function" ? wx.getDeviceInfo() : wx.getSystemInfoSync();
-      return String((deviceInfo && deviceInfo.platform) || "").toLowerCase() === "devtools";
-    } catch (err) {
-      console.error("detect devtools failed", err);
-      return false;
+  loadLessons() {
+    if (!this.data.studentId) {
+      this.setData({ lessonsLoading: false, message: "学生信息不完整，请返回后重试" });
+      return;
     }
-  },
-
-  loadLesson() {
-    callCloud({ type: "getLessonDetail", data: { lessonId: this.data.lessonId } }).then((res) => {
+    callCloud({ type: "listLessons", data: { studentId: this.data.studentId } }).then((res) => {
       const result = res.result || {};
-      if (!result.success) {
-        this.setData({ message: result.message || "课程读取失败" });
-        return;
-      }
-      this.setData({ lesson: result.lesson, message: "" });
+      if (!result.success) throw new Error(result.message || "课程读取失败");
+      const lessons = (result.data || []).map((lesson) => ({
+        _id: lesson._id,
+        title: lesson.title || "英语课",
+        lessonDate: lesson.lessonDate || "",
+        label: [lesson.lessonDate, lesson.lessonNo ? `第 ${lesson.lessonNo} 节` : "", lesson.title].filter(Boolean).join(" · "),
+      }));
+      const matchedIndex = lessons.findIndex((lesson) => lesson._id === this.data.lessonId);
+      const lessonIndex = matchedIndex >= 0 ? matchedIndex : 0;
+      const lesson = lessons[lessonIndex] || null;
+      this.setData({
+        lessons,
+        lessonIndex,
+        lesson,
+        lessonId: lesson ? lesson._id : "",
+        lessonsLoading: false,
+        message: lessons.length ? "" : "这位学生还没有课程记录，请先添加一节课再导入错题",
+      });
     }).catch((err) => {
       console.error(err);
-      this.setData({ message: "课程读取失败" });
+      this.setData({ lessonsLoading: false, message: err.message || "课程读取失败" });
     });
+  },
+
+  onLessonChange(e) {
+    const lessonIndex = Number(e.detail.value) || 0;
+    const lesson = this.data.lessons[lessonIndex];
+    if (!lesson) return;
+    this.setData({ lessonIndex, lesson, lessonId: lesson._id, progressText: "" });
   },
 
   parseImportText(importText) {
@@ -105,119 +114,11 @@ Page({
     this.refreshPreview(e.detail.value, {
       jsonFileName: "",
       progressText: "",
-      localBridgeError: "",
     });
-  },
-
-  requestLocalBridgeManifest() {
-    return new Promise((resolve, reject) => {
-      wx.request({
-        url: LOCAL_BRIDGE_ORIGIN + "/api/manifest",
-        method: "GET",
-        header: { "X-Local-Import-Token": LOCAL_BRIDGE_TOKEN },
-        timeout: 5000,
-        success: (res) => {
-          if (!res || res.statusCode < 200 || res.statusCode >= 300) {
-            reject(new Error("电脑导入助手响应异常"));
-            return;
-          }
-          resolve(res.data || {});
-        },
-        fail: (err) => {
-          const detail = String((err && err.errMsg) || "");
-          const settingHint = /domain|https|合法域名/i.test(detail)
-            ? "。请在开发者工具的本地设置中勾选“不校验合法域名”"
-            : "";
-          reject(new Error((detail ? "无法连接电脑导入助手：" + detail : "无法连接电脑导入助手") + settingHint));
-        },
-      });
-    });
-  },
-
-  confirmLocalDataset(manifest) {
-    const datasetLabel = String(manifest.datasetLabel || manifest.jsonFileName || "未命名资料");
-    const lesson = this.data.lesson || {};
-    const lessonLabel = [lesson.title, lesson.lessonDate].filter((item) => item).join(" · ") || "当前打开的课程";
-    return new Promise((resolve, reject) => {
-      wx.showModal({
-        title: "确认电脑资料",
-        content: "电脑资料：" + datasetLabel + "\n当前课程：" + lessonLabel + "\n请确认学生和课程正确。",
-        confirmText: "确认读取",
-        cancelText: "取消",
-        success: (res) => {
-          if (res.confirm) resolve();
-          else {
-            const err = new Error("已取消读取电脑资料");
-            err.isCancelled = true;
-            reject(err);
-          }
-        },
-        fail: reject,
-      });
-    });
-  },
-
-  clearLocalBridgeSession() {
-    const version = this.localBridgeVersion;
-    if (!version) return Promise.resolve();
-    return new Promise((resolve) => {
-      wx.request({
-        url: LOCAL_BRIDGE_ORIGIN + "/api/session?version=" + encodeURIComponent(version),
-        method: "DELETE",
-        header: { "X-Local-Import-Token": LOCAL_BRIDGE_TOKEN },
-        complete: () => {
-          this.localBridgeVersion = "";
-          resolve();
-        },
-      });
-    });
-  },
-
-  async loadFromComputer() {
-    if (this.data.importing || this.data.localBridgeLoading) return;
-    if (!this.data.isDevTools) {
-      wx.showToast({ title: "请在微信开发者工具中使用", icon: "none" });
-      return;
-    }
-    this.setData({
-      localBridgeLoading: true,
-      localBridgeProgressText: "正在连接电脑导入助手",
-      localBridgeError: "",
-    });
-    try {
-      const manifest = await this.requestLocalBridgeManifest();
-      if (manifest.success === false) throw new Error(manifest.message || "电脑导入助手读取失败");
-      if (Number(manifest.protocolVersion) !== LOCAL_BRIDGE_PROTOCOL_VERSION) {
-        throw new Error("电脑导入助手版本不一致，请关闭旧窗口并重新启动助手");
-      }
-      if (!manifest.ready) throw new Error("本地导入助手尚未准备 JSON，请先在电脑端选择文件");
-      await this.confirmLocalDataset(manifest);
-      this.localBridgeVersion = String(manifest.version || "");
-      const importText = typeof manifest.importText === "string" ? manifest.importText : "";
-      if (!importText) throw new Error("电脑端没有提供 JSON 内容");
-      if (!this.refreshPreview(importText, {
-        jsonFileName: manifest.jsonFileName || "电脑本地 JSON",
-        localBridgeProgressText: "已从电脑读取“" + (manifest.datasetLabel || manifest.jsonFileName || "本地资料") + "”",
-        localBridgeError: "",
-        progressText: "",
-      })) {
-        throw new Error("电脑端 JSON 格式不正确");
-      }
-    } catch (err) {
-      console.error(err);
-      const message = err.message || err.errMsg || "电脑本地文件读取失败";
-      this.setData({
-        localBridgeProgressText: err.isCancelled ? "已取消读取电脑资料" : "电脑本地读取未完成",
-        localBridgeError: message,
-      });
-      if (!err.isCancelled) wx.showToast({ title: "电脑本地读取失败", icon: "none" });
-    } finally {
-      this.setData({ localBridgeLoading: false });
-    }
   },
 
   chooseJsonFile() {
-    if (this.data.importing || this.data.localBridgeLoading) return;
+    if (this.data.importing) return;
     wx.chooseMessageFile({
       count: 1,
       type: "file",
@@ -237,7 +138,6 @@ Page({
             this.refreshPreview(importText, {
               jsonFileName: file.name || "已选择 JSON",
               progressText: "",
-              localBridgeError: "",
             });
           },
           fail: (err) => {
@@ -338,7 +238,7 @@ Page({
   },
 
   async importMistakes() {
-    if (this.data.importing || this.data.localBridgeLoading || !this.data.canImport) return;
+    if (this.data.importing || !this.data.canImport) return;
     let items;
     try {
       items = this.parseImportText(this.data.importText);
@@ -377,7 +277,6 @@ Page({
       wx.hideLoading();
       this.setData({ importing: false });
     }
-    await this.clearLocalBridgeSession();
     wx.showToast({ title: "已导入 " + result.importedCount + " 道", icon: "none" });
     setTimeout(() => wx.navigateBack(), 600);
   },
