@@ -31,6 +31,15 @@
   ],
   "subpackages": [
     {
+      "name": "vocabularyLab",
+      "root": "vocabulary-lab",
+      "pages": [
+        "pages/phrases/index",
+        "pages/article/index",
+        "pages/dashboard/index"
+      ]
+    },
+    {
       "name": "engagement",
       "root": "engagement",
       "pages": [

@@ -289,6 +289,16 @@
         </view>
       </view>
 
+      <view class="ui-group">
+        <view class="ui-row" bindtap="goLearningDashboard" hover-class="ui-pressed">
+          <view class="ui-row-main">
+            <view class="ui-row-title">学习看板</view>
+            <view class="ui-row-note">12 周热力图、分类正确率与本周趋势</view>
+          </view>
+          <view class="ui-chevron"></view>
+        </view>
+      </view>
+
       <view class="card memory-scheduler-card">
         <view class="memory-scheduler-head">
           <view>

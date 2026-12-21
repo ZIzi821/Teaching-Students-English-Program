@@ -4,6 +4,7 @@ const appConfig = require("./config");
 const vocabulary = require("./vocabulary");
 const wordExamples = require("./wordExamples");
 const vocabularyQuiz = require("./vocabularyQuiz");
+const { createVocabularyLabService } = require("./vocabularyLabService");
 const englishMemoryAnalytics = require("./englishMemoryAnalytics");
 const englishMemoryScheduler = require("./englishMemoryScheduler");
 const frenchLearning = require("./frenchLearning");
@@ -6291,6 +6292,21 @@ const deleteMistake = async (event) => {
   return { success: true };
 };
 
+const vocabularyLabService = createVocabularyLabService({
+  db,
+  attachVocabularyAudioUrls,
+  createError,
+  createOneCollection,
+  ensureStudentAccess,
+  getIdentity,
+  getOptionalTransactionDocument,
+  getVocabularyDailyStatsId,
+  getVocabularyLibrary,
+  loadAllStudentDocuments,
+  runTransaction,
+  sanitizeStudent,
+});
+
 const followReadingService = createFollowReadingService({
   db,
   cloud,
@@ -6445,6 +6461,16 @@ exports.main = async (event) => {
         return await reviewVocabularyQuizAnswer(event);
       case "completeVocabularyQuiz":
         return await completeVocabularyQuiz(event);
+      case "getVocabularyPhrasePractice":
+        return await vocabularyLabService.getPhrasePractice(event);
+      case "reviewVocabularyPhrase":
+        return await vocabularyLabService.reviewPhrase(event);
+      case "getVocabularyDailyArticle":
+        return await vocabularyLabService.getDailyArticle(event);
+      case "completeVocabularyArticle":
+        return await vocabularyLabService.completeArticle(event);
+      case "getVocabularyLearningDashboard":
+        return await vocabularyLabService.getLearningDashboard(event);
       case "updateVocabularyWord":
         return await updateVocabularyWord(event);
       case "getFrenchLearningOverview":

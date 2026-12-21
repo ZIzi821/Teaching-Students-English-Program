@@ -648,6 +648,14 @@ Page({
     });
   },
 
+  goLearningDashboard() {
+    if (!this.data.studentId) return;
+    const query = [`studentId=${encodeURIComponent(this.data.studentId)}`];
+    if (this.data.previewStudentId) query.push(`previewStudentId=${encodeURIComponent(this.data.previewStudentId)}`);
+    if (this.data.mode) query.push(`mode=${encodeURIComponent(this.data.mode)}`);
+    wx.navigateTo({ url: `/vocabulary-lab/pages/dashboard/index?${query.join("&")}` });
+  },
+
   goMemoryEvaluation() {
     if (!this.data.isTeacherManager || !this.data.studentId) return;
     wx.navigateTo({

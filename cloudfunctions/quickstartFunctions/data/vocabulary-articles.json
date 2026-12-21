@@ -1,0 +1,312 @@
+[
+  {
+    "id": "beginner-school-day",
+    "audience": "beginner",
+    "levelLabel": "启蒙",
+    "topic": "校园生活",
+    "title": "My School Day",
+    "summary": "我的一天从家出发，到学校上课、玩耍，再回家。",
+    "focusWordKeys": [
+      "morning",
+      "school",
+      "teacher",
+      "friend",
+      "play",
+      "home"
+    ],
+    "paragraphs": [
+      {
+        "text": "In the morning, I get up early and eat breakfast. Then I go to school with my friend. We walk and talk together.",
+        "translation": "早上，我早早起床吃早饭，然后和朋友一起去上学。我们边走边聊。"
+      },
+      {
+        "text": "At school, our teacher reads a story with us. I listen carefully and answer a question. My friend draws a picture for the story.",
+        "translation": "在学校，老师和我们一起读故事。我认真听并回答一个问题，我的朋友为这个故事画了一幅画。"
+      },
+      {
+        "text": "After class, we play in the playground. I am happy at school. In the afternoon, I go home and tell Mum about my day.",
+        "translation": "下课后，我们在操场上玩。我在学校很开心。下午，我回家告诉妈妈这一天的事情。"
+      }
+    ],
+    "questions": [
+      {
+        "question": "Who does the child go to school with?",
+        "answer": "The child goes to school with a friend."
+      },
+      {
+        "question": "What does the teacher read with the children?",
+        "answer": "The teacher reads a story with the children."
+      }
+    ]
+  },
+  {
+    "id": "beginner-park-day",
+    "audience": "beginner",
+    "levelLabel": "启蒙",
+    "topic": "家庭与户外",
+    "title": "A Day at the Park",
+    "summary": "一家人在公园里散步、玩游戏、吃水果，度过了快乐的一天。",
+    "focusWordKeys": [
+      "family",
+      "dog",
+      "run",
+      "apple",
+      "happy"
+    ],
+    "paragraphs": [
+      {
+        "text": "Today is Sunday. The weather is sunny. My family and I go to the park near our home. My little brother takes his red ball, and I take some apples and water.",
+        "translation": "今天是星期日，天气晴朗。我和家人去家附近的公园。弟弟带着他的红球，我带了一些苹果和水。"
+      },
+      {
+        "text": "In the park, we see a small brown dog. It runs after the ball. My brother laughs and runs after it too. I tell him to walk near us.",
+        "translation": "在公园里，我们看到一只棕色的小狗。它追着球跑。弟弟笑着也追了上去，我让他在我们附近走。"
+      },
+      {
+        "text": "At noon, we sit under a big tree and eat apples. Mum takes a photo of us. We are tired but very happy.",
+        "translation": "中午，我们坐在一棵大树下吃苹果。妈妈给我们拍了一张照片。我们虽然累了，但非常开心。"
+      }
+    ],
+    "questions": [
+      {
+        "question": "What is the weather like on Sunday?",
+        "answer": "It is sunny."
+      },
+      {
+        "question": "What does Mum take a photo of?",
+        "answer": "Mum takes a photo of the family."
+      }
+    ]
+  },
+  {
+    "id": "primary-helpful-weekend",
+    "audience": "primary",
+    "levelLabel": "基础",
+    "topic": "家庭与劳动",
+    "title": "A Helpful Weekend",
+    "summary": "周末我和家人一起整理房间、准备午餐并拜访祖父母。",
+    "focusWordKeys": [
+      "weekend",
+      "family",
+      "clean",
+      "cook",
+      "grandparent"
+    ],
+    "paragraphs": [
+      {
+        "text": "On Saturday morning, I get up early and help Mum make breakfast. I wash the fruit and put the bread on the table. After breakfast, my sister and I clean our rooms.",
+        "translation": "星期六早上，我早早起床帮妈妈做早餐。我洗水果，把面包放到桌上。早饭后，我和姐姐整理各自的房间。"
+      },
+      {
+        "text": "At noon, Dad cooks noodles for us. They smell delicious. I set the table and help him wash the dishes after lunch. Dad says I am a good helper.",
+        "translation": "中午，爸爸为我们煮面条，闻起来很香。我摆好餐具，午饭后帮他洗碗。爸爸说我是个好帮手。"
+      },
+      {
+        "text": "On Sunday, we visit my grandparents. I read a story to my little cousin, and Grandpa teaches me to play chess. We have a happy weekend together.",
+        "translation": "星期日，我们去看望祖父母。我给表弟读故事，爷爷教我下棋。我们一起度过了快乐的周末。"
+      }
+    ],
+    "questions": [
+      {
+        "question": "What does the child do after breakfast on Saturday?",
+        "answer": "The child cleans the room with the sister."
+      },
+      {
+        "question": "Who teaches the child to play chess?",
+        "answer": "Grandpa teaches the child to play chess."
+      }
+    ]
+  },
+  {
+    "id": "primary-class-picnic",
+    "audience": "primary",
+    "levelLabel": "基础",
+    "topic": "学校与活动",
+    "title": "Our Class Picnic",
+    "summary": "全班带着食物去郊外野餐，同学们分工合作并保护环境。",
+    "focusWordKeys": [
+      "classmate",
+      "food",
+      "water",
+      "play",
+      "photo"
+    ],
+    "paragraphs": [
+      {
+        "text": "Last Friday, our class goes on a picnic in a park. The sky is blue and the air is fresh. My classmates and I take a bus there with our teacher.",
+        "translation": "上星期五，我们班去公园野餐。天空湛蓝，空气清新。老师带我和同学们乘公交车去那里。"
+      },
+      {
+        "text": "At noon, we sit on the grass and share our food. I bring sandwiches and juice. Li Ming brings fruit and water. Everything tastes good.",
+        "translation": "中午，我们坐在草地上分享食物。我带来三明治和果汁，李明带来水果和水。所有东西都很好吃。"
+      },
+      {
+        "text": "After lunch, we play badminton and take photos. Before we leave, we put all the rubbish into bags. We want to keep the park clean.",
+        "translation": "午饭后，我们打羽毛球、拍照。离开前，我们把所有垃圾装进袋子，想让公园保持干净。"
+      }
+    ],
+    "questions": [
+      {
+        "question": "How do the children go to the park?",
+        "answer": "They take a bus to the park."
+      },
+      {
+        "question": "What do the children do before leaving?",
+        "answer": "They put all the rubbish into bags."
+      }
+    ]
+  },
+  {
+    "id": "primary-school-library",
+    "audience": "primary",
+    "levelLabel": "基础",
+    "topic": "学习与阅读",
+    "title": "The School Library",
+    "summary": "学校图书馆安静又明亮，是我们借书、阅读和完成作业的好地方。",
+    "focusWordKeys": [
+      "book",
+      "read",
+      "learn",
+      "friend"
+    ],
+    "paragraphs": [
+      {
+        "text": "Our school library is on the second floor. It is big and bright. There are many books about animals, science, history and interesting stories.",
+        "translation": "学校图书馆在二楼，又大又明亮。里面有许多关于动物、科学、历史和有趣故事的书。"
+      },
+      {
+        "text": "I usually go there with my friend on Tuesday afternoon. We sit near the window and read quietly. Sometimes I borrow a book and finish it at home.",
+        "translation": "我通常星期二下午和朋友一起去那里。我们坐在窗边安静地阅读。有时我借一本书，在家把它读完。"
+      },
+      {
+        "text": "The librarian is kind and helpful. She shows us how to find books on the computer. The library helps me learn new things every week.",
+        "translation": "图书管理员亲切又乐于助人。她教我们怎样在电脑上查找图书。图书馆每周都帮助我学到新知识。"
+      }
+    ],
+    "questions": [
+      {
+        "question": "Where is the school library?",
+        "answer": "It is on the second floor."
+      },
+      {
+        "question": "How does the librarian help the children?",
+        "answer": "She shows them how to find books on the computer."
+      }
+    ]
+  },
+  {
+    "id": "junior-spring-festival",
+    "audience": "junior",
+    "levelLabel": "进阶",
+    "topic": "节日与传统",
+    "title": "Spring Festival with My Family",
+    "summary": "春节前夕，全家人装饰房屋、准备年夜饭并分享新年的祝福。",
+    "focusWordKeys": [
+      "relative",
+      "dumpling",
+      "present",
+      "tradition"
+    ],
+    "paragraphs": [
+      {
+        "text": "Before the Spring Festival, my relatives come to our home. I help Mum clean the rooms and decorate the windows with red paper cuts. Red means good luck to us.",
+        "translation": "春节前，亲戚们来到我家。我帮妈妈打扫房间，用红色剪纸装饰窗户。红色对我们来说意味着好运。"
+      },
+      {
+        "text": "On New Year's Eve, we make dumplings together. My grandfather teaches me how to make them look like little boats. Everyone talks and laughs in the kitchen.",
+        "translation": "除夕，我们一起包饺子。爷爷教我怎样把饺子包得像小船，大家在厨房里有说有笑。"
+      },
+      {
+        "text": "After dinner, I say happy New Year to my family and receive lucky money. I also get a small present from my cousin. These family traditions make the festival special.",
+        "translation": "年夜饭后，我向家人拜年并收到压岁钱。表姐还送我一份小礼物。这些家庭传统让春节变得特别。"
+      }
+    ],
+    "questions": [
+      {
+        "question": "What does the child help Mum decorate?",
+        "answer": "The child helps Mum decorate the windows with red paper cuts."
+      },
+      {
+        "question": "What present does the child receive from the cousin?",
+        "answer": "The child receives a small present, and the exact object is not mentioned."
+      }
+    ]
+  },
+  {
+    "id": "junior-museum-trip",
+    "audience": "junior",
+    "levelLabel": "进阶",
+    "topic": "参观与学习",
+    "title": "A Class Trip to the Museum",
+    "summary": "一次博物馆参观让我们把课堂里的历史知识与真实展品联系起来。",
+    "focusWordKeys": [
+      "museum",
+      "teacher",
+      "classmate",
+      "history",
+      "photo"
+    ],
+    "paragraphs": [
+      {
+        "text": "Our teacher takes us to the city museum by bus. She gives each classmate a ticket and tells us to walk quietly inside. We are excited to learn about history.",
+        "translation": "老师带我们乘公交车去市博物馆。她给每位同学一张票，并告诉我们在馆内轻声慢步。我们都很期待学习历史。"
+      },
+      {
+        "text": "In the museum, we see old bowls, coins and clothes. A guide tells us how people lived many years ago. I write down three interesting facts in my notebook.",
+        "translation": "在博物馆里，我们看到古老的碗、钱币和衣服。讲解员告诉我们许多年前人们怎样生活。我在笔记本上记下三个有趣的知识点。"
+      },
+      {
+        "text": "At the end, we take a class photo at the entrance. Back at school, my classmates and I talk about our favourite objects. The trip makes our history lesson come alive.",
+        "translation": "最后，我们在入口处拍了一张班级合影。回到学校后，我和同学们谈论各自最喜欢的展品。这次参观让历史课变得生动起来。"
+      }
+    ],
+    "questions": [
+      {
+        "question": "What does the teacher give each classmate?",
+        "answer": "She gives each classmate a ticket."
+      },
+      {
+        "question": "How many interesting facts does the child write down?",
+        "answer": "The child writes down three interesting facts."
+      }
+    ]
+  },
+  {
+    "id": "junior-beijing-letter",
+    "audience": "junior",
+    "levelLabel": "进阶",
+    "topic": "旅行与通信",
+    "title": "A Letter from Beijing",
+    "summary": "朋友从北京来信，分享火车旅行、天气、美食和一张特别的照片。",
+    "focusWordKeys": [
+      "train",
+      "weather",
+      "food",
+      "photo"
+    ],
+    "paragraphs": [
+      {
+        "text": "Dear friend, how are you? I am writing this letter from Beijing. My family and I arrive here by train on Monday. The journey is long, but I enjoy looking out of the window.",
+        "translation": "亲爱的朋友，你好吗？我从北京给你写这封信。我和家人星期一乘火车到达这里。旅途很长，但我喜欢看窗外的风景。"
+      },
+      {
+        "text": "The weather here is cool and sunny. We visit the Palace Museum and take many photos. For lunch, we try Beijing duck and some local noodles. The food is delicious.",
+        "translation": "这里的天气凉爽晴朗。我们参观了故宫博物院并拍了很多照片。午餐我们尝了北京烤鸭和当地面条，味道很好。"
+      },
+      {
+        "text": "In this photo, I am standing in front of an old building with my parents. I hope you can visit Beijing with me next year. Please write back soon.",
+        "translation": "这张照片里，我和父母站在一座古老的建筑前。希望明年你能和我一起来北京，请尽快回信。"
+      }
+    ],
+    "questions": [
+      {
+        "question": "How does the writer travel to Beijing?",
+        "answer": "The writer travels to Beijing by train."
+      },
+      {
+        "question": "What food does the writer try for lunch?",
+        "answer": "The writer tries Beijing duck and some local noodles."
+      }
+    ]
+  }
+]

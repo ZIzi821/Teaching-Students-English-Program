@@ -1,0 +1,70 @@
+<view class="page dashboard-page">
+  <view class="dashboard-header">
+    <view class="dashboard-eyebrow">{{student ? student.name : ''}} · 学习看板</view>
+    <view class="dashboard-title">每一次练习，都有迹可循</view>
+    <view class="preview-badge" wx:if="{{readOnly}}">老师预览</view>
+  </view>
+
+  <view class="card status-card" wx:if="{{message}}">{{message}}<view class="status-action" bindtap="loadDashboard">重新加载</view></view>
+  <view class="card status-card" wx:elif="{{loading}}">正在整理学习记录…</view>
+
+  <block wx:else>
+    <view class="summary-grid">
+      <view class="summary-card" wx:for="{{summaryCards}}" wx:key="label">
+        <view class="summary-value">{{item.value}}</view>
+        <view class="summary-label">{{item.label}}</view>
+        <view class="summary-note">{{item.note}}</view>
+      </view>
+    </view>
+
+    <view class="card heatmap-card">
+      <view class="section-head">
+        <view>
+          <view class="section-title">近 12 周学习热力图</view>
+          <view class="section-hint">颜色越深，当天的学习活动越多。点击方块查看明细。</view>
+        </view>
+      </view>
+      <view class="heatmap" wx:if="{{heatmapWeeks.length}}">
+        <view class="heatmap-week" wx:for="{{heatmapWeeks}}" wx:key="id">
+          <view
+            wx:for="{{item.days}}"
+            wx:key="learningDay"
+            class="heatmap-day heatmap-level-{{day.activityLevel}} {{selectedDay.learningDay === day.learningDay ? 'heatmap-day-selected' : ''}}"
+            data-day="{{day}}"
+            bindtap="selectDay"
+          ></view>
+        </view>
+      </view>
+      <view class="heatmap-legend"><text>少</text><view class="heatmap-day heatmap-level-1"></view><view class="heatmap-day heatmap-level-2"></view><view class="heatmap-day heatmap-level-3"></view><view class="heatmap-day heatmap-level-4"></view><text>多</text></view>
+      <view class="day-detail" wx:if="{{selectedDay}}">
+        <view class="day-detail-title">{{selectedDay.dateKey}} · {{selectedDay.activityCount ? selectedDay.activityCount + ' 项学习活动' : '没有学习记录'}}</view>
+        <view class="day-detail-grid">
+          <text>单词 {{selectedDay.reviewedWordCount}} 个</text>
+          <text>拼写 {{selectedDay.spellingActionCount}} 次</text>
+          <text>小测 {{selectedDay.quizSessionCount}} 轮</text>
+          <text>短语 {{selectedDay.phraseActionCount}} 次</text>
+          <text>文章 {{selectedDay.articleReadCount}} 篇</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="card weekly-card">
+      <view class="section-title">本周与上周</view>
+      <view class="section-hint">按数量比较最近 7 天和之前 7 天。</view>
+      <view class="weekly-row weekly-head"><text>项目</text><text>近 7 天</text><text>之前 7 天</text></view>
+      <view class="weekly-row" wx:for="{{recentRows}}" wx:key="label">
+        <text>{{item.label}}</text><text>{{item.recent}} {{item.unit}}</text><text>{{item.previous}} {{item.unit}}</text>
+      </view>
+      <view class="weekly-rates">
+        <text>拼写 {{dashboard.recent7.spellingAccuracy === null ? '—' : dashboard.recent7.spellingAccuracy + '%'}}</text>
+        <text>小测 {{dashboard.recent7.quizAccuracy === null ? '—' : dashboard.recent7.quizAccuracy + '%'}}</text>
+        <text>短语 {{dashboard.recent7.phraseAccuracy === null ? '—' : dashboard.recent7.phraseAccuracy + '%'}}</text>
+      </view>
+    </view>
+
+    <view class="action-row">
+      <view class="primary-btn action-button" bindtap="goPhrases">去练短语</view>
+      <view class="ghost-btn action-button" bindtap="goArticle">去读文章</view>
+    </view>
+  </block>
+</view>

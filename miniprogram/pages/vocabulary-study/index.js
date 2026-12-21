@@ -1065,6 +1065,26 @@ Page({
     });
   },
 
+  goVocabularyLab(page) {
+    const query = [];
+    if (this.data.studentId) query.push(`studentId=${encodeURIComponent(this.data.studentId)}`);
+    if (this.data.previewStudentId) query.push(`previewStudentId=${encodeURIComponent(this.data.previewStudentId)}`);
+    if (this.data.mode) query.push(`mode=${encodeURIComponent(this.data.mode)}`);
+    wx.navigateTo({ url: `/vocabulary-lab/pages/${page}/index?${query.join("&")}` });
+  },
+
+  goPhrasePractice() {
+    this.goVocabularyLab("phrases");
+  },
+
+  goDailyArticle() {
+    this.goVocabularyLab("article");
+  },
+
+  goLearningDashboard() {
+    this.goVocabularyLab("dashboard");
+  },
+
   goChallenge() {
     const query = ["scope=smart"];
     if (this.data.studentId) query.push(`studentId=${encodeURIComponent(this.data.studentId)}`);

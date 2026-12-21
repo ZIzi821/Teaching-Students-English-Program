@@ -1,0 +1,677 @@
+[
+  {
+    "id": "pv-hurry-up",
+    "category": "phrasal_verb",
+    "audiences": [
+      "primary",
+      "junior"
+    ],
+    "answer": "Hurry up",
+    "sentence": "____, or we will be late for school!",
+    "translation": "快点儿，不然我们上学要迟到了！",
+    "options": [
+      "Cheer up",
+      "Hurry up",
+      "Calm down",
+      "Slow down"
+    ],
+    "focusWordKeys": [
+      "school"
+    ]
+  },
+  {
+    "id": "pv-wake-up",
+    "category": "phrasal_verb",
+    "audiences": [
+      "beginner",
+      "primary",
+      "junior"
+    ],
+    "answer": "wake up",
+    "sentence": "I ____ at seven every morning.",
+    "translation": "我每天早上七点醒来。",
+    "options": [
+      "wake up",
+      "get up",
+      "go out",
+      "stand up"
+    ],
+    "focusWordKeys": [
+      "morning"
+    ]
+  },
+  {
+    "id": "pv-get-up",
+    "category": "phrasal_verb",
+    "audiences": [
+      "beginner",
+      "primary",
+      "junior"
+    ],
+    "answer": "get up",
+    "sentence": "Please ____ early tomorrow; the bus leaves at seven.",
+    "translation": "明天请早点起床，公交车七点出发。",
+    "options": [
+      "get up",
+      "sit down",
+      "go to bed",
+      "come back"
+    ],
+    "focusWordKeys": [
+      "get up",
+      "tomorrow",
+      "bus"
+    ]
+  },
+  {
+    "id": "pv-put-on",
+    "category": "phrasal_verb",
+    "audiences": [
+      "primary",
+      "junior"
+    ],
+    "answer": "put on",
+    "sentence": "It is cold outside. ____ your coat before you go out.",
+    "translation": "外面很冷，出门前穿上你的外套。",
+    "options": [
+      "Take off",
+      "put on",
+      "Look for",
+      "Try on"
+    ],
+    "focusWordKeys": [
+      "cold"
+    ]
+  },
+  {
+    "id": "pv-take-off",
+    "category": "phrasal_verb",
+    "audiences": [
+      "primary",
+      "junior"
+    ],
+    "answer": "take off",
+    "sentence": "Please ____ your wet shoes at the door.",
+    "translation": "请在门口脱掉你的湿鞋。",
+    "options": [
+      "put on",
+      "take off",
+      "try on",
+      "look at"
+    ],
+    "focusWordKeys": [
+      "door"
+    ]
+  },
+  {
+    "id": "pv-look-for",
+    "category": "phrasal_verb",
+    "audiences": [
+      "primary",
+      "junior"
+    ],
+    "answer": "look for",
+    "sentence": "I cannot find my pencil box. Can you help me ____ it?",
+    "translation": "我找不到铅笔盒了，你能帮我找找吗？",
+    "options": [
+      "look at",
+      "look for",
+      "look after",
+      "look up"
+    ],
+    "focusWordKeys": [
+      "pencil-box",
+      "find"
+    ]
+  },
+  {
+    "id": "pv-pick-up",
+    "category": "phrasal_verb",
+    "audiences": [
+      "primary",
+      "junior"
+    ],
+    "answer": "pick up",
+    "sentence": "Your book is on the floor. Please ____ it.",
+    "translation": "你的书在地板上，请把它捡起来。",
+    "options": [
+      "put away",
+      "pick up",
+      "take off",
+      "point at"
+    ],
+    "focusWordKeys": [
+      "book"
+    ]
+  },
+  {
+    "id": "pv-turn-off",
+    "category": "phrasal_verb",
+    "audiences": [
+      "primary",
+      "junior"
+    ],
+    "answer": "turn off",
+    "sentence": "Please ____ the lights when you leave the classroom.",
+    "translation": "离开教室时请关灯。",
+    "options": [
+      "turn on",
+      "turn off",
+      "put away",
+      "go out"
+    ],
+    "focusWordKeys": [
+      "leave",
+      "classroom"
+    ]
+  },
+  {
+    "id": "co-make-breakfast",
+    "category": "collocation",
+    "audiences": [
+      "beginner",
+      "primary",
+      "junior"
+    ],
+    "answer": "make breakfast",
+    "sentence": "Mum gets up early to ____ for our family.",
+    "translation": "妈妈早早起床为我们全家做早餐。",
+    "options": [
+      "make breakfast",
+      "have lunch",
+      "do homework",
+      "go shopping"
+    ],
+    "focusWordKeys": [
+      "family",
+      "morning"
+    ]
+  },
+  {
+    "id": "co-go-school",
+    "category": "collocation",
+    "audiences": [
+      "beginner",
+      "primary",
+      "junior"
+    ],
+    "answer": "go to school",
+    "sentence": "I ____ with my friend every weekday.",
+    "translation": "每个工作日我都和朋友一起去上学。",
+    "options": [
+      "go to school",
+      "go home",
+      "go to bed",
+      "go shopping"
+    ],
+    "focusWordKeys": [
+      "go",
+      "school",
+      "friend",
+      "weekday"
+    ]
+  },
+  {
+    "id": "co-read-book",
+    "category": "collocation",
+    "audiences": [
+      "beginner",
+      "primary",
+      "junior"
+    ],
+    "answer": "read a book",
+    "sentence": "I like to ____ before bedtime.",
+    "translation": "我喜欢在睡觉前读一本书。",
+    "options": [
+      "read a book",
+      "write a letter",
+      "watch TV",
+      "listen to music"
+    ],
+    "focusWordKeys": [
+      "read",
+      "book",
+      "night"
+    ]
+  },
+  {
+    "id": "co-play-basketball",
+    "category": "collocation",
+    "audiences": [
+      "beginner",
+      "primary",
+      "junior"
+    ],
+    "answer": "play basketball",
+    "sentence": "The boys ____ in the playground after class.",
+    "translation": "下课后男孩们在操场上打篮球。",
+    "options": [
+      "play football",
+      "play basketball",
+      "play chess",
+      "play music"
+    ],
+    "focusWordKeys": [
+      "play"
+    ]
+  },
+  {
+    "id": "co-take-bus",
+    "category": "collocation",
+    "audiences": [
+      "primary",
+      "junior"
+    ],
+    "answer": "take a bus",
+    "sentence": "We usually ____ to the city centre on Sunday.",
+    "translation": "星期日我们通常乘公交车去市中心。",
+    "options": [
+      "take a bus",
+      "ride a bike",
+      "drive a car",
+      "walk home"
+    ],
+    "focusWordKeys": [
+      "bus"
+    ]
+  },
+  {
+    "id": "co-have-lunch",
+    "category": "collocation",
+    "audiences": [
+      "beginner",
+      "primary",
+      "junior"
+    ],
+    "answer": "have lunch",
+    "sentence": "Students ____ in the dining hall at noon.",
+    "translation": "学生们中午在餐厅吃午饭。",
+    "options": [
+      "have breakfast",
+      "have lunch",
+      "have dinner",
+      "have fun"
+    ],
+    "focusWordKeys": [
+      "student"
+    ]
+  },
+  {
+    "id": "co-do-homework",
+    "category": "collocation",
+    "audiences": [
+      "beginner",
+      "primary",
+      "junior"
+    ],
+    "answer": "do my homework",
+    "sentence": "I ____ carefully before I play outside.",
+    "translation": "我先认真做作业，然后再出去玩。",
+    "options": [
+      "do my homework",
+      "read a newspaper",
+      "clean my room",
+      "watch a film"
+    ],
+    "focusWordKeys": [
+      "homework",
+      "play"
+    ]
+  },
+  {
+    "id": "co-listen-music",
+    "category": "collocation",
+    "audiences": [
+      "beginner",
+      "primary",
+      "junior"
+    ],
+    "answer": "listen to music",
+    "sentence": "My sister likes to ____ in her free time.",
+    "translation": "我姐姐喜欢在空闲时间听音乐。",
+    "options": [
+      "listen to music",
+      "watch television",
+      "read stories",
+      "play games"
+    ],
+    "focusWordKeys": [
+      "listen",
+      "sister"
+    ]
+  },
+  {
+    "id": "fr-what-time",
+    "category": "sentence_frame",
+    "audiences": [
+      "beginner",
+      "primary",
+      "junior"
+    ],
+    "answer": "What time is it",
+    "sentence": "____ now? It is eight o'clock.",
+    "translation": "现在几点了？八点了。",
+    "options": [
+      "What day is it",
+      "What time is it",
+      "How old are you",
+      "Where are you"
+    ],
+    "focusWordKeys": []
+  },
+  {
+    "id": "fr-time-to",
+    "category": "sentence_frame",
+    "audiences": [
+      "primary",
+      "junior"
+    ],
+    "answer": "It is time to",
+    "sentence": "____ go home; it is getting dark.",
+    "translation": "天快黑了，该回家了。",
+    "options": [
+      "It is time to",
+      "I want to",
+      "I like to",
+      "I have to go"
+    ],
+    "focusWordKeys": [
+      "home"
+    ]
+  },
+  {
+    "id": "fr-would-like",
+    "category": "sentence_frame",
+    "audiences": [
+      "primary",
+      "junior"
+    ],
+    "answer": "Would you like",
+    "sentence": "____ some tea? Yes, please.",
+    "translation": "你想喝点茶吗？好的，谢谢。",
+    "options": [
+      "Do you like",
+      "Would you like",
+      "Are you like",
+      "Can you like"
+    ],
+    "focusWordKeys": [
+      "tea",
+      "please"
+    ]
+  },
+  {
+    "id": "fr-there-are",
+    "category": "sentence_frame",
+    "audiences": [
+      "primary",
+      "junior"
+    ],
+    "answer": "There are",
+    "sentence": "____ thirty students in my class.",
+    "translation": "我们班有三十名学生。",
+    "options": [
+      "There is",
+      "There are",
+      "They are",
+      "It is"
+    ],
+    "focusWordKeys": [
+      "student"
+    ]
+  },
+  {
+    "id": "fr-how-often",
+    "category": "sentence_frame",
+    "audiences": [
+      "primary",
+      "junior"
+    ],
+    "answer": "How often",
+    "sentence": "____ do you play badminton? Twice a week.",
+    "translation": "你多久打一次羽毛球？一周两次。",
+    "options": [
+      "How long",
+      "How often",
+      "How much",
+      "How many"
+    ],
+    "focusWordKeys": [
+      "week"
+    ]
+  },
+  {
+    "id": "fr-how-much",
+    "category": "sentence_frame",
+    "audiences": [
+      "primary",
+      "junior"
+    ],
+    "answer": "How much",
+    "sentence": "____ is this blue T-shirt? It is fifty yuan.",
+    "translation": "这件蓝色 T 恤多少钱？五十元。",
+    "options": [
+      "How many",
+      "How much",
+      "How old",
+      "How about"
+    ],
+    "focusWordKeys": [
+      "t-shirt",
+      "blue"
+    ]
+  },
+  {
+    "id": "fr-good-at",
+    "category": "sentence_frame",
+    "audiences": [
+      "primary",
+      "junior"
+    ],
+    "answer": "is good at",
+    "sentence": "My brother ____ drawing animals.",
+    "translation": "我哥哥擅长画动物。",
+    "options": [
+      "is good at",
+      "is good for",
+      "is late for",
+      "is famous for"
+    ],
+    "focusWordKeys": [
+      "brother",
+      "draw"
+    ]
+  },
+  {
+    "id": "fr-late-for",
+    "category": "sentence_frame",
+    "audiences": [
+      "primary",
+      "junior"
+    ],
+    "answer": "is late for",
+    "sentence": "He ____ school again; the first class has started.",
+    "translation": "他上学又迟到了，第一节课已经开始了。",
+    "options": [
+      "is late for",
+      "is good at",
+      "is ready for",
+      "is sorry for"
+    ],
+    "focusWordKeys": [
+      "school",
+      "start"
+    ]
+  },
+  {
+    "id": "de-excuse-me",
+    "category": "daily_expression",
+    "audiences": [
+      "beginner",
+      "primary",
+      "junior"
+    ],
+    "answer": "Excuse me",
+    "sentence": "____, where is the school library?",
+    "translation": "打扰一下，学校图书馆在哪里？",
+    "options": [
+      "I am sorry",
+      "Excuse me",
+      "Thank you",
+      "You are welcome"
+    ],
+    "focusWordKeys": [
+      "school",
+      "where"
+    ]
+  },
+  {
+    "id": "de-thank-you",
+    "category": "daily_expression",
+    "audiences": [
+      "beginner",
+      "primary",
+      "junior"
+    ],
+    "answer": "Thank you",
+    "sentence": "____ for helping me with my English.",
+    "translation": "谢谢你帮助我学英语。",
+    "options": [
+      "Sorry",
+      "Excuse me",
+      "Thank you",
+      "Goodbye"
+    ],
+    "focusWordKeys": [
+      "thank-you",
+      "english"
+    ]
+  },
+  {
+    "id": "de-youre-welcome",
+    "category": "daily_expression",
+    "audiences": [
+      "beginner",
+      "primary",
+      "junior"
+    ],
+    "answer": "You are welcome",
+    "sentence": "Thank you for the gift. — ____.",
+    "translation": "谢谢你的礼物。——不客气。",
+    "options": [
+      "You are welcome",
+      "I am sorry",
+      "See you soon",
+      "That is right"
+    ],
+    "focusWordKeys": [
+      "thank-you"
+    ]
+  },
+  {
+    "id": "de-im-sorry",
+    "category": "daily_expression",
+    "audiences": [
+      "beginner",
+      "primary",
+      "junior"
+    ],
+    "answer": "I am sorry",
+    "sentence": "____ for breaking your pencil. It was an accident.",
+    "translation": "对不起，我弄断了你的铅笔，那是个意外。",
+    "options": [
+      "Thank you",
+      "I am sorry",
+      "Excuse me",
+      "You are welcome"
+    ],
+    "focusWordKeys": [
+      "sorry",
+      "pencil"
+    ]
+  },
+  {
+    "id": "de-thats-all-right",
+    "category": "daily_expression",
+    "audiences": [
+      "primary",
+      "junior"
+    ],
+    "answer": "That is all right",
+    "sentence": "I am sorry for being late. — ____. Come in, please.",
+    "translation": "对不起我迟到了。——没关系，请进。",
+    "options": [
+      "That is all right",
+      "That is wrong",
+      "You are late",
+      "I am sorry"
+    ],
+    "focusWordKeys": [
+      "sorry"
+    ]
+  },
+  {
+    "id": "de-here-you-are",
+    "category": "daily_expression",
+    "audiences": [
+      "beginner",
+      "primary",
+      "junior"
+    ],
+    "answer": "Here you are",
+    "sentence": "Can I borrow your ruler? — ____.",
+    "translation": "我能借你的尺子吗？——给你。",
+    "options": [
+      "Here you are",
+      "Thank you",
+      "I am sorry",
+      "See you"
+    ],
+    "focusWordKeys": [
+      "ruler"
+    ]
+  },
+  {
+    "id": "de-see-tomorrow",
+    "category": "daily_expression",
+    "audiences": [
+      "beginner",
+      "primary",
+      "junior"
+    ],
+    "answer": "See you tomorrow",
+    "sentence": "It is time to go home. ____, everyone!",
+    "translation": "该回家了，大家明天见！",
+    "options": [
+      "Good morning",
+      "See you tomorrow",
+      "How are you",
+      "Here you are"
+    ],
+    "focusWordKeys": [
+      "tomorrow",
+      "home"
+    ]
+  },
+  {
+    "id": "de-good-time",
+    "category": "daily_expression",
+    "audiences": [
+      "primary",
+      "junior"
+    ],
+    "answer": "Have a good time",
+    "sentence": "We are going to the science museum tomorrow. — ____!",
+    "translation": "我们明天要去科学博物馆。——祝你们玩得开心！",
+    "options": [
+      "Have a good time",
+      "Good night",
+      "I am sorry",
+      "That is all right"
+    ],
+    "focusWordKeys": [
+      "museum",
+      "tomorrow"
+    ]
+  }
+]

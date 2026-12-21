@@ -22,6 +22,10 @@ page {
   --info: #3d5a9e;
   --info-soft: #ebeffa;
   --info-line: #ccd6ef;
+  --heat-1: #c6e3d8;
+  --heat-2: #83c3ae;
+  --heat-3: #3d967d;
+  --heat-4: #14645a;
 
   display: flex;
   flex-direction: column;

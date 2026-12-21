@@ -1,0 +1,61 @@
+<view class="page article-page">
+  <view class="card status-card" wx:if="{{message}}">{{message}}<view class="status-action" bindtap="loadArticle">重新加载</view></view>
+  <view class="card status-card" wx:elif="{{loading}}">正在挑选适合你的文章…</view>
+
+  <block wx:elif="{{article}}">
+    <view class="article-header">
+      <view class="article-eyebrow">{{student ? student.name : ''}} · 今日文章</view>
+      <view class="article-title">{{article.title}}</view>
+      <view class="article-meta">{{article.levelLabel}} · {{article.topic}} · {{article.wordCount}} 词</view>
+      <view class="preview-badge" wx:if="{{readOnly}}">老师预览</view>
+      <view class="article-summary">{{article.summary}}</view>
+    </view>
+
+    <scroll-view scroll-x class="alternative-scroll" wx:if="{{alternatives.length}}" enhanced show-scrollbar="{{false}}">
+      <view class="alternative-row">
+        <view class="alternative-chip alternative-current">本篇</view>
+        <view wx:for="{{alternatives}}" wx:key="id" class="alternative-chip" data-id="{{item.id}}" bindtap="selectArticle">{{item.topic}}</view>
+      </view>
+    </scroll-view>
+
+    <view class="focus-section">
+      <view class="section-title">重点词</view>
+      <view class="focus-list">
+        <view wx:for="{{article.focusWords}}" wx:key="key" class="focus-word" data-index="{{index}}" bindtap="playFocusWord">
+          <view class="focus-word-main">
+            <text class="focus-word-text">{{item.word}}</text>
+            <text class="focus-word-meaning">{{item.meaning}}</text>
+          </view>
+          <text class="focus-audio">{{audioLoadingWordKey === item.key ? '加载中' : playingWordKey === item.key ? '播放中' : '发音'}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="reading-list">
+      <view class="card paragraph-card" wx:for="{{article.paragraphs}}" wx:key="id">
+        <view class="paragraph-text">{{item.text}}</view>
+        <view class="paragraph-action" data-index="{{index}}" bindtap="toggleParagraph">{{item.showTranslation ? '收起段意' : '查看段意'}}</view>
+        <view class="paragraph-translation" wx:if="{{item.showTranslation}}">{{item.translation}}</view>
+      </view>
+    </view>
+
+    <view class="question-section">
+      <view class="section-title">读懂了吗</view>
+      <view class="section-hint">先自己回答，再打开参考答案。</view>
+      <view class="card question-card" wx:for="{{article.questions}}" wx:key="id">
+        <view class="question-text">{{index + 1}}. {{item.question}}</view>
+        <view class="question-action" data-index="{{index}}" bindtap="toggleQuestion">{{item.showAnswer ? '收起参考' : '查看参考'}}</view>
+        <view class="question-answer" wx:if="{{item.showAnswer}}">{{item.answer}}</view>
+      </view>
+    </view>
+
+    <view class="completion-card" wx:if="{{completed}}">
+      <view class="completion-mark">✓</view>
+      <view class="completion-title">今日阅读完成</view>
+      <view class="completion-hint">可以换一篇继续，或去短语训练复习语境表达。</view>
+    </view>
+    <view class="primary-btn complete-btn" wx:else bindtap="completeReading">{{completing ? '正在记录…' : '我读完了'}}</view>
+    <view class="ghost-btn bottom-action" bindtap="goPhrases">去练短语</view>
+    <view class="ghost-btn bottom-action" bindtap="goDashboard">查看学习看板</view>
+  </block>
+</view>

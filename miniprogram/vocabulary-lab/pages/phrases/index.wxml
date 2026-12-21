@@ -1,0 +1,68 @@
+<view class="page lab-page">
+  <view class="lab-header">
+    <view class="lab-eyebrow">{{student ? student.name : ''}} · 短语语境训练</view>
+    <view class="lab-title">在句子里选出自然表达</view>
+    <view class="preview-badge" wx:if="{{readOnly}}">老师预览</view>
+  </view>
+
+  <view class="card status-card" wx:if="{{message}}">{{message}}<view class="status-action" bindtap="loadPractice">重新加载</view></view>
+  <view class="card status-card" wx:elif="{{loading}}">正在准备短语…</view>
+
+  <block wx:else>
+    <view class="scope-row">
+      <view wx:for="{{scopes}}" wx:key="value" class="scope-chip {{scope === item.value ? 'scope-chip-active' : ''}}" data-value="{{item.value}}" bindtap="selectScope">{{item.label}}</view>
+    </view>
+    <scroll-view scroll-x class="category-scroll" enhanced show-scrollbar="{{false}}">
+      <view class="category-row">
+        <view wx:for="{{categories}}" wx:key="value" class="category-chip {{category === item.value ? 'category-chip-active' : ''}}" data-value="{{item.value}}" bindtap="selectCategory">{{item.label}}</view>
+      </view>
+    </scroll-view>
+
+    <view class="card completion-card" wx:if="{{completed}}">
+      <view class="completion-mark">✓</view>
+      <view class="completion-title">{{items.length ? '这一轮短语练完了' : '这个范围暂时没有短语'}}</view>
+      <view class="result-summary" wx:if="{{items.length}}">
+        <view><text class="result-number">{{stats.correct}}</text><text>答对</text></view>
+        <view><text class="result-number">{{stats.wrong}}</text><text>答错</text></view>
+      </view>
+      <view class="completion-hint" wx:if="{{readOnly}}">老师预览已结束，学生记录保持原状态。</view>
+      <view class="completion-hint" wx:else>可以换一个范围继续，或到今日文章里再见这些表达。</view>
+      <view class="primary-btn" bindtap="loadPractice">再练一轮</view>
+      <view class="ghost-btn" bindtap="goArticle">去读今日文章</view>
+      <view class="ghost-btn" bindtap="goDashboard">查看学习看板</view>
+    </view>
+
+    <block wx:elif="{{current}}">
+      <view class="practice-meta">
+        <text>第 {{currentIndex + 1}} / {{items.length}} 题</text>
+        <text>{{current.categoryLabel}}<text wx:if="{{current.isRetry}}"> · 本轮再练</text></text>
+      </view>
+      <view class="ui-bar"><view class="ui-bar-fill" style="width: {{currentIndex / items.length * 100}}%;"></view></view>
+
+      <view class="card phrase-card">
+        <view class="phrase-instruction">选出最自然的表达</view>
+        <view class="phrase-sentence">{{current.sentence}}</view>
+        <view class="phrase-translation">{{current.translation}}</view>
+        <view class="phrase-options">
+          <view
+            wx:for="{{current.options}}"
+            wx:key="label"
+            class="phrase-option phrase-option-{{item.state}} {{saving ? 'phrase-option-disabled' : ''}}"
+            data-value="{{item.label}}"
+            bindtap="selectOption"
+          >
+            <text class="option-number">{{index + 1}}</text>
+            <text>{{item.label}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="card answer-card {{response.correct ? 'answer-correct' : 'answer-wrong'}}" wx:if="{{answered}}">
+        <view class="answer-title">{{response.correct ? '回答正确' : '正确答案：' + response.correctPhrase}}</view>
+        <view class="answer-sentence">{{response.fullSentence}}</view>
+        <view class="answer-translation">{{response.translation}}</view>
+        <view class="primary-btn" bindtap="nextQuestion">{{currentIndex + 1 === items.length ? '查看结果' : '下一题'}}</view>
+      </view>
+    </block>
+  </block>
+</view>
