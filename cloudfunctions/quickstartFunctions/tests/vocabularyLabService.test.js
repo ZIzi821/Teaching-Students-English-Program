@@ -60,6 +60,7 @@ const loadAllStudentDocuments = async (collectionName, studentId) => {
 };
 const service = createVocabularyLabService({
   db,
+  cloud: { getTempFileURL: async () => ({ fileList: [] }) },
   attachVocabularyAudioUrls: async (response) => response,
   createError,
   createOneCollection: async () => {},

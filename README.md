@@ -87,10 +87,9 @@
 
 - `0A` 位于一年级上册之前，包含 89 项：26 个大小写字母、0–20 数字、课堂动作、问候和礼貌用语、基础颜色及第一批生活词。
 - 现有学生不会被自动勾选 `0A`；教师可为零基础学生只选择“英语启蒙（零基础）”。启蒙词按教学顺序进入每日任务，教师选中的词库就是学生的学习范围，不再额外按“基础词”二次过滤。
-- 89 项现在都优先使用独立短 WAV，避免手机为了播放一个词先加载并跳转一条约 95 秒的音频合辑。播放器会显示“加载读音”，8 秒无响应后自动重试，并在短音频不可用时回退到原有音频精灵。
-- 本地待上传目录为 `output/vocabulary-audio/beginner-direct-v1/`，共 89 个文件、约 3.9 MiB。必须把整个目录上传到 CloudBase 的 `vocabulary-audio/beginner-direct-v1/`；不要只上传外层文件夹名，也不要改文件名。
-- 原有 `output/vocabulary-audio/sprites-beginner-v1/vocabulary-audio-sprite-beginner-1.wav` 保留为兼容兜底，无需删除。89 个独立短音频已经完成并由完整性检查保护，不再依赖已移除的旧基础音频目录重建。
-- 上传音频后还需重新部署 `quickstartFunctions` 并上传小程序前端；只有在家长真机分别用 Wi-Fi 和移动网络试听后，才能确认线上问题已修复。
+- 89 项都使用独立短 MP3，每个词同时配有单词朗读和完整例句。播放器会显示“加载读音”，8 秒无响应后自动重试。
+- 新版音频统一放在 `output/vocabulary-audio-v2/`，上传到 CloudBase 的 `vocabulary-audio/v2/`；旧版 WAV 和合辑不再作为运行时回退来源。
+- 上传音频后还需重新部署 `quickstartFunctions` 并上传小程序前端；只有在家长真机分别用 Wi-Fi 和移动网络试听后，才能确认线上效果。
 - 内容与音频校验：`node tools/validate-beginner-vocabulary.js`、`node tools/validate-vocabulary-audio-sprites.js`、`node tools/validate-vocabulary-audio-player.js`。
 
 ## 英语课程模板与电脑资料
@@ -100,13 +99,13 @@
 - Windows 电脑上传课程资料时，先双击 `tools/local-material-uploader/start-local-material-uploader.cmd`，在浏览器准备文件，再到微信开发者工具的课程页点击“读取电脑资料”。
 - 本机助手只监听 `127.0.0.1:3211`，资料只存在内存中。验证命令：`node tools/validate-course-workspace.js`、`node tools/validate-local-material-uploader.js`。
 
-## 译林 2024 七年级上册与现用共享音频
+## 英语单词与例句音频（v2）
 
-- 2012 课标旧版六册词库已经移除；教师端只保留已核对的“译林版 · 2024新教材（2022课标）”七年级上册，并按八个单元分别开关。
-- 新教材音频目录现有 309 个短音频；在原 307 个文件基础上新增 `308-informal.wav` 与 `309-keep-to.wav`。本地位于 `output/vocabulary-audio/yilin-2024-7a-direct-v1/`，上传到云存储同名目录 `vocabulary-audio/yilin-2024-7a-direct-v1/`。
-- 另有 206 个仍被现有基础词库和错题释义使用的共享读音，已从旧合辑迁移到 `output/vocabulary-audio/shared-current-direct-v1/`，上传到云存储 `vocabulary-audio/shared-current-direct-v1/`。
-- 两个新目录上传并部署新版 `quickstartFunctions` 后，云存储中的旧目录 `vocabulary-audio/v1/` 与 `vocabulary-audio/sprites-v1/` 才可以删除。当前音频正在统一重做，云端旧目录须等新版单词与例句音频试听验收后再按清理清单替换。
-- 完整性检查：`node tools/validate-yilin-2024-7a-vocabulary.js`、`node tools/validate-vocabulary-audio-sprites.js`。
+- 当前 784 个唯一学习词全部配有单词朗读和完整例句，共 1568 个 MP3；另有 64 个短语音频和 24 个文章段落音频，总计 1656 个文件。
+- 音色为构建时生成的 Microsoft en-GB-SoniaNeural 自然英式女声。单词稍慢，例句、短语和文章使用自然语速与正常语句重音；运行时只播放 CloudBase 静态 MP3，不在线调用语音模型。
+- 构建清单：`node tools/build-english-audio-v2-manifest.js`。样音：`tmp/french-audio-venv/Scripts/python.exe tools/generate-english-audio-v2.py --sample --workers 2`。样音验收后，去掉 `--sample` 即可断点续跑全部文件。
+- 本地目录为 `output/vocabulary-audio-v2/`。将 `words`、`examples`、`phrases`、`articles` 分别上传到 CloudBase 的 `vocabulary-audio/v2/` 同名目录，再重新部署 `quickstartFunctions` 并上传小程序前端。
+- 云端旧目录只能在新音频上传、部署和真机试听完成后按清理清单删除。完整性检查：`node tools/validate-yilin-2024-7a-vocabulary.js`、`node tools/validate-beginner-vocabulary.js`、`node tools/validate-vocabulary-audio-sprites.js`。
 
 ## 法语学习（Phase 2）
 

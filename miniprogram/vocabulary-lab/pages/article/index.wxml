@@ -34,7 +34,10 @@
     <view class="reading-list">
       <view class="card paragraph-card" wx:for="{{article.paragraphs}}" wx:key="id">
         <view class="paragraph-text">{{item.text}}</view>
-        <view class="paragraph-action" data-index="{{index}}" bindtap="toggleParagraph">{{item.showTranslation ? '收起段意' : '查看段意'}}</view>
+        <view class="paragraph-actions">
+          <view class="paragraph-action" data-index="{{index}}" bindtap="toggleParagraph">{{item.showTranslation ? '收起段意' : '查看段意'}}</view>
+          <view class="paragraph-action" wx:if="{{item.audioDurationMs}}" data-index="{{index}}" bindtap="playParagraph">{{audioLoadingWordKey === article.id + ':p' + (index + 1) ? '加载中' : playingWordKey === article.id + ':p' + (index + 1) ? '播放中' : '播放本段'}}</view>
+        </view>
         <view class="paragraph-translation" wx:if="{{item.showTranslation}}">{{item.translation}}</view>
       </view>
     </view>

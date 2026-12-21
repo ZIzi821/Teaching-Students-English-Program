@@ -857,3 +857,8 @@
 .answer-panel {
   border-radius: 24rpx;
 }
+
+.spell-audio-actions {
+  display: flex;
+  gap: 12rpx;
+}

@@ -3,9 +3,12 @@ const vocabularyLab = require("./vocabularyLab");
 const englishMemoryScheduler = require("./englishMemoryScheduler");
 const PHRASES = require("./data/vocabulary-phrases.json");
 const ARTICLES = require("./data/vocabulary-articles.json");
+const AUDIO_MANIFEST = require("./data/vocabulary-audio-v2.json");
+const AUDIO_BY_KEY = new Map((AUDIO_MANIFEST.items || []).map((item) => [String(item.audioKey || ""), item]));
 
 const createVocabularyLabService = ({
   db,
+  cloud,
   attachVocabularyAudioUrls,
   createError,
   createOneCollection,
@@ -18,6 +21,32 @@ const createVocabularyLabService = ({
   runTransaction,
   sanitizeStudent,
 }) => {
+  const loadAudioUrlMap = async (audioKeys) => {
+    const entries = audioKeys.map((key) => AUDIO_BY_KEY.get(key)).filter(Boolean);
+    const fileIds = Array.from(new Set(entries.map((item) => String(item.fileId || "")).filter(Boolean)));
+    const urlByFileId = new Map();
+    for (let offset = 0; offset < fileIds.length; offset += 50) {
+      try {
+        const res = await cloud.getTempFileURL({ fileList: fileIds.slice(offset, offset + 50) });
+        (res.fileList || []).filter((item) => item && item.status === 0 && item.fileID && item.tempFileURL)
+          .forEach((item) => urlByFileId.set(String(item.fileID), String(item.tempFileURL)));
+      } catch (err) {
+        console.error("get vocabulary lab audio urls failed", err);
+      }
+    }
+    return urlByFileId;
+  };
+
+  const audioFields = (audioKey, prefix, urlByFileId) => {
+    const entry = AUDIO_BY_KEY.get(audioKey) || {};
+    return {
+      [`${prefix}FileId`]: String(entry.fileId || ""),
+      [`${prefix}CloudPath`]: String(entry.cloudPath || ""),
+      [`${prefix}DurationMs`]: Math.max(0, Number(entry.durationMs) || 0),
+      [`${prefix}Url`]: urlByFileId.get(String(entry.fileId || "")) || "",
+    };
+  };
+
   const resolveViewer = async (data = {}) => {
     const identity = await getIdentity();
     if (identity.role === "guest") throw createError("PERMISSION_DENIED", "请先绑定学习账号");
@@ -67,6 +96,8 @@ const createVocabularyLabService = ({
       nowMs: Date.now(),
       limit: 12,
     });
+    const audioKeys = plan.items.flatMap((item) => [`phrase-answer:${item.id}`, `phrase-sentence:${item.id}`]);
+    const urlByFileId = await loadAudioUrlMap(audioKeys);
     return {
       success: true,
       role: viewer.role,
@@ -85,6 +116,8 @@ const createVocabularyLabService = ({
           reviewCount: item.reviewCount,
           isDue: item.isDue,
           nextReviewAtMs: item.nextReviewAtMs,
+          ...audioFields(`phrase-answer:${item.id}`, "answerAudio", urlByFileId),
+          ...audioFields(`phrase-sentence:${item.id}`, "sentenceAudio", urlByFileId),
         })),
       }),
     };
@@ -163,6 +196,7 @@ const createVocabularyLabService = ({
       else await statsRef.set({ data: Object.assign({}, statsData, { createdAt: db.serverDate() }) });
       return next;
     });
+    const urlByFileId = await loadAudioUrlMap([`phrase-sentence:${phrase.id}`]);
     return {
       success: true,
       phraseId: phrase.id,
@@ -171,6 +205,7 @@ const createVocabularyLabService = ({
       fullSentence: phrase.sentence.replace("____", phrase.answer),
       translation: phrase.translation,
       nextReviewAtMs: progress.nextReviewAtMs,
+      ...audioFields(`phrase-sentence:${phrase.id}`, "sentenceAudio", urlByFileId),
     };
   };
 
@@ -196,10 +231,15 @@ const createVocabularyLabService = ({
       pronunciationDirectDurationMs: word.pronunciationDirectDurationMs,
     }));
     const attached = await attachVocabularyAudioUrls({ words: focusWords });
+    const audioKeys = article.paragraphs.map((_, index) => `article:${article.id}:p${index + 1}`);
+    const urlByFileId = await loadAudioUrlMap(audioKeys);
     return Object.assign({}, article, {
       wordCount: article.paragraphs.reduce((sum, paragraph) => (
         sum + String(paragraph.text || "").trim().split(/\s+/).filter(Boolean).length
       ), 0),
+      paragraphs: article.paragraphs.map((paragraph, index) => Object.assign({}, paragraph,
+        audioFields(`article:${article.id}:p${index + 1}`, "audio", urlByFileId)
+      )),
       focusWords: attached.words || [],
     });
   };

@@ -32,3 +32,10 @@
 .result-summary view { display: flex; flex-direction: column; color: var(--ink-2); font-size: 24rpx; }
 .result-number { color: var(--ink); font-size: 44rpx; font-weight: 700; }
 .status-action { margin-top: 20rpx; color: var(--accent); }
+
+.answer-audio {
+  margin-bottom: 22rpx;
+  color: var(--accent);
+  font-size: 26rpx;
+  font-weight: 600;
+}

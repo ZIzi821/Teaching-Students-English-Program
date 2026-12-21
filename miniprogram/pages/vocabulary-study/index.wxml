@@ -71,8 +71,13 @@
             <text class="spell-tag" wx:if="{{spellCurrent.unitId === 'letters'}}">字母</text>
             <text class="spell-tag" wx:if="{{spellCurrent.levelLabel}}">{{spellCurrent.levelLabel}}</text>
           </view>
-          <view class="spell-audio-btn {{playingWordKey === spellCurrent.key ? 'spell-audio-playing' : ''}}" bindtap="playSpellPronunciation">
-            {{audioLoadingWordKey === spellCurrent.key ? '加载中…' : (playingWordKey === spellCurrent.key ? '播放中' : '🔊 发音')}}
+          <view class="spell-audio-actions">
+            <view class="spell-audio-btn {{playingWordKey === spellCurrent.key ? 'spell-audio-playing' : ''}}" bindtap="playSpellPronunciation">
+              {{audioLoadingWordKey === spellCurrent.key ? '加载中…' : (playingWordKey === spellCurrent.key ? '播放中' : '单词')}}
+            </view>
+            <view wx:if="{{spellPhase !== 'input' && spellCurrent.examplePronunciationDurationMs}}" class="spell-audio-btn {{playingWordKey === spellCurrent.key + ':example' ? 'spell-audio-playing' : ''}}" bindtap="playSpellExample">
+              {{audioLoadingWordKey === spellCurrent.key + ':example' ? '加载中…' : (playingWordKey === spellCurrent.key + ':example' ? '播放中' : '例句')}}
+            </view>
           </view>
         </view>
         <view class="retry-badge" wx:if="{{spellCurrent.isRetry}}">本轮再练一次</view>

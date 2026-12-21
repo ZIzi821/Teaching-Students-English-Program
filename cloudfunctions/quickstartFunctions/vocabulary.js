@@ -1,5 +1,5 @@
 const crypto = require("crypto");
-const vocabularyAudioManifest = require("./data/vocabulary-audio-sprites.json");
+const vocabularyAudioManifest = require("./data/vocabulary-audio-v2.json");
 const englishMemoryScheduler = require("./englishMemoryScheduler");
 
 const VOCABULARY_CANDIDATES_VERSION = 3;
@@ -49,32 +49,26 @@ const normalizeEnglishText = (value) => {
 };
 
 const normalizeWordKey = (value) => normalizeEnglishText(value).slice(0, 80);
-const VOCABULARY_AUDIO_SPRITE_BY_ID = new Map(
-  (vocabularyAudioManifest.sprites || []).map((item) => [
-    String(item.id || ""),
-    {
-      fileId: String(item.fileId || ""),
-      cloudPath: String(item.cloudPath || ""),
-    },
-  ])
-);
-const VOCABULARY_AUDIO_BY_KEY = new Map(
-  (vocabularyAudioManifest.items || []).map((item) => {
-    const sprite = VOCABULARY_AUDIO_SPRITE_BY_ID.get(String(item.spriteId || "")) || {};
-    return [
-      normalizeWordKey(item.key),
-      {
-        fileId: sprite.fileId || "",
-        cloudPath: sprite.cloudPath || "",
-        startMs: Math.max(0, Number(item.startMs) || 0),
-        durationMs: Math.max(0, Number(item.durationMs) || 0),
-        directFileId: String(item.directFileId || ""),
-        directCloudPath: String(item.directCloudPath || ""),
-        directDurationMs: Math.max(0, Number(item.directDurationMs) || 0),
-      },
-    ];
-  })
-);
+const VOCABULARY_AUDIO_BY_KEY = new Map();
+(vocabularyAudioManifest.items || []).forEach((item) => {
+  const key = normalizeWordKey(item.ownerKey);
+  if (!key) return;
+  const current = VOCABULARY_AUDIO_BY_KEY.get(key) || {};
+  if (item.kind === "word") {
+    Object.assign(current, {
+      directFileId: String(item.fileId || ""),
+      directCloudPath: String(item.cloudPath || ""),
+      directDurationMs: Math.max(0, Number(item.durationMs) || 0),
+    });
+  } else if (item.kind === "example") {
+    Object.assign(current, {
+      exampleFileId: String(item.fileId || ""),
+      exampleCloudPath: String(item.cloudPath || ""),
+      exampleDurationMs: Math.max(0, Number(item.durationMs) || 0),
+    });
+  }
+  VOCABULARY_AUDIO_BY_KEY.set(key, current);
+});
 
 const getVocabularyAudioInfo = (value) => (
   VOCABULARY_AUDIO_BY_KEY.get(normalizeWordKey(value))
@@ -97,6 +91,9 @@ const getVocabularyPronunciationFields = (value) => {
     pronunciationDurationMs: audio.durationMs,
     pronunciationDirectFileId: audio.directFileId,
     pronunciationDirectDurationMs: audio.directDurationMs,
+    exampleFileId: audio.exampleFileId || "",
+    exampleCloudPath: audio.exampleCloudPath || "",
+    exampleDurationMs: Math.max(0, Number(audio.exampleDurationMs) || 0),
   };
 };
 

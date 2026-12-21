@@ -430,6 +430,9 @@ Page({
       exampleBefore: hasExample ? exampleSentence.slice(0, splitIndex) : "",
       exampleAfter: hasExample ? exampleSentence.slice(splitIndex + 4) : "",
       exampleTranslation: String(source.exampleTranslation || ""),
+      examplePronunciationFileId: String(source.examplePronunciationFileId || ""),
+      examplePronunciationUrl: String(source.examplePronunciationUrl || ""),
+      examplePronunciationDurationMs: Math.max(0, Number(source.examplePronunciationDurationMs) || 0),
       hasExample,
       pronunciationFileId: String(source.pronunciationFileId || ""),
       pronunciationUrl: String(source.pronunciationUrl || ""),
@@ -666,7 +669,7 @@ Page({
     if (this.data.readOnly) {
       wx.showToast({ title: "预览作答，进度保持原状态", icon: "none" });
     }
-    this.playWordAudio(word, true);
+    this.playSpellResultAudio(word);
     if (correct) {
       this.triggerSpellConfetti();
       if (typeof wx.vibrateShort === "function") wx.vibrateShort({ type: "light" });
@@ -684,7 +687,7 @@ Page({
       spellCells: fullCells,
       spellInputFocus: false,
     });
-    this.playWordAudio(word, true);
+    this.playSpellResultAudio(word);
   },
 
   nextSpellWord() {
@@ -865,8 +868,20 @@ Page({
     const startIndex = Math.max(0, Number(currentIndex) || 0);
     const candidates = (Array.isArray(words) ? words : [])
       .slice(startIndex, startIndex + AUDIO_PREFETCH_AHEAD);
-    if (!candidates.length) return Promise.resolve(null);
-    const prefetchKey = candidates.map((word) => [
+    const audioCandidates = [];
+    candidates.forEach((word) => {
+      audioCandidates.push(word);
+      if (word.examplePronunciationFileId && word.examplePronunciationDurationMs) {
+        audioCandidates.push({
+          key: `${word.key}:example`,
+          pronunciationDirectFileId: word.examplePronunciationFileId,
+          pronunciationDirectUrl: word.examplePronunciationUrl,
+          pronunciationDirectDurationMs: word.examplePronunciationDurationMs,
+        });
+      }
+    });
+    if (!audioCandidates.length) return Promise.resolve(null);
+    const prefetchKey = audioCandidates.map((word) => [
       word.key,
       word.pronunciationDirectFileId || "",
       word.pronunciationFileId || "",
@@ -883,7 +898,7 @@ Page({
         audioPreloadLabel: "正在提前准备当前和后续读音…",
       });
     }
-    this.audioPrefetchPromise = prefetchVocabularyAudio(candidates, {
+    this.audioPrefetchPromise = prefetchVocabularyAudio(audioCandidates, {
       concurrency: 1,
       includeFallback: true,
       maxFallbackFiles: 1,
@@ -1040,6 +1055,26 @@ Page({
 
   playSpellPronunciation() {
     this.playWordAudio(this.data.spellCurrent, false);
+  },
+
+  playSpellExample() {
+    const word = this.data.spellCurrent;
+    if (!word) return;
+    this.initPronunciationPlayer();
+    this.pronunciationPlayer.play({
+      wordKey: `${word.key}:example`,
+      directUrl: word.examplePronunciationUrl,
+      directFileId: word.examplePronunciationFileId,
+      directDurationMs: word.examplePronunciationDurationMs,
+    });
+  },
+
+  playSpellResultAudio(word) {
+    if (word && word.examplePronunciationDurationMs && (word.examplePronunciationUrl || word.examplePronunciationFileId)) {
+      this.playSpellExample();
+      return;
+    }
+    this.playWordAudio(word, true);
   },
 
   playWordAudio(word, silent) {

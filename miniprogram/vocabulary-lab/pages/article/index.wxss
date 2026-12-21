@@ -28,3 +28,8 @@
 .complete-btn { margin-top: 28rpx; }
 .bottom-action { margin-top: 18rpx; }
 .status-action { margin-top: 20rpx; color: var(--accent); }
+
+.paragraph-actions {
+  display: flex;
+  gap: 24rpx;
+}

@@ -143,6 +143,18 @@ Page({
     });
   },
 
+  playParagraph(e) {
+    const index = Number(e.currentTarget.dataset.index);
+    const paragraph = this.data.article.paragraphs[index];
+    if (!paragraph || !paragraph.audioDurationMs) return;
+    this.pronunciationPlayer.play({
+      wordKey: `${this.data.article.id}:p${index + 1}`,
+      directUrl: paragraph.audioUrl,
+      directFileId: paragraph.audioFileId,
+      directDurationMs: paragraph.audioDurationMs,
+    });
+  },
+
   goPhrases() {
     const query = this.buildQuery();
     wx.navigateTo({ url: `/vocabulary-lab/pages/phrases/index?${query}` });

@@ -28,6 +28,8 @@ assert(service.includes('collection("vocabularyDailyStats")'), "lab daily stats 
 assert(!service.includes("vocabularyPhrases") && !service.includes("vocabularyArticles"), "new database collections are not allowed");
 assert(service.includes("viewer.readOnly"), "teacher preview write protection is missing");
 assert(service.includes("phraseReviewedIds") && service.includes("articleReadIds"));
+assert(service.includes("answerAudio") && service.includes("sentenceAudio"), "Phrase audio mappings are missing");
+assert(service.includes('audioFields(`article:${article.id}:p${index + 1}`'), "Article paragraph audio mappings are missing");
 assert(!service.includes("reviewedWordKeys.push"), "lab activities must not inflate the word daily goal");
 
 const phraseWxml = read("miniprogram", "vocabulary-lab", "pages", "phrases", "index.wxml");
@@ -40,5 +42,9 @@ const dashboardWxml = read("miniprogram", "vocabulary-lab", "pages", "dashboard"
 assert(dashboardWxml.includes("heatmapWeeks") && dashboardWxml.includes("selectedDay") && dashboardWxml.includes("本周与上周"));
 const studyWxml = read("miniprogram", "pages", "vocabulary-study", "index.wxml");
 assert(studyWxml.includes("短语速刷") && studyWxml.includes("今日文章") && studyWxml.includes("学习看板"));
+const studySource = read("miniprogram", "pages", "vocabulary-study", "index.js");
+assert(studySource.includes("playSpellExample") && studySource.includes("examplePronunciationFileId"), "Example audio playback is missing");
+const wordExamplesSource = read("cloudfunctions", "quickstartFunctions", "wordExamples.js");
+assert(wordExamplesSource.includes("vocabulary-audio-v2.json") && wordExamplesSource.includes("examplePronunciationFileId"));
 
 console.log("Vocabulary lab validation passed: static phrases and articles, existing collections, read-only preview, 2x2 choices, heatmap and routes");

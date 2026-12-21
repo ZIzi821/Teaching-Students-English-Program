@@ -61,6 +61,7 @@
         <view class="answer-title">{{response.correct ? '回答正确' : '正确答案：' + response.correctPhrase}}</view>
         <view class="answer-sentence">{{response.fullSentence}}</view>
         <view class="answer-translation">{{response.translation}}</view>
+        <view class="answer-audio" wx:if="{{current.sentenceAudioDurationMs}}" bindtap="playSentence">{{audioLoadingKey === current.id + ':sentence' ? '加载音频…' : playingAudioKey === current.id + ':sentence' ? '正在播放' : '播放完整句'}}</view>
         <view class="primary-btn" bindtap="nextQuestion">{{currentIndex + 1 === items.length ? '查看结果' : '下一题'}}</view>
       </view>
     </block>

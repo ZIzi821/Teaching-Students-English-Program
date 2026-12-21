@@ -1,5 +1,6 @@
 const { callCloud } = require("../../../utils/cloud");
 const { getFriendlyCloudErrorMessage } = require("../../../utils/cloudError");
+const { createVocabularyAudioPlayer } = require("../../../utils/vocabularyAudio");
 
 const SCOPES = [
   { value: "smart", label: "智能" },
@@ -30,16 +31,46 @@ Page({
     completed: false,
     stats: { correct: 0, wrong: 0 },
     matchingCount: 0,
+    playingAudioKey: "",
+    audioLoadingKey: "",
   },
 
   onLoad(options) {
     this.retryCounts = {};
+    this.initAudio();
     this.setData({
       studentId: String(options.studentId || ""),
       previewStudentId: String(options.previewStudentId || ""),
       mode: String(options.mode || ""),
     });
     this.loadPractice();
+  },
+
+  onUnload() {
+    if (this.pronunciationPlayer) this.pronunciationPlayer.destroy();
+  },
+
+  initAudio() {
+    this.pronunciationPlayer = createVocabularyAudioPlayer({
+      onStateChange: ({ state, wordKey }) => {
+        this.setData({
+          playingAudioKey: state === "playing" ? wordKey : "",
+          audioLoadingKey: ["loading", "waiting"].includes(state) ? wordKey : "",
+        });
+      },
+      onError: () => wx.showToast({ title: "音频加载失败，请稍后重试", icon: "none" }),
+    });
+  },
+
+  playSentence() {
+    const current = this.data.current;
+    if (!current || !current.sentenceAudioDurationMs) return;
+    this.pronunciationPlayer.play({
+      wordKey: `${current.id}:sentence`,
+      directUrl: current.sentenceAudioUrl,
+      directFileId: current.sentenceAudioFileId,
+      directDurationMs: current.sentenceAudioDurationMs,
+    });
   },
 
   requestData() {
@@ -157,10 +188,12 @@ Page({
       },
     });
     if (this.data.readOnly) wx.showToast({ title: "预览作答，记录保持原状态", icon: "none" });
+    this.playSentence();
   },
 
   nextQuestion() {
     if (this.data.saving) return;
+    this.pronunciationPlayer.stop();
     const nextIndex = this.data.currentIndex + 1;
     const completed = nextIndex >= this.data.items.length;
     this.setData({

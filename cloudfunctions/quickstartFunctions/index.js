@@ -3397,7 +3397,7 @@ const attachVocabularyAudioUrls = async (response) => {
       result[name] = wordExamples.attachExamples(result[name]);
     }
   });
-  const audioFileFields = ["pronunciationFileId", "pronunciationDirectFileId"];
+  const audioFileFields = ["pronunciationFileId", "pronunciationDirectFileId", "examplePronunciationFileId"];
   const fileIds = Array.from(new Set(
     listNames.flatMap((name) => (
       Array.isArray(result[name])
@@ -3428,6 +3428,7 @@ const attachVocabularyAudioUrls = async (response) => {
       result[name] = result[name].map((word) => Object.assign({}, word, {
         pronunciationUrl: urlByFileId.get(String(word.pronunciationFileId || "")) || "",
         pronunciationDirectUrl: urlByFileId.get(String(word.pronunciationDirectFileId || "")) || "",
+        examplePronunciationUrl: urlByFileId.get(String(word.examplePronunciationFileId || "")) || "",
       }));
     });
   } catch (err) {
@@ -6294,6 +6295,7 @@ const deleteMistake = async (event) => {
 
 const vocabularyLabService = createVocabularyLabService({
   db,
+  cloud,
   attachVocabularyAudioUrls,
   createError,
   createOneCollection,
