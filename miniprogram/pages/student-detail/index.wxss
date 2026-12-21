@@ -512,3 +512,30 @@
   color: var(--ink-3);
   font-size: 24rpx;
 }
+
+.profile-head {
+  margin: 0 0 28rpx;
+  padding: 30rpx;
+  border-radius: 24rpx;
+  background: var(--accent);
+}
+
+.profile-head .avatar {
+  color: var(--accent);
+  background: var(--surface);
+}
+
+.profile-head .name,
+.profile-head .meta {
+  color: var(--on-fill);
+}
+
+.profile-head .meta {
+  margin-top: 6rpx;
+  opacity: 0.8;
+}
+
+.overview-card,
+.progress-card {
+  border-color: var(--line);
+}

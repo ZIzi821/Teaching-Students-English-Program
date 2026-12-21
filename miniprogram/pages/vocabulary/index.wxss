@@ -667,3 +667,30 @@
   border-radius: 16rpx;
   color: var(--ink-2);
 }
+
+.vocab-head {
+  margin-bottom: 28rpx;
+  padding: 30rpx;
+  border-radius: 24rpx;
+  background: var(--accent);
+}
+
+.vocab-head .vocab-title,
+.vocab-head .vocab-kicker,
+.vocab-head .vocab-note,
+.vocab-head .hero-progress {
+  color: var(--on-fill);
+}
+
+.vocab-head .vocab-kicker,
+.vocab-head .vocab-note {
+  opacity: 0.8;
+}
+
+.vocab-head .hero-bar {
+  background: var(--accent-line);
+}
+
+.vocab-head .hero-bar .ui-bar-fill {
+  background: var(--on-fill);
+}

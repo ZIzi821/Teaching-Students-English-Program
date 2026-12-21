@@ -112,11 +112,6 @@
   background: var(--ink-3);
 }
 
-.quick-mark-ket {
-  color: var(--warn);
-  background: var(--line);
-}
-
 .quick-mark-engagement {
   color: var(--warn);
   background: var(--warn-soft);

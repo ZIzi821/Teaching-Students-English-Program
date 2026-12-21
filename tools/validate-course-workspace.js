@@ -128,8 +128,8 @@ assert(backend.includes('activityText: "提交了录音"'), "Recording submissio
 assert(backend.includes("createdAtMs: submittedAtMs"), "New recording submissions do not keep a stable numeric activity time");
 assert(homeWxml.includes("今天怎么学？"), "Student home does not show the numbered daily plan");
 assert(!homeWxml.includes(">英语课程与作业<"), "Removed student course-and-homework shortcut is still visible");
-assert(homeWxml.includes('bindtap="goHomeworkTasks">全部课后任务'), "Student homework shortcut does not open the dedicated list");
-assert(homeWxml.includes('bindtap="goMistakeReview">错题复习'), "Student mistake shortcut does not open the dedicated review page");
+assert(homeWxml.includes('bindtap="goHomeworkTasks"') && homeWxml.includes("全部课后任务"), "Student homework shortcut does not open the dedicated list");
+assert(homeWxml.includes('bindtap="goMistakeReview"') && homeWxml.includes("错题复习"), "Student mistake shortcut does not open the dedicated review page");
 assert(homeJs.includes("/pages/review-dashboard/index?studentId="), "Student mistake shortcut does not route directly to review");
 assert(studentJs.includes('result.role === "student" || isTeacherPreview'), "Legacy student-detail route does not leave the removed student interface");
 assert(

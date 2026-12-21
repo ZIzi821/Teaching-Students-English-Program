@@ -541,6 +541,14 @@ Page({
     });
   },
 
+  goVocabularyLab(page) {
+    const student = this.data.currentStudent;
+    if (!student || !student._id || !student.vocabularyEnabled) return;
+    wx.navigateTo({
+      url: this.withPreviewParams(`/vocabulary-lab/pages/${page}/index?studentId=${encodeURIComponent(student._id)}`),
+    });
+  },
+
   goVocabularyChallenge() {
     const student = this.data.currentStudent;
     if (!student || !student._id || !student.vocabularyEnabled) return;

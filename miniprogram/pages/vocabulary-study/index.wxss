@@ -797,3 +797,63 @@
   font-size: 26rpx;
   text-align: center;
 }
+
+.study-page {
+  max-width: 780rpx;
+  background: var(--bg);
+}
+
+.spell-top-card {
+  margin-bottom: 24rpx;
+  padding: 26rpx 4rpx;
+}
+
+.spell-card,
+.memory-card {
+  border-color: var(--line);
+  background: var(--surface);
+}
+
+.spell-example-box {
+  border: 1rpx solid var(--line);
+  border-radius: 24rpx;
+  background: var(--surface-2);
+}
+
+.spell-cell {
+  border-color: var(--line-strong);
+  color: var(--accent);
+  background: var(--surface);
+}
+
+.spell-cell-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.spell-submit-btn,
+.completion-primary,
+.reveal-action {
+  border-radius: 999rpx;
+}
+
+.spell-secondary-btn,
+.spell-audio-btn,
+.pronunciation-action {
+  border-radius: 999rpx;
+}
+
+.spell-prefs-row {
+  gap: 16rpx;
+}
+
+.spell-pref-item {
+  border: 1rpx solid var(--line);
+  border-radius: 24rpx;
+  background: var(--surface);
+}
+
+.spell-feedback,
+.answer-panel {
+  border-radius: 24rpx;
+}
