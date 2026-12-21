@@ -272,11 +272,6 @@ button::after { border: none; }
   animation: cardEnter 0.28s ease-out both;
 }
 
-.page > :nth-child(2) { animation-delay: 0.04s; }
-.page > :nth-child(3) { animation-delay: 0.07s; }
-.page > :nth-child(4) { animation-delay: 0.1s; }
-.page > :nth-child(5) { animation-delay: 0.13s; }
-
 .home-hero,
 .home-next,
 .workbench-hero,
