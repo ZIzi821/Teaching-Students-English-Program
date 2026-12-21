@@ -516,8 +516,9 @@
 .profile-head {
   margin: 0 0 28rpx;
   padding: 30rpx;
+  border: 1rpx solid var(--accent-line);
   border-radius: 24rpx;
-  background: var(--accent);
+  background: var(--accent-soft);
 }
 
 .profile-head .avatar {
@@ -525,14 +526,13 @@
   background: var(--surface);
 }
 
-.profile-head .name,
-.profile-head .meta {
-  color: var(--on-fill);
+.profile-head .name {
+  color: var(--ink);
 }
 
 .profile-head .meta {
   margin-top: 6rpx;
-  opacity: 0.8;
+  color: var(--ink-2);
 }
 
 .overview-card,

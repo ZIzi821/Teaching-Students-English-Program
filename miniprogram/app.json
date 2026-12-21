@@ -89,9 +89,9 @@
     }
   ],
   "window": {
-    "backgroundColor": "#F3F6F5",
+    "backgroundColor": "#F5F6F8",
     "backgroundTextStyle": "light",
-    "navigationBarBackgroundColor": "#F3F6F5",
+    "navigationBarBackgroundColor": "#F5F6F8",
     "navigationBarTitleText": "朱老师英语课堂",
     "navigationBarTextStyle": "black"
   },

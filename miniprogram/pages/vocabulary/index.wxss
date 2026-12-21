@@ -671,20 +671,22 @@
 .vocab-head {
   margin-bottom: 28rpx;
   padding: 30rpx;
+  border: 1rpx solid var(--accent-line);
   border-radius: 24rpx;
-  background: var(--accent);
+  background: var(--accent-soft);
 }
 
-.vocab-head .vocab-title,
-.vocab-head .vocab-kicker,
-.vocab-head .vocab-note,
-.vocab-head .hero-progress {
-  color: var(--on-fill);
+.vocab-head .vocab-title {
+  color: var(--ink);
 }
 
 .vocab-head .vocab-kicker,
 .vocab-head .vocab-note {
-  opacity: 0.8;
+  color: var(--ink-2);
+}
+
+.vocab-head .hero-progress {
+  color: var(--accent);
 }
 
 .vocab-head .hero-bar {
@@ -692,5 +694,5 @@
 }
 
 .vocab-head .hero-bar .ui-bar-fill {
-  background: var(--on-fill);
+  background: var(--accent);
 }

@@ -1,31 +1,31 @@
 /**app.wxss**/
 page {
-  --bg: #f3f6f5;
+  --bg: #f5f6f8;
   --surface: #ffffff;
-  --surface-2: #e9efec;
-  --line: #d9e3de;
-  --line-strong: #b9c9c1;
-  --ink: #17332c;
-  --ink-2: #536a62;
-  --ink-3: #7b8c84;
+  --surface-2: #eceff3;
+  --line: #dfe4ea;
+  --line-strong: #b8c2ce;
+  --ink: #202b38;
+  --ink-2: #5a6878;
+  --ink-3: #8290a0;
   --on-fill: #ffffff;
-  --accent: #087f68;
-  --accent-soft: #dff3ec;
-  --accent-line: #a8daca;
-  --warn: #925b13;
+  --accent: #4b63d3;
+  --accent-soft: #edf1fc;
+  --accent-line: #c7d2f0;
+  --warn: #94600f;
   --warn-fill: #ba7a1a;
   --warn-soft: #fcf1dc;
   --warn-line: #ebd6ab;
-  --danger: #b5473a;
+  --danger: #b84a42;
   --danger-soft: #fae9e5;
   --danger-line: #ecc5bd;
   --info: #4263a8;
   --info-soft: #eaf0fb;
   --info-line: #c7d4ef;
-  --heat-1: #c6e3d8;
-  --heat-2: #83c3ae;
-  --heat-3: #3d967d;
-  --heat-4: #087f68;
+  --heat-1: #dde5fa;
+  --heat-2: #a9bcef;
+  --heat-3: #6d8cde;
+  --heat-4: #4b63d3;
 
   display: flex;
   flex-direction: column;
