@@ -11,17 +11,15 @@ const courseWorkflow = require("./courseWorkflow");
 const teacherTodos = require("./teacherTodos");
 const recordingFeedback = require("./recordingFeedback");
 const studentEngagement = require("./studentEngagement");
-const ketMock = require("./ketMock");
 const learningRadar = require("./learningRadar");
-const { createKetMockService } = require("./ketMockService");
 const followReading = require("./followReading");
 const { createFollowReadingService } = require("./followReadingService");
 const promptReading = require("./promptReading");
 const { createPromptReadingService } = require("./promptReadingService");
 const { createMistakePhotoService } = require("./mistakePhotoService");
-const RECORDING_TASK_TYPES = ["follow_reading", "prompt_reading", "ket_official", "ket_mock"];
+const RECORDING_TASK_TYPES = ["follow_reading", "prompt_reading"];
 // 这些类型必须在专门页面按流程提交，不能走单条录音接口。
-const FLOW_RECORDING_TASK_TYPES = ["ket_mock", "follow_reading", "prompt_reading"];
+const FLOW_RECORDING_TASK_TYPES = ["follow_reading", "prompt_reading"];
 const { createWeeklyScheduleService } = require("./scheduleService");
 const scheduleWorkflow = require("./schedule");
 const { createMistakeExportService } = require("./mistakeExportService");
@@ -31,7 +29,6 @@ const {
   isSameLessonPaperUpload,
 } = require("./materialUpload");
 const { isTransactionBusyError, runTransactionWithRetry } = require("./transactionRetry");
-const KET_SPEAKING_TASKS = require("./data/ket-speaking-tasks.json");
 
 cloud.init({
   env: cloud.DYNAMIC_CURRENT_ENV,
@@ -54,8 +51,6 @@ const COLLECTIONS = [
   "vocabularyQuizSessions",
   "frenchLearningProgress",
   "lessonSubmissions",
-  "ketMockAssets",
-  "ketMockSessions",
   "followReadingAssets",
   "studentReminders",
   "pkChallengeProfiles",
@@ -871,7 +866,7 @@ const isEnglishCourseEnabled = (student) => {
 
 const isStudentHiddenFromTeacher = (student) => Boolean(student && student.teacherHidden === true);
 
-const LESSON_TEMPLATE_KEYS = ["general", "feng_beginner", "molly_oral_ket", "vocabulary_coaching"];
+const LESSON_TEMPLATE_KEYS = ["general", "feng_beginner", "vocabulary_coaching"];
 
 const getStudentLessonTemplateKey = (student) => {
   if (student && LESSON_TEMPLATE_KEYS.includes(student.lessonTemplateKey)) {
@@ -881,7 +876,6 @@ const getStudentLessonTemplateKey = (student) => {
     .trim()
     .toLowerCase();
   if (name.includes("冯嘉文")) return "feng_beginner";
-  if (name.includes("molly")) return "molly_oral_ket";
   return "general";
 };
 
@@ -1490,14 +1484,13 @@ const getTeacherTodos = async () => {
     .map((student) => Object.assign({}, student, {
       englishCourseEnabled: isEnglishCourseEnabled(student),
     }));
-  const [lessonResults, submissionResults, quizSessionResults, dailyStatsResults, ketMockSessions] = await Promise.all([
+  const [lessonResults, submissionResults, quizSessionResults, dailyStatsResults] = await Promise.all([
     Promise.all(students.map((student) => loadAllStudentDocuments("lessons", student._id))),
     Promise.all(students.map((student) => loadAllStudentDocuments("lessonSubmissions", student._id))),
     Promise.all(students.map((student) => loadAllStudentDocuments("vocabularyQuizSessions", student._id))),
     Promise.all(students.map((student) => (
       loadAllVocabularyDocuments("vocabularyDailyStats", { studentId: student._id })
     ))),
-    ketMockService.loadSessionsForStudents(students),
   ]);
   const quizSessions = quizSessionResults.flatMap((items) => items || []);
   const result = teacherTodos.buildTeacherTodos({
@@ -1507,7 +1500,6 @@ const getTeacherTodos = async () => {
     vocabularyAlerts: vocabularyQuiz.buildTeacherVocabularyAlerts({ students, sessions: quizSessions }),
     dailyStats: dailyStatsResults.flatMap((items) => items || []),
     quizSessions,
-    ketMockSessions,
   });
   return Object.assign({
     success: true,
@@ -1654,12 +1646,11 @@ const withdrawStudentReminder = async (event = {}) => {
 
 const loadStudentEngagementParticipant = async (student) => {
   const studentId = student._id;
-  const [vocabularyDailyStats, quizSessions, lessons, submissions, ketMockSessions, frenchProgress] = await Promise.all([
+  const [vocabularyDailyStats, quizSessions, lessons, submissions, frenchProgress] = await Promise.all([
     loadAllStudentDocuments("vocabularyDailyStats", studentId),
     loadAllStudentDocuments("vocabularyQuizSessions", studentId),
     loadAllStudentDocuments("lessons", studentId),
     loadAllStudentDocuments("lessonSubmissions", studentId),
-    loadAllStudentDocuments("ketMockSessions", studentId),
     loadAllVocabularyDocuments("frenchLearningProgress", { learnerKey: `student:${studentId}` }),
   ]);
   return {
@@ -1669,7 +1660,6 @@ const loadStudentEngagementParticipant = async (student) => {
       quizSessions,
       lessons,
       submissions,
-      ketMockSessions,
       frenchProgress,
     },
   };
@@ -1703,7 +1693,6 @@ const getTeacherEngagementManager = async () => {
     createOneCollection("vocabularyDailyStats"),
     createOneCollection("vocabularyQuizSessions"),
     createOneCollection("lessonSubmissions"),
-    createOneCollection("ketMockSessions"),
     createOneCollection("frenchLearningProgress"),
     createOneCollection("pkChallengeProfiles"),
   ]);
@@ -1866,7 +1855,6 @@ const getStudentEngagement = async (event = {}) => {
     createOneCollection("vocabularyDailyStats"),
     createOneCollection("vocabularyQuizSessions"),
     createOneCollection("lessonSubmissions"),
-    createOneCollection("ketMockSessions"),
     createOneCollection("frenchLearningProgress"),
     createOneCollection("pkChallengeProfiles"),
   ]);
@@ -2467,53 +2455,6 @@ const listStudentHomework = async (event) => {
   };
 };
 
-const listKetSpeakingTasks = async () => {
-  await ensureTeacher();
-  return { success: true, tasks: KET_SPEAKING_TASKS };
-};
-
-const getWeekRangeForLessonDay = (lessonDay) => {
-  const matched = String(lessonDay || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (!matched) return null;
-  const base = new Date(Date.UTC(Number(matched[1]), Number(matched[2]) - 1, Number(matched[3])));
-  const weekday = base.getUTCDay() || 7;
-  const start = new Date(base.getTime() - (weekday - 1) * VOCABULARY_DAY_MS);
-  const end = new Date(start.getTime() + 6 * VOCABULARY_DAY_MS);
-  const format = (date) => date.toISOString().slice(0, 10);
-  return { start: format(start), end: format(end) };
-};
-
-const getKetWeeklyStatus = async (event) => {
-  await ensureTeacher();
-  const data = event.data || {};
-  const studentId = String(data.studentId || "").trim();
-  const lessonDate = String(data.lessonDate || "").trim();
-  const excludeLessonId = String(data.lessonId || "").trim();
-  const week = getWeekRangeForLessonDay(lessonDate);
-  if (!studentId || !week) {
-    throw createError("INVALID_LESSON", "请先选择学生和正确的课程日期");
-  }
-  await ensureStudentAccess(studentId);
-  const lessons = await loadAllVocabularyDocuments("lessons", { studentId }, "lessonDate", "desc");
-  const existing = lessons.find((lesson) => (
-    lesson._id !== excludeLessonId
-    && ["ket_official", "ket_mock"].includes(lesson.recordingTaskType)
-    && String(lesson.lessonDate || "") >= week.start
-    && String(lesson.lessonDate || "") <= week.end
-  )) || null;
-  return {
-    success: true,
-    alreadyAssigned: Boolean(existing),
-    weekStart: week.start,
-    weekEnd: week.end,
-    existingLesson: existing ? {
-      _id: existing._id,
-      title: existing.title || "英语课",
-      lessonDate: existing.lessonDate || "",
-    } : null,
-  };
-};
-
 const buildStudentAnalytics = async (studentId) => {
   const mistakes = await loadAllVocabularyDocuments("mistakes", { studentId }, "createdAt", "desc");
   const now = Date.now();
@@ -2889,13 +2830,11 @@ const getStudentLearningRadar = async (event) => {
   await Promise.all([
     createOneCollection("vocabularyQuizSessions"),
     createOneCollection("lessonSubmissions"),
-    createOneCollection("ketMockSessions"),
   ]);
-  const [lessons, quizSessions, submissions, ketSessions, mistakes] = await Promise.all([
+  const [lessons, quizSessions, submissions, mistakes] = await Promise.all([
     loadAllStudentDocuments("lessons", studentId),
     loadAllStudentDocuments("vocabularyQuizSessions", studentId),
     loadAllStudentDocuments("lessonSubmissions", studentId),
-    loadAllStudentDocuments("ketMockSessions", studentId),
     loadAllStudentDocuments("mistakes", studentId),
   ]);
   return {
@@ -2905,7 +2844,6 @@ const getStudentLearningRadar = async (event) => {
       lessons,
       quizSessions,
       submissions,
-      ketSessions,
       mistakes,
     }),
   };
@@ -2922,7 +2860,7 @@ const updateStudentLearningPlan = async (event) => {
     lessonTemplateKey: getStudentLessonTemplateKey(studentRes.data),
   });
   const plan = learningRadar.getPlanForStudent(student);
-  if (!plan) throw createError("LEARNING_PLAN_UNAVAILABLE", "请先选择 Molly 或嘉文的课程记录模板");
+  if (!plan) throw createError("LEARNING_PLAN_UNAVAILABLE", "请先选择嘉文的课程记录模板");
   const current = learningRadar.normalizeLearningPlan(student, plan);
   const validStageIds = (plan.stages || []).map((stage) => stage.stageId);
   const requestedStageId = String(data.currentStageId || current.currentStageId).trim();
@@ -4071,7 +4009,6 @@ const buildPreviousLessonReference = (lesson, student = {}) => {
     targetExpression: String(lesson.targetExpression || "").trim(),
     independentOutput: String(lesson.independentOutput || "").trim(),
     correctionNotes: String(lesson.correctionNotes || "").trim(),
-    ketSkill: String(lesson.ketSkill || "").trim(),
     nextReview: String(lesson.nextReview || "").trim(),
     homeworkTask: String(lesson.homeworkTask || "").trim(),
     recordingTaskEnabled: lesson.recordingTaskEnabled === true,
@@ -4100,7 +4037,6 @@ const buildPreviousLessonReference = (lesson, student = {}) => {
     || reference.targetExpression
     || reference.independentOutput
     || reference.correctionNotes
-    || reference.ketSkill
     || reference.nextReview
     || reference.homeworkTask
     || reference.recordingPrompt
@@ -4317,8 +4253,6 @@ const normalizeLessonPlanFields = (data, student, existingLesson = null) => {
   };
 };
 
-const findOfficialKetSpeakingTask = (taskId) => KET_SPEAKING_TASKS.find((item) => item.id === taskId) || null;
-
 const normalizeLessonWorkspacePayload = (data = {}, options = {}) => {
   const lessonTemplateKey = LESSON_TEMPLATE_KEYS.includes(data.lessonTemplateKey)
     ? data.lessonTemplateKey
@@ -4331,21 +4265,11 @@ const normalizeLessonWorkspacePayload = (data = {}, options = {}) => {
     : "manual";
   const followReadingTask = followReading.normalizeTask(data);
   const promptReadingTask = promptReading.normalizeTask(data);
-  const officialTask = lessonTemplateKey === "molly_oral_ket" && recordingTaskEnabled
-    ? findOfficialKetSpeakingTask(String(data.ketSpeakingTaskId || "").trim())
-    : null;
-  const mockSet = lessonTemplateKey === "molly_oral_ket" && recordingTaskEnabled
-    ? ketMock.findSet(String(data.ketMockSetId || "").trim())
-    : null;
-  const recordingTaskType = requestedTaskType === "ket_official" && officialTask
-    ? "ket_official"
-    : requestedTaskType === "ket_mock" && mockSet
-      ? "ket_mock"
-      : requestedTaskType === "follow_reading" && recordingTaskEnabled
-        ? "follow_reading"
-        : requestedTaskType === "prompt_reading" && recordingTaskEnabled
-          ? "prompt_reading"
-          : "manual";
+  const recordingTaskType = requestedTaskType === "follow_reading" && recordingTaskEnabled
+    ? "follow_reading"
+    : requestedTaskType === "prompt_reading" && recordingTaskEnabled
+      ? "prompt_reading"
+      : "manual";
   if (recordingTaskType === "follow_reading" && !followReadingTask.followReadingItems.length) {
     throw createError("FOLLOW_READING_EMPTY", "请至少填写 1 条跟读内容，每行填写一个单词或句子");
   }
@@ -4366,27 +4290,18 @@ const normalizeLessonWorkspacePayload = (data = {}, options = {}) => {
     targetExpression: lessonTemplateKey === "vocabulary_coaching" ? "" : normalizeLessonText(data.targetExpression),
     independentOutput: lessonTemplateKey === "vocabulary_coaching" ? "" : normalizeLessonText(data.independentOutput),
     correctionNotes: lessonTemplateKey === "vocabulary_coaching" ? "" : normalizeLessonText(data.correctionNotes),
-    ketSkill: lessonTemplateKey === "vocabulary_coaching" ? "" : normalizeLessonText(data.ketSkill, 300),
     nextReview: lessonTemplateKey === "vocabulary_coaching" ? "" : normalizeLessonText(data.nextReview),
     homeworkTask: lessonTemplateKey === "vocabulary_coaching" ? "" : normalizeLessonText(data.homeworkTask),
     recordingTaskEnabled,
     homeworkDueDays: normalizeHomeworkDueDays(data.homeworkDueDays, recordingTaskEnabled),
     recordingTaskType,
-    recordingPrompt: recordingTaskType === "ket_official"
-      ? officialTask.prompt
-      : recordingTaskType === "ket_mock"
-        ? `${mockSet.title}：按完整考试流程完成 Part 1 与 Part 2。`
-        : normalizeLessonText(data.recordingPrompt, 2000),
+    recordingPrompt: normalizeLessonText(data.recordingPrompt, 2000),
     recordingRepeatCount: RECORDING_TASK_TYPES.includes(recordingTaskType)
       ? 1
       : normalizeRecordingRepeatCount(data.recordingRepeatCount),
-    recordingPreparationSeconds: recordingTaskType === "ket_official"
-      ? officialTask.preparationSeconds
-      : ["ket_mock", "prompt_reading"].includes(recordingTaskType) ? 0
+    recordingPreparationSeconds: recordingTaskType === "prompt_reading"
+      ? 0
       : normalizeRecordingPreparationSeconds(data.recordingPreparationSeconds),
-    recordingSuggestedSeconds: recordingTaskType === "ket_official"
-      ? officialTask.suggestedRecordingSeconds
-      : recordingTaskType === "ket_mock" ? 600 : 0,
     followReadingMode: recordingTaskType === "follow_reading"
       ? followReadingTask.followReadingMode
       : "automatic",
@@ -4408,21 +4323,6 @@ const normalizeLessonWorkspacePayload = (data = {}, options = {}) => {
     promptReadingItems: recordingTaskType === "prompt_reading"
       ? promptReadingTask.promptReadingItems
       : [],
-    ketSpeakingTaskId: recordingTaskType === "ket_official" ? officialTask.id : "",
-    ketSpeakingTask: recordingTaskType === "ket_official" ? officialTask : null,
-    ketMockSetId: recordingTaskType === "ket_mock" ? mockSet.id : "",
-    ketMockSet: recordingTaskType === "ket_mock" ? {
-      id: mockSet.id,
-      order: mockSet.order,
-      title: mockSet.title,
-      shortTitle: mockSet.shortTitle,
-      sourceType: mockSet.sourceType,
-      sourceBadge: mockSet.sourceBadge,
-      sourceLabel: mockSet.sourceLabel,
-      sourceReference: mockSet.sourceReference,
-      formatLabel: mockSet.formatLabel,
-      expectedMinutes: mockSet.expectedMinutes,
-    } : null,
     learningObservations: lessonTemplateKey === "vocabulary_coaching"
       ? []
       : normalizeLearningObservations(data.learningObservations),
@@ -4479,8 +4379,6 @@ const getHomeworkTaskSignature = (lesson = {}) => JSON.stringify({
     id: item.id,
     text: item.text,
   })),
-  ketSpeakingTaskId: String(lesson.ketSpeakingTaskId || ""),
-  ketMockSetId: String(lesson.ketMockSetId || ""),
 });
 
 const buildHomeworkResetFields = (taskVersion) => ({
@@ -4614,7 +4512,6 @@ const addLesson = async (event) => {
       lessonPayload.targetExpression,
       lessonPayload.independentOutput,
       lessonPayload.correctionNotes,
-      lessonPayload.ketSkill,
       lessonPayload.nextReview,
       lessonPayload.homeworkTask,
       lessonPayload.recordingPrompt,
@@ -4732,7 +4629,6 @@ const updateLessonWorkspace = async (event) => {
       workspace.targetExpression,
       workspace.independentOutput,
       workspace.correctionNotes,
-      workspace.ketSkill,
       workspace.nextReview,
       workspace.homeworkTask,
       workspace.recordingPrompt,
@@ -4929,7 +4825,6 @@ const deleteLesson = async (event) => {
       deletedPaperCount: 0,
       deletedMistakeCount: 0,
       deletedSubmissionCount: 0,
-      deletedKetMockSessionCount: 0,
     };
   }
   const lesson = deleteState.lesson;
@@ -4941,7 +4836,6 @@ const deleteLesson = async (event) => {
     loadAllLessonDocuments("mistakes", lessonId),
     loadAllLessonDocuments("lessonSubmissions", lessonId),
   ]);
-  const ketMockDeletion = await ketMockService.deleteLessonSessions(lessonId, lesson.studentId);
   const followReadingDeletion = await followReadingService.deleteLessonAssets(lessonId);
   const mistakes = lessonMistakes;
   const mismatchedMistakeCount = mistakes.filter((mistake) => mistake.studentId !== lesson.studentId).length;
@@ -4991,7 +4885,6 @@ const deleteLesson = async (event) => {
     deletedPaperCount: papers.length,
     deletedMistakeCount: mistakes.length,
     deletedSubmissionCount: lessonSubmissions.length,
-    deletedKetMockSessionCount: ketMockDeletion.deletedSessionCount,
     deletedFollowReadingAssetCount: followReadingDeletion.deletedAssetCount,
     completedLessonCount,
   };
@@ -5523,9 +5416,6 @@ const submitLessonRecording = async (event) => {
   ensureEnglishCourseAccess(identity, identity.student);
   if (lesson.recordingTaskEnabled !== true) {
     throw createError("RECORDING_NOT_ASSIGNED", "老师尚未为这节课布置录音任务");
-  }
-  if (lesson.recordingTaskType === "ket_mock") {
-    throw createError("KET_MOCK_REQUIRES_EXAM", "这项任务需要从 KET 全流程模拟考场完成");
   }
   if (lesson.recordingTaskType === "follow_reading") {
     throw createError("FOLLOW_READING_REQUIRES_FLOW", "这项任务需要从跟读练习页按顺序完成");
@@ -6355,21 +6245,6 @@ const deleteMistake = async (event) => {
   return { success: true };
 };
 
-const ketMockService = createKetMockService({
-  db,
-  cloud,
-  courseWorkflow,
-  createError,
-  createOneCollection,
-  deleteUnsafeFiles,
-  ensureEnglishCourseAccess,
-  ensureStudentAccess,
-  ensureTeacher,
-  getIdentity,
-  getOptionalTransactionDocument,
-  assertContentSafe,
-});
-
 const followReadingService = createFollowReadingService({
   db,
   cloud,
@@ -6562,30 +6437,6 @@ exports.main = async (event) => {
         return await getStudentDetail(event);
       case "listStudentHomework":
         return await listStudentHomework(event);
-      case "listKetSpeakingTasks":
-        return await listKetSpeakingTasks();
-      case "getKetWeeklyStatus":
-        return await getKetWeeklyStatus(event);
-      case "getKetMockLibrary":
-        return await ketMockService.listLibrary();
-      case "saveKetMockCueAudio":
-        return await ketMockService.saveCueAudio(event);
-      case "deleteKetMockCueAudio":
-        return await ketMockService.deleteCueAudio(event);
-      case "getKetMockExam":
-        return await ketMockService.getExam(event);
-      case "startKetMockSession":
-        return await ketMockService.startSession(event);
-      case "abortKetMockSession":
-        return await ketMockService.abortSession(event);
-      case "completeKetMockSession":
-        return await ketMockService.completeSession(event);
-      case "listKetMockSessions":
-        return await ketMockService.listSessions(event);
-      case "getKetMockSessionDetail":
-        return await ketMockService.getSessionDetail(event);
-      case "reviewKetMockSession":
-        return await ketMockService.reviewSession(event);
       case "getFollowReadingAudioManager":
         return await followReadingService.getAudioManager(event);
       case "saveFollowReadingDemoAudio":

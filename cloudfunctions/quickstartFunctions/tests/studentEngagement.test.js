@@ -6,7 +6,7 @@ const nowMs = Date.UTC(2026, 9, 7, 4, 0, 0);
 const today = engagement.getLearningDay(nowMs);
 const atDay = (day, hour = 12) => day * DAY_MS - 8 * 60 * 60 * 1000 + hour * 60 * 60 * 1000;
 
-const studentA = { _id: "student-a", name: "Molly", status: "在读", frenchLearningEnabled: true, completedLessonCount: 40 };
+const studentA = { _id: "student-a", name: "测试学生", status: "在读", frenchLearningEnabled: true, completedLessonCount: 40 };
 const studentB = { _id: "student-b", name: "冯嘉文", status: "在读" };
 
 const score = engagement.buildStudentScore({
@@ -27,10 +27,6 @@ const score = engagement.buildStudentScore({
   lessons: [
     { _id: "lesson-1", title: "第一课", institutionCourse: true, homeworkTeacherReviewStatus: "completed", homeworkCompletedAtMs: atDay(today) },
   ],
-  ketMockSessions: [
-    { _id: "k1", lessonId: "ket-lesson", homeworkTaskVersion: 1, status: "submitted", submittedAtMs: atDay(today - 1) },
-    { _id: "k2", lessonId: "ket-lesson", homeworkTaskVersion: 1, status: "reviewed", submittedAtMs: atDay(today) },
-  ],
   frenchProgress: [
     { contentType: "daily", contentId: engagement.getWeekWindow(nowMs).label ? "2026-10-07" : "", activityCount: 30, lastActivityAtMs: atDay(today) },
   ],
@@ -41,10 +37,9 @@ assert.strictEqual(score.quizDayCount, 1, "Only one quiz result may score per le
 assert.strictEqual(score.recordingCount, 1, "Repeated recordings for the same task version must not farm points");
 assert.strictEqual(score.homeworkCount, 1, "Teacher-confirmed homework must score once");
 assert.strictEqual(score.recordedLessonCount, 1, "Institution courses must still remain valid learning records for achievements");
-assert.strictEqual(score.ketMockCount, 1, "Repeated KET records for one task version must score once");
 assert.strictEqual(score.frenchActivityCount, 10, "French activity points must respect the daily cap");
 assert.strictEqual(score.streakDays, 3, "Consecutive verified learning days should build a streak");
-assert.strictEqual(score.totalPoints, 181, "Point rules changed unexpectedly");
+assert.strictEqual(score.totalPoints, 151, "Point rules changed unexpectedly");
 
 const dashboard = engagement.buildEngagementDashboard({
   currentStudentId: studentA._id,
@@ -75,7 +70,6 @@ assert.strictEqual(dashboard.weeklyRanking[0].displayName, "冯同学", "Other s
 assert.strictEqual(dashboard.weeklyRanking[1].displayName, "我", "Current learner must be shown as me");
 assert.strictEqual(dashboard.distanceToNext, 7, "Distance to next rank should require strictly exceeding it");
 assert.strictEqual(dashboard.pkScore, dashboard.weeklyPoints, "A real student's PK score must equal verified weekly points");
-assert.strictEqual(dashboard.ketScoreTrend.hasData, false, "Students without reviewed KET sessions need an empty trend instead of an error");
 
 const newStudentDashboard = engagement.buildEngagementDashboard({
   currentStudentId: "student-new",
@@ -88,7 +82,6 @@ const newStudentDashboard = engagement.buildEngagementDashboard({
 assert.ok(newStudentDashboard, "A newly added student with no history must still receive an engagement dashboard");
 assert.strictEqual(newStudentDashboard.totalPoints, 0);
 assert.strictEqual(newStudentDashboard.weeklyPoints, 0);
-assert.strictEqual(newStudentDashboard.ketScoreTrend.hasData, false);
 assert.ok(Array.isArray(newStudentDashboard.achievements));
 
 const challengeState = engagement.getPkChallengeScore({

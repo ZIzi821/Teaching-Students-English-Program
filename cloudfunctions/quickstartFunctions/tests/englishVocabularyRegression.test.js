@@ -107,7 +107,7 @@ assert.strictEqual(xuMigrated.learningOrder, "book", "Xu Haocheng must start the
 assert.strictEqual(Object.prototype.hasOwnProperty.call(xuMigrated, "hideBasicWords"), false);
 const xuLibraryIsolationMigration = vocabulary.normalizeVocabularySettings({
   profileVersion: 6,
-  levelIds: ["molly-ket-a2-16w", "yilin-2024-7A"],
+  levelIds: ["removed-extra-library", "yilin-2024-7A"],
   dailyGoal: 10,
   includeMistakeWords: true,
   learningOrder: "book",
@@ -161,7 +161,7 @@ const isolatedMistakeView = vocabulary.buildVocabularyView({
     disabledUnitIds: [],
   },
   mistakes: [{
-    _id: "mistake-molly-only",
+    _id: "mistake-explicit-only",
     vocabularyWords: [{ word: "airport", meaning: "机场", partOfSpeech: "n." }],
     vocabularyCandidates: ["airport"],
   }],

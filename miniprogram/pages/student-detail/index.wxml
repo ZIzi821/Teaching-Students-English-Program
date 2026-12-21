@@ -56,7 +56,7 @@
         <view class="field" wx:if="{{student.progressUnit !== 'minute'}}">
           <view class="label">常用加课数量</view>
           <input class="input" type="number" value="{{progressForm.lessonPackageSize}}" data-field="lessonPackageSize" bindinput="onProgressInput" />
-          <view class="progress-editor-hint">用于进度条的末段提示；Molly 默认 5 节，冯嘉文默认 3 节。填 0 可关闭。</view>
+          <view class="progress-editor-hint">用于进度条的末段提示；冯嘉文默认 3 节。填 0 可关闭。</view>
         </view>
         <view class="field">
           <view class="label">预约单节时长（分钟）</view>

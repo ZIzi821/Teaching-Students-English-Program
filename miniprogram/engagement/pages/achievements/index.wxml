@@ -63,8 +63,6 @@
       </view>
     </view>
 
-    <ket-score-trend wx:if="{{student.lessonTemplateKey === 'molly_oral_ket' || dashboard.ketScoreTrend.hasData}}" trend="{{dashboard.ketScoreTrend}}"></ket-score-trend>
-
     <view class="card pk-card">
       <view class="pk-head">
         <view>
@@ -98,7 +96,7 @@
         <view>英语单词 +{{dashboard.rules.vocabularyPerWord}} / 个（每天最多 {{dashboard.rules.vocabularyDailyCap}} 个）</view>
         <view>单词小测每天取最好一轮：完成 +{{dashboard.rules.quizCompletion}}，正确率最多 +{{dashboard.rules.quizAccuracyMax}}</view>
         <view>录音任务 +{{dashboard.rules.recordingPerTask}} / 项 · 老师确认作业 +{{dashboard.rules.homeworkConfirmed}} / 项</view>
-        <view>KET 模拟 +{{dashboard.rules.ketMockCompleted}} / 套 · 法语 +{{dashboard.rules.frenchPerActivity}} / 项（每天最多 {{dashboard.rules.frenchDailyCap}} 项）</view>
+        <view>法语 +{{dashboard.rules.frenchPerActivity}} / 项（每天最多 {{dashboard.rules.frenchDailyCap}} 项）</view>
       </view>
       <view class="breakdown-empty" wx:if="{{!dashboard.pointsBreakdown.length}}">完成一次学习后，这里会显示积分来源。</view>
       <view class="breakdown-row" wx:for="{{dashboard.pointsBreakdown}}" wx:key="key">

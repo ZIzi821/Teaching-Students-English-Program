@@ -41,9 +41,6 @@ Page({
     state: "loading",
     message: "",
     prompt: "",
-    isKetTask: false,
-    ketSpeakingTask: null,
-    suggestedRecordingSeconds: 0,
     repeatCount: 2,
     preparationSeconds: 5,
     countdown: 5,
@@ -136,12 +133,6 @@ Page({
       if (result.role !== "student") throw new Error("请从学生端进入录音练习");
       const lesson = result.lesson || {};
       if (lesson.recordingTaskEnabled !== true) throw new Error("老师尚未为这节课布置录音任务");
-      if (lesson.recordingTaskType === "ket_mock") {
-        wx.redirectTo({
-          url: `/ket-mock/pages/exam/index?lessonId=${encodeURIComponent(this.data.lessonId)}`,
-        });
-        return;
-      }
       const submissions = Array.isArray(result.submissions) ? result.submissions : [];
       const highestAttemptNo = submissions.reduce((max, item, index) => (
         Math.max(max, Number(item.attemptNo) || submissions.length - index)
@@ -150,15 +141,11 @@ Page({
       const preparationSeconds = [0, 3, 5, 10, 15].includes(Number(lesson.recordingPreparationSeconds))
         ? Number(lesson.recordingPreparationSeconds)
         : 5;
-      const isKetTask = lesson.recordingTaskType === "ket_official";
       this.setData({
         lesson,
         student: result.student || { _id: lesson.studentId, name: "学生" },
         state: "ready",
         prompt: lesson.recordingPrompt || "按老师课堂要求完成朗读并提交。",
-        isKetTask,
-        ketSpeakingTask: lesson.ketSpeakingTask || null,
-        suggestedRecordingSeconds: Math.max(0, Number(lesson.recordingSuggestedSeconds) || 0),
         repeatCount,
         preparationSeconds,
         countdown: preparationSeconds,

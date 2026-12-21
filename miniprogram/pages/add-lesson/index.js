@@ -16,7 +16,6 @@ const LESSON_FOCUS_LABELS = {
   speaking: "口语表达",
   grammar: "语法运用",
   input: "听读与表达",
-  ket: "KET 基础与复习",
   foundation: "字母、数字与书写",
   vocabulary: "主题词汇与听辨",
   phonics: "拼读与认词",
@@ -43,7 +42,6 @@ Page({
     showPostLessonRecord: true,
     showDurationMinutes: false,
     usesMinuteAccounting: false,
-    ketWeeklyHint: "",
     lessonNoTip: "",
     lessonTitleSuggestion: "",
     previousLessonReference: null,
@@ -71,7 +69,6 @@ Page({
       targetExpression: "",
       independentOutput: "",
       correctionNotes: "",
-      ketSkill: "",
       nextReview: "",
       homeworkTask: "",
       recordingTaskEnabled: false,
@@ -87,8 +84,6 @@ Page({
       promptReadingItems: [],
       promptReadingTextMode: "reveal",
       promptReadingResponseSeconds: 20,
-      ketSpeakingTaskId: "",
-      ketMockSetId: "",
       lessonFocusType: "",
       skillTargetIds: [],
     },
@@ -137,7 +132,6 @@ Page({
     }, () => {
       this.applyLessonTemplate(students[studentIndex], "", () => {
         this.updateLessonNoSuggestion();
-        this.checkKetWeeklyStatus();
         this.loadLearningPlanSuggestion();
       });
     });
@@ -154,7 +148,6 @@ Page({
     }, () => {
       this.applyLessonTemplate(student, "", () => {
         this.updateLessonNoSuggestion();
-        this.checkKetWeeklyStatus();
         this.loadLearningPlanSuggestion();
       });
     });
@@ -187,13 +180,6 @@ Page({
     } else if (activeStudent && activeStudent.progressUnit === "minute" && !this.data.form.durationMinutes) {
       updates["form.durationMinutes"] = "60";
     }
-    if (safeType === "manual" && currentType !== "manual") {
-      Object.assign(updates, {
-        ketWeeklyHint: "",
-        "form.ketSpeakingTaskId": "",
-        "form.ketMockSetId": "",
-      });
-    }
     this.setData(updates, callback);
   },
 
@@ -202,7 +188,6 @@ Page({
     const student = this.data.students[this.data.studentIndex];
     this.applyLessonTemplate(student, option.key, () => {
       this.updateLessonNoSuggestion();
-      this.checkKetWeeklyStatus();
       this.loadLearningPlanSuggestion();
     });
   },
@@ -350,7 +335,6 @@ Page({
     this.setData({
       "form.lessonDate": e.detail.value,
     }, () => {
-      this.checkKetWeeklyStatus();
       this.updateLessonNoSuggestion();
     });
   },
@@ -368,39 +352,12 @@ Page({
   },
 
   onTaskFieldsChange(e) {
-    const { updates, checkKet } = e.detail;
+    const updates = e.detail.updates;
     const data = {};
     Object.keys(updates || {}).forEach((key) => {
       data[`form.${key}`] = updates[key];
     });
-    this.setData(data, () => {
-      if (checkKet) this.checkKetWeeklyStatus();
-    });
-  },
-
-  checkKetWeeklyStatus() {
-    const student = this.data.students[this.data.studentIndex];
-    if (
-      !student
-      || this.data.form.lessonTemplateKey !== "molly_oral_ket"
-      || !["ket_official", "ket_mock"].includes(this.data.form.recordingTaskType)
-      || !this.data.form.lessonDate
-    ) {
-      this.setData({ ketWeeklyHint: "" });
-      return;
-    }
-    callCloud({
-      type: "getKetWeeklyStatus",
-      data: { studentId: student._id, lessonDate: this.data.form.lessonDate },
-    }).then((res) => {
-      const result = res.result || {};
-      if (!result.success) return;
-      this.setData({
-        ketWeeklyHint: result.alreadyAssigned
-          ? `本周已在 ${result.existingLesson.lessonDate} 的“${result.existingLesson.title}”布置过一次 KET 口语；仍可继续保存。`
-          : "本周还没有布置 KET 口语任务。",
-      });
-    }).catch(() => {});
+    this.setData(data);
   },
 
   submitLesson() {
@@ -462,7 +419,6 @@ Page({
       targetExpression: form.targetExpression,
       independentOutput: form.independentOutput,
       correctionNotes: form.correctionNotes,
-      ketSkill: form.ketSkill,
       nextReview: form.nextReview,
       homeworkTask: form.homeworkTask,
       recordingTaskEnabled: form.recordingTaskEnabled,
@@ -478,8 +434,6 @@ Page({
       promptReadingItems: toPromptReadingPayload(form.promptReadingItems),
       promptReadingTextMode: form.promptReadingTextMode,
       promptReadingResponseSeconds: form.promptReadingResponseSeconds,
-      ketSpeakingTaskId: form.ketSpeakingTaskId,
-      ketMockSetId: form.ketMockSetId,
       lessonFocusType: form.lessonFocusType,
       skillTargetIds: form.skillTargetIds,
       learningObservations: [],

@@ -92,13 +92,6 @@
         <view class="previous-reference-row" wx:if="{{previousLessonReference.taughtContent}}"><text>今日新内容</text><view>{{previousLessonReference.taughtContent}}</view></view>
         <view class="previous-reference-row" wx:if="{{previousLessonReference.masterySummary}}"><text>掌握情况</text><view>{{previousLessonReference.masterySummary}}</view></view>
       </block>
-      <block wx:elif="{{previousLessonReference.lessonTemplateKey === 'molly_oral_ket'}}">
-        <view class="previous-reference-row" wx:if="{{previousLessonReference.oralTopic}}"><text>口语主题</text><view>{{previousLessonReference.oralTopic}}</view></view>
-        <view class="previous-reference-row" wx:if="{{previousLessonReference.targetExpression}}"><text>目标表达</text><view>{{previousLessonReference.targetExpression}}</view></view>
-        <view class="previous-reference-row" wx:if="{{previousLessonReference.independentOutput}}"><text>独立输出</text><view>{{previousLessonReference.independentOutput}}</view></view>
-        <view class="previous-reference-row" wx:if="{{previousLessonReference.correctionNotes}}"><text>需要纠正</text><view>{{previousLessonReference.correctionNotes}}</view></view>
-        <view class="previous-reference-row" wx:if="{{previousLessonReference.ketSkill}}"><text>KET 技能</text><view>{{previousLessonReference.ketSkill}}</view></view>
-      </block>
       <block wx:else>
         <view class="previous-reference-row" wx:if="{{previousLessonReference.taughtContent}}"><text>上节内容</text><view>{{previousLessonReference.taughtContent}}</view></view>
         <view class="previous-reference-row" wx:if="{{previousLessonReference.masterySummary}}"><text>掌握情况</text><view>{{previousLessonReference.masterySummary}}</view></view>
@@ -119,7 +112,7 @@
       <view class="optional-toggle">{{showLessonRecord ? '收起' : '现在填写'}}</view>
     </view>
 
-    <lesson-task-fields wx:if="{{showLessonRecord}}" form="{{form}}" mode="create" recording-placeholder="{{lessonTemplate.recordingPlaceholder}}" ket-weekly-hint="{{ketWeeklyHint}}" bindchange="onTaskFieldsChange"></lesson-task-fields>
+    <lesson-task-fields wx:if="{{showLessonRecord}}" form="{{form}}" mode="create" recording-placeholder="{{lessonTemplate.recordingPlaceholder}}" bindchange="onTaskFieldsChange"></lesson-task-fields>
   </view>
 
   <view class="primary-btn {{saving ? 'action-disabled' : ''}}" bindtap="submitLesson">{{saving ? '保存中…' : showPostLessonRecord ? '保存并进入课程' : '保存课程'}}</view>

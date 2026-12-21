@@ -14,29 +14,6 @@
   </view>
 </block>
 
-<block wx:elif="{{form.lessonTemplateKey === 'molly_oral_ket'}}">
-  <view class="field">
-    <view class="label">今日口语主题</view>
-    <textarea class="textarea" placeholder="本节围绕什么情境开口" value="{{form.oralTopic}}" data-field="oralTopic" bindinput="onInput"></textarea>
-  </view>
-  <view class="field">
-    <view class="label">目标表达</view>
-    <textarea class="textarea" placeholder="本节真正练习的词块或句型" value="{{form.targetExpression}}" data-field="targetExpression" bindinput="onInput"></textarea>
-  </view>
-  <view class="field">
-    <view class="label">独立输出</view>
-    <textarea class="textarea" placeholder="学生不看答案能够说出的内容" value="{{form.independentOutput}}" data-field="independentOutput" bindinput="onInput"></textarea>
-  </view>
-  <view class="field">
-    <view class="label">需要纠正</view>
-    <textarea class="textarea" placeholder="下次继续纠正的 1–3 项" value="{{form.correctionNotes}}" data-field="correctionNotes" bindinput="onInput"></textarea>
-  </view>
-  <view class="field">
-    <view class="label">本节 KET 技能</view>
-    <input class="input" placeholder="例如：Speaking Part 1；没有可留空" value="{{form.ketSkill}}" data-field="ketSkill" bindinput="onInput" />
-  </view>
-</block>
-
 <block wx:else>
   <view class="field">
     <view class="label">今天学了什么</view>
@@ -81,46 +58,13 @@
     <picker mode="selector" range="{{recordingTaskTypeOptions}}" range-key="label" value="{{recordingTaskTypeIndex}}" bindchange="onRecordingTaskTypeChange">
       <view class="picker-value">{{recordingTaskTypeOptions[recordingTaskTypeIndex].label}}</view>
     </picker>
-    <view class="hint" wx:if="{{form.lessonTemplateKey === 'molly_oral_ket'}}">独立朗读由学生直接开始；跟读会先播放你的逐条录音。Molly 还可选择 KET 单题或全流程模拟。</view>
-    <view class="hint" wx:else>独立朗读由学生直接录音；跟读先播放老师的逐条示范，再自动打开麦克风。</view>
+    <view class="hint">独立朗读由学生直接录音；跟读先播放老师的逐条示范，再自动打开麦克风。</view>
     <view class="hint" wx:if="{{form.recordingTaskType === 'prompt_reading'}}">看提示朗读：学生逐句看提示录音，可以回放、重录，全部录完后一起提交。</view>
-  </view>
-
-  <view class="field" wx:if="{{form.recordingTaskType === 'ket_official'}}">
-    <view class="label">选择官方口语样题</view>
-    <picker mode="selector" range="{{ketSpeakingTasks}}" range-key="label" value="{{ketSpeakingTaskIndex}}" bindchange="onKetSpeakingTaskChange">
-      <view class="picker-value">{{selectedKetSpeakingTask.label}}</view>
-    </picker>
-    <view class="source-card">
-      <view class="source-title">{{selectedKetSpeakingTask.sourceYear}} · {{selectedKetSpeakingTask.part}} · {{selectedKetSpeakingTask.difficulty}}</view>
-      <view class="source-line">{{selectedKetSpeakingTask.sourceLabel}}</view>
-      <view class="source-line">官方定位：{{selectedKetSpeakingTask.sourceReference}}</view>
-      <view class="source-line">{{selectedKetSpeakingTask.timingLabel}}</view>
-      <view class="source-copy" bindtap="copyKetSource">复制 Cambridge 官方来源</view>
-      <view class="source-warning" wx:if="{{selectedKetSpeakingTask.preparationSeconds}}">本页 {{selectedKetSpeakingTask.preparationSeconds}} 秒用于练习读题；正式任务以实际题目流程为准。</view>
-      <view class="source-warning" wx:else>正式练习采用直接听题回答流程。</view>
-    </view>
-    <view class="source-warning" wx:if="{{ketWeeklyHint}}">{{ketWeeklyHint}}</view>
-  </view>
-
-  <view class="field" wx:if="{{form.recordingTaskType === 'ket_mock'}}">
-    <view class="label">选择完整模拟套题</view>
-    <picker mode="selector" range="{{ketMockSets}}" range-key="title" value="{{ketMockSetIndex}}" bindchange="onKetMockSetChange">
-      <view class="picker-value">{{selectedKetMockSet.title}}</view>
-    </picker>
-    <view class="source-card source-card-mock">
-      <view class="source-title">{{selectedKetMockSet.sourceBadge}}</view>
-      <view class="source-line">{{selectedKetMockSet.formatLabel}} · {{selectedKetMockSet.expectedMinutes}}</view>
-      <view class="source-line">主题：{{selectedKetMockSet.topic}}</view>
-      <view class="source-line">{{selectedKetMockSet.sourceLabel}}</view>
-      <view class="source-warning">学生开始前，需先在“教师管理 → KET 模拟录音库”准备本套 {{selectedKetMockSet.cues.length}} 段考官与虚拟搭档音频。</view>
-    </view>
-    <view class="source-warning" wx:if="{{ketWeeklyHint}}">{{ketWeeklyHint}}</view>
   </view>
 
   <view class="field">
     <view class="label">{{form.recordingTaskType === 'follow_reading' || form.recordingTaskType === 'prompt_reading' ? '补充要求（可不填）' : '录音要求'}}</view>
-    <textarea class="textarea {{form.recordingTaskType === 'ket_official' || form.recordingTaskType === 'ket_mock' ? 'textarea-locked' : ''}}" maxlength="2000" disabled="{{form.recordingTaskType === 'ket_official' || form.recordingTaskType === 'ket_mock'}}" placeholder="{{form.recordingTaskType === 'follow_reading' ? '例如：先听完整，再按相同语速读一遍' : form.recordingTaskType === 'prompt_reading' ? '例如：每句读完整，声音大一点' : recordingPlaceholder}}" value="{{form.recordingPrompt}}" data-field="recordingPrompt" bindinput="onInput"></textarea>
+    <textarea class="textarea" maxlength="2000" placeholder="{{form.recordingTaskType === 'follow_reading' ? '例如：先听完整，再按相同语速读一遍' : form.recordingTaskType === 'prompt_reading' ? '例如：每句读完整，声音大一点' : recordingPlaceholder}}" value="{{form.recordingPrompt}}" data-field="recordingPrompt" bindinput="onInput"></textarea>
   </view>
 
   <block wx:if="{{form.recordingTaskType === 'follow_reading'}}">
@@ -214,6 +158,4 @@
     </view>
   </view>
 
-  <view class="meta" wx:if="{{form.recordingTaskType === 'ket_official'}}">建议录音约 {{selectedKetSpeakingTask.suggestedRecordingSeconds}} 秒 · 录制 1 次即可</view>
-  <view class="meta" wx:if="{{form.recordingTaskType === 'ket_mock'}}">一次连续完成 · 考官录音自动播放 · 回答分段保存</view>
 </block>

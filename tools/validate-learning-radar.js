@@ -17,10 +17,9 @@ assert(
   "learning radar page is missing from insights subpackage"
 );
 
-const mollyPlan = plans.plans.find((item) => item.planKey === "molly_oral_ket");
 const fengPlan = plans.plans.find((item) => item.planKey === "feng_beginner");
-assert(mollyPlan && mollyPlan.lessonDurationMinutes === 45, "Molly prep must use 45 minutes");
 assert(fengPlan && fengPlan.lessonDurationMinutes === 40, "Feng prep must use 40 minutes");
+assert.strictEqual(plans.plans.length, 1, "Retired student plans must be removed");
 assert.strictEqual(JSON.stringify(plans).includes("recommendedWeeks"), false, "fixed week counts must not be exposed");
 
 const cloudIndex = read("cloudfunctions/quickstartFunctions/index.js");

@@ -2,8 +2,6 @@ const {
   LESSON_TEMPLATE_OPTIONS,
   findTemplate,
 } = require("../../utils/lessonTemplates");
-const { findKetSpeakingTask } = require("../../utils/ketSpeakingTasks");
-const { findKetMockSet } = require("../../utils/ketMockSets");
 const {
   createPromptReadingItem,
   getPromptReadingFormError,
@@ -45,7 +43,6 @@ const LESSON_FOCUS_LABELS = {
   speaking: "口语表达",
   grammar: "语法运用",
   input: "听读与表达",
-  ket: "KET 基础与复习",
   foundation: "字母、数字与书写",
   vocabulary: "主题词汇与听辨",
   phonics: "拼读与认词",
@@ -135,8 +132,6 @@ Page({
     materialCount: 0,
     mistakes: [],
     submissions: [],
-    ketMockSessions: [],
-    ketMockLatestSession: null,
     message: "",
     deletingLesson: false,
     savingWorkspace: false,
@@ -170,7 +165,6 @@ Page({
       targetExpression: "",
       independentOutput: "",
       correctionNotes: "",
-      ketSkill: "",
       nextReview: "",
       homeworkTask: "",
       recordingTaskEnabled: false,
@@ -186,8 +180,6 @@ Page({
       promptReadingItems: [],
       promptReadingTextMode: "reveal",
       promptReadingResponseSeconds: 20,
-      ketSpeakingTaskId: "",
-      ketMockSetId: "",
       lessonFocusType: "",
       skillTargetIds: [],
       learningObservations: [],
@@ -202,7 +194,6 @@ Page({
     learningFocusOptions: [{ value: "", label: "以后标记课程类型" }],
     lessonFocusIndex: 0,
     suggestedSkillId: "",
-    ketWeeklyHint: "",
     hasLegacySubmissions: false,
     organizingRecordings: false,
     deletingSubmissionId: "",
@@ -336,8 +327,6 @@ Page({
         lessonTemplateIndex,
         message: "",
       }, () => {
-        if (lesson.recordingTaskType === "ket_mock") this.loadKetMockSessions();
-        else this.setData({ ketMockSessions: [], ketMockLatestSession: null });
         if (isTeacher) this.loadLearningPlanOptions();
         this.scrollToFocusedSection();
       });
@@ -522,7 +511,6 @@ Page({
       || lesson.targetExpression
       || lesson.independentOutput
       || lesson.correctionNotes
-      || lesson.ketSkill
       || lesson.nextReview
       || lesson.homeworkTask
       || (lesson.learningObservations && lesson.learningObservations.length)
@@ -542,14 +530,13 @@ Page({
       targetExpression: lesson.targetExpression || "",
       independentOutput: lesson.independentOutput || "",
       correctionNotes: lesson.correctionNotes || "",
-      ketSkill: lesson.ketSkill || "",
       nextReview: lesson.nextReview || "",
       homeworkTask: lesson.homeworkTask || "",
       recordingTaskEnabled: lesson.recordingTaskEnabled === true,
       homeworkDueDays: Number.isInteger(Number(lesson.homeworkDueDays))
         ? Number(lesson.homeworkDueDays)
         : -1,
-      recordingTaskType: ["follow_reading", "prompt_reading", "ket_official", "ket_mock"].includes(lesson.recordingTaskType)
+      recordingTaskType: ["follow_reading", "prompt_reading"].includes(lesson.recordingTaskType)
         ? lesson.recordingTaskType
         : "manual",
       recordingPrompt: lesson.recordingPrompt || "",
@@ -573,10 +560,6 @@ Page({
       followReadingAudioReadyCount: Math.max(0, Number(lesson.followReadingAudioReadyCount) || 0),
       followReadingAudioTotalCount: Math.max(0, Number(lesson.followReadingAudioTotalCount) || 0),
       followReadingAudioComplete: lesson.followReadingAudioComplete === true,
-      ketSpeakingTaskId: lesson.ketSpeakingTaskId || "",
-      ketSpeakingTask: lesson.ketSpeakingTask || findKetSpeakingTask(lesson.ketSpeakingTaskId),
-      ketMockSetId: lesson.ketMockSetId || "",
-      ketMockSet: lesson.ketMockSet || findKetMockSet(lesson.ketMockSetId),
       lessonFocusType: lesson.lessonFocusType || "",
       lessonFocusLabel: LESSON_FOCUS_LABELS[lesson.lessonFocusType] || "",
       skillTargetIds: Array.isArray(lesson.skillTargetIds) ? lesson.skillTargetIds : [],
@@ -620,14 +603,13 @@ Page({
       targetExpression: lesson.targetExpression || "",
       independentOutput: lesson.independentOutput || "",
       correctionNotes: lesson.correctionNotes || "",
-      ketSkill: lesson.ketSkill || "",
       nextReview: lesson.nextReview || "",
       homeworkTask: lesson.homeworkTask || "",
       recordingTaskEnabled: lesson.recordingTaskEnabled === true,
       homeworkDueDays: Number.isInteger(Number(lesson.homeworkDueDays))
         ? Number(lesson.homeworkDueDays)
         : -1,
-      recordingTaskType: ["follow_reading", "prompt_reading", "ket_official", "ket_mock"].includes(lesson.recordingTaskType)
+      recordingTaskType: ["follow_reading", "prompt_reading"].includes(lesson.recordingTaskType)
         ? lesson.recordingTaskType
         : "manual",
       recordingPrompt: lesson.recordingPrompt || "",
@@ -646,8 +628,6 @@ Page({
       promptReadingItems: (lesson.promptReadingItems || []).map((item) => createPromptReadingItem(item)),
       promptReadingTextMode: lesson.promptReadingTextMode || "reveal",
       promptReadingResponseSeconds: Number(lesson.promptReadingResponseSeconds) || 20,
-      ketSpeakingTaskId: lesson.ketSpeakingTaskId || "",
-      ketMockSetId: lesson.ketMockSetId || "",
       lessonFocusType: lesson.lessonFocusType || "",
       skillTargetIds: Array.isArray(lesson.skillTargetIds) ? lesson.skillTargetIds.slice() : [],
       learningObservations: (lesson.learningObservations || []).map((item) => (
@@ -807,53 +787,16 @@ Page({
     ) {
       updates["workspaceForm.durationMinutes"] = "60";
     }
-    if (safeType === "manual" && currentType !== "manual") {
-      Object.assign(updates, {
-        ketWeeklyHint: "",
-        "workspaceForm.ketSpeakingTaskId": "",
-        "workspaceForm.ketMockSetId": "",
-      });
-    }
     this.setData(updates, () => this.loadLearningPlanOptions());
   },
 
   onTaskFieldsChange(e) {
-    const { updates, checkKet } = e.detail;
+    const updates = e.detail.updates;
     const data = {};
     Object.keys(updates || {}).forEach((key) => {
       data[`workspaceForm.${key}`] = updates[key];
     });
-    this.setData(data, () => {
-      if (checkKet) this.checkKetWeeklyStatus();
-    });
-  },
-
-  checkKetWeeklyStatus() {
-    const lesson = this.data.lesson;
-    if (
-      !lesson
-      || this.data.workspaceForm.lessonTemplateKey !== "molly_oral_ket"
-      || !["ket_official", "ket_mock"].includes(this.data.workspaceForm.recordingTaskType)
-    ) {
-      this.setData({ ketWeeklyHint: "" });
-      return;
-    }
-    callCloud({
-      type: "getKetWeeklyStatus",
-      data: {
-        studentId: lesson.studentId,
-        lessonDate: this.data.workspaceForm.lessonDate || lesson.lessonDate,
-        lessonId: lesson._id,
-      },
-    }).then((res) => {
-      const result = res.result || {};
-      if (!result.success) return;
-      this.setData({
-        ketWeeklyHint: result.alreadyAssigned
-          ? `本周已在 ${result.existingLesson.lessonDate} 的“${result.existingLesson.title}”布置过一次 KET 口语；仍可继续保存。`
-          : "本周还没有在其他课程布置 KET 口语任务。",
-      });
-    }).catch(() => {});
+    this.setData(data);
   },
 
   onLessonFocusChange(e) {
@@ -870,7 +813,6 @@ Page({
       speaking: "speaking",
       grammar: "grammar",
       input: "mixed",
-      ket: "mixed",
       foundation: "recognition",
       vocabulary: "recognition",
       phonics: "phonics",
@@ -1712,12 +1654,6 @@ Page({
       wx.showToast({ title: "教师预览 · 录音由学生本人完成", icon: "none" });
       return;
     }
-    if (this.data.lesson.recordingTaskType === "ket_mock") {
-      wx.navigateTo({
-        url: `/ket-mock/pages/exam/index?lessonId=${encodeURIComponent(this.data.lessonId)}`,
-      });
-      return;
-    }
     wx.navigateTo({
       url: `/pages/recording-practice/index?lessonId=${encodeURIComponent(this.data.lessonId)}`,
     });
@@ -1727,43 +1663,6 @@ Page({
     if (!this.data.isTeacher || !this.data.lesson || this.data.lesson.recordingTaskType !== "follow_reading") return;
     wx.navigateTo({
       url: `/follow-reading/pages/audio-manager/index?lessonId=${encodeURIComponent(this.data.lessonId)}`,
-    });
-  },
-
-  loadKetMockSessions() {
-    if (!this.data.lessonId) return;
-    callCloud({ type: "listKetMockSessions", data: { lessonId: this.data.lessonId } }).then((res) => {
-      const result = res.result || {};
-      if (!result.success) return;
-      const statusLabels = {
-        started: "考试进行中",
-        interrupted: "考试未完成",
-        submitted: "等待老师评分",
-        reviewed: "老师已评分",
-      };
-      const sessions = (result.sessions || []).map((session) => Object.assign({}, session, {
-        statusLabel: statusLabels[session.status] || "状态未知",
-        submittedLabel: formatDateTime(session.submittedAtMs || session.startedAtMs),
-        canOpen: !this.data.isTeacherPreview && ["submitted", "reviewed"].includes(session.status),
-        actionLabel: this.data.isTeacherPreview
-          ? "教师预览"
-          : ["submitted", "reviewed"].includes(session.status)
-            ? (this.data.isTeacher ? "回听评分" : "查看")
-            : "可重新开始",
-      }));
-      this.setData({ ketMockSessions: sessions, ketMockLatestSession: sessions[0] || null });
-    }).catch((err) => console.error("load KET mock sessions failed", err));
-  },
-
-  openKetMockSession(e) {
-    if (this.data.isTeacherPreview) {
-      wx.showToast({ title: "教师预览中不进入评分页", icon: "none" });
-      return;
-    }
-    const session = this.data.ketMockSessions[Number(e.currentTarget.dataset.index)];
-    if (!session || !session.canOpen) return;
-    wx.navigateTo({
-      url: `/ket-mock/pages/review/index?sessionId=${encodeURIComponent(session._id)}`,
     });
   },
 

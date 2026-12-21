@@ -16,7 +16,6 @@ const STATUS_ALIASES = Object.freeze({
 });
 const SOURCE_WEIGHTS = Object.freeze({
   teacher_observation: 1,
-  ket_assessment: 0.9,
   recording_feedback: 0.85,
   quiz_input: 0.8,
   mistake_review: 0.55,
@@ -36,7 +35,6 @@ const FOCUS_LABELS = Object.freeze({
   speaking: "口语表达",
   grammar: "语法运用",
   input: "听读与表达",
-  ket: "KET 基础与复习",
   foundation: "字母、数字与书写",
   vocabulary: "主题词汇与听辨",
   phonics: "拼读与认词",
@@ -192,42 +190,6 @@ const collectEvidence = (context, sources = {}) => {
         occurredAt: lessonTime,
         lessonDate: asText(lesson.lessonDate),
         note: asText(observation.note || observation.content),
-      });
-    });
-  });
-
-  (Array.isArray(sources.ketSessions) ? sources.ketSessions : []).forEach((session, sessionIndex) => {
-    if (session.status !== "reviewed" || !session.assessment) return;
-    const assessment = session.assessment;
-    const numeric = (field) => {
-      const value = Number(assessment[field]);
-      return Number.isFinite(value) ? value : null;
-    };
-    const average = (values) => {
-      const usable = values.filter((value) => value !== null);
-      return usable.length ? usable.reduce((sum, value) => sum + value, 0) / usable.length : null;
-    };
-    const byDimension = {
-      grammar_application: average([numeric("grammarVocabulary")]),
-      pronunciation_interaction: average([numeric("pronunciation"), numeric("interactiveCommunication")]),
-      oral_output: average([numeric("interactiveCommunication"), numeric("globalAchievement")]),
-      ket_task: average([
-        numeric("grammarVocabulary"),
-        numeric("pronunciation"),
-        numeric("interactiveCommunication"),
-        numeric("globalAchievement"),
-      ]),
-    };
-    context.skills.forEach((skill) => {
-      const score = byDimension[skill.dimensionId];
-      if (score === null || score === undefined) return;
-      addEvidence(skill.skillId, {
-        sourceType: "ket_assessment",
-        sourceLabel: "KET 教师评分",
-        value: score * 20,
-        occasionId: asText(session.lessonId) || asText(session._id) || `ket:${sessionIndex}`,
-        occurredAt: getDocumentTime(session),
-        note: asText(assessment.nextFocus || assessment.comment),
       });
     });
   });
@@ -527,98 +489,6 @@ const buildStageReadiness = (context, skillMetrics) => {
   };
 };
 
-const inferLessonFocusType = (lesson, skillById) => {
-  const explicit = asText(lesson.lessonFocusType);
-  if (FOCUS_LABELS[explicit]) return explicit;
-  const targetIds = unique([].concat(
-    lesson.skillTargetIds || [],
-    (lesson.learningObservations || []).map((item) => item && item.skillId)
-  ));
-  const focusCounts = {};
-  targetIds.forEach((skillId) => {
-    const skill = skillById.get(skillId);
-    if (!skill || !skill.focusType) return;
-    focusCounts[skill.focusType] = (focusCounts[skill.focusType] || 0) + 1;
-  });
-  const counted = Object.keys(focusCounts).sort((left, right) => focusCounts[right] - focusCounts[left])[0];
-  if (counted) return counted;
-  if (asText(lesson.ketSkill) || ["ket_official", "ket_mock"].includes(lesson.recordingTaskType)) return "ket";
-  if (asText(lesson.oralTopic) || asText(lesson.independentOutput)) return "speaking";
-  return "";
-};
-
-const chooseMollyFocus = (context, skillMetrics, priorities, observationNeeds, lessons) => {
-  const urgent = priorities.find((item) => item.pinned || item.priorityScore >= 70);
-  const recentLessons = (Array.isArray(lessons) ? lessons : [])
-    .slice()
-    .sort((left, right) => getDocumentTime(right) - getDocumentTime(left))
-    .slice(0, 5);
-  const targetMix = { speaking: 2, grammar: 1, input: 1, ket: 1 };
-  const actualMix = { speaking: 0, grammar: 0, input: 0, ket: 0 };
-  recentLessons.forEach((lesson) => {
-    const focus = inferLessonFocusType(lesson, context.skillById);
-    if (Object.prototype.hasOwnProperty.call(actualMix, focus)) actualMix[focus] += 1;
-  });
-  const order = ["speaking", "grammar", "input", "ket"];
-  const balancedFocus = order.slice().sort((left, right) => (
-    (targetMix[right] - actualMix[right]) - (targetMix[left] - actualMix[left])
-    || order.indexOf(left) - order.indexOf(right)
-  ))[0];
-  const focusType = urgent ? urgent.focusType : balancedFocus;
-  const priorityIds = priorities.filter((item) => item.focusType === focusType).map((item) => item.skillId);
-  const needIds = observationNeeds.filter((item) => item.focusType === focusType).map((item) => item.skillId);
-  const targetSkill = skillMetrics.find((skill) => skill.skillId === priorityIds[0])
-    || skillMetrics.find((skill) => skill.skillId === needIds[0])
-    || skillMetrics.find((skill) => skill.focusType === focusType && skill.core)
-    || skillMetrics[0];
-  return {
-    focusType,
-    targetSkill,
-    mix: { target: targetMix, recent: actualMix, countedLessonCount: recentLessons.length },
-    reason: urgent
-      ? `优先处理：${urgent.reason}`
-      : `按最近 5 节已标记课程补齐 ${FOCUS_LABELS[balancedFocus]} 的课程配比`,
-  };
-};
-
-const getMollyBlocks = (focusType, targetLabel) => {
-  const blocks = {
-    grammar: [
-      [5, "复习", "复现上一节课中能直接用于口语的句子"],
-      [12, "例句讲解", `只讲 1 个核心点：${targetLabel}`],
-      [10, "控制练习", "用选择、排序、纠错或替换确认理解"],
-      [13, "情景迁移", "把语法放进问答、对话或看图表达"],
-      [5, "出口检查", "用三档观察结果记录是否能独立使用"],
-    ],
-    input: [
-      [5, "旧知激活", "复习主题词和上一节目标句"],
-      [8, "任务预热", "看题目与关键词，预测要听或读的信息"],
-      [12, "分段听读", `围绕“${targetLabel}”完成两轮信息提取`],
-      [15, "表达迁移", "用找到的信息完成口头回答或 3–5 句表达"],
-      [5, "出口检查", "记录信息提取与表达是否需要提示"],
-    ],
-    ket: [
-      [5, "口语热身", "用熟悉问题快速进入完整句回答"],
-      [8, "题型方法", "只讲本次小题型的任务要求和一步方法"],
-      [12, "示范拆解", `示范并拆解：${targetLabel}`],
-      [15, "限量练习", "完成一轮 KET 风格任务，不做整套刷题"],
-      [5, "反馈记录", "保留一条优点、一条下次重点和三档观察"],
-    ],
-    speaking: [
-      [5, "热身复现", "用熟悉问答复现上一节的完整句"],
-      [8, "语言输入", `示范本节目标：${targetLabel}`],
-      [12, "引导练习", "用图片、词卡或替换框架完成多轮开口"],
-      [15, "情景输出", "减少提示，完成对话、看图或连续表达"],
-      [5, "出口检查", "记录独立完成、提示后完成或暂时不会"],
-    ],
-  };
-  return (blocks[focusType] || blocks.speaking).map((item) => ({
-    minutes: item[0],
-    title: item[1],
-    detail: item[2],
-  }));
-};
-
 const chooseFengFocus = (context, skillMetrics, priorities, observationNeeds) => {
   const firstPriority = priorities[0];
   const firstNeed = observationNeeds[0];
@@ -644,30 +514,21 @@ const getFengContentLimit = (stageId) => {
   return "只设 1 个主要任务，围绕同一目标完成复习、听辨和表达";
 };
 
-const buildPrepSuggestion = (context, skillMetrics, priorities, observationNeeds, lessons) => {
-  const isMolly = context.plan.planKey === "molly_oral_ket";
-  const choice = isMolly
-    ? chooseMollyFocus(context, skillMetrics, priorities, observationNeeds, lessons)
-    : chooseFengFocus(context, skillMetrics, priorities, observationNeeds);
+const buildPrepSuggestion = (context, skillMetrics, priorities, observationNeeds) => {
+  const choice = chooseFengFocus(context, skillMetrics, priorities, observationNeeds);
   const targetSkill = choice.targetSkill || context.skills[0];
   const stillNeedsEvidence = !targetSkill
     || targetSkill.teacherLessonCount < 2
     || ["unassessed", "insufficient", "consolidating", "priority"].includes(targetSkill.state);
-  const contentRule = isMolly
-    ? choice.focusType === "grammar"
-      ? `本节只处理 1 个语法核心点。${stillNeedsEvidence ? "未稳定前不切换到新的语法点。" : "已稳定后，下次才考虑切换新点。"}`
-      : "先复现再扩展；如果仍需要提示，本节不增加同类新结构。"
-    : `${stillNeedsEvidence ? "最近证据尚未稳定，本节先不加新内容；" : "达到独立后才少量加入新内容；"}${getFengContentLimit(context.stage.stageId)}。`;
-  const blocks = isMolly
-    ? getMollyBlocks(choice.focusType, targetSkill ? targetSkill.label : context.stage.goal)
-    : [
-      { minutes: 5, title: "旧内容复现", detail: "用听、指、说快速确认上节内容" },
-      { minutes: 8, title: "示范与理解", detail: `用图片、实物或卡片示范：${targetSkill ? targetSkill.label : context.stage.goal}` },
-      { minutes: 10, title: "听辨或认读", detail: "先理解和指认，逐步形成记忆" },
-      { minutes: 10, title: "引导练习", detail: "通过配对、排序、动作或替换反复练习" },
-      { minutes: 5, title: "独立尝试", detail: "逐步减少提示，观察能否独立完成" },
-      { minutes: 2, title: "记录结果", detail: "记录独立完成、提示后完成或暂时不会" },
-    ];
+  const contentRule = `${stillNeedsEvidence ? "最近证据尚未稳定，本节先不加新内容；" : "达到独立后才少量加入新内容；"}${getFengContentLimit(context.stage.stageId)}。`;
+  const blocks = [
+    { minutes: 5, title: "旧内容复现", detail: "用听、指、说快速确认上节内容" },
+    { minutes: 8, title: "示范与理解", detail: `用图片、实物或卡片示范：${targetSkill ? targetSkill.label : context.stage.goal}` },
+    { minutes: 10, title: "听辨或认读", detail: "先理解和指认，逐步形成记忆" },
+    { minutes: 10, title: "引导练习", detail: "通过配对、排序、动作或替换反复练习" },
+    { minutes: 5, title: "独立尝试", detail: "逐步减少提示，观察能否独立完成" },
+    { minutes: 2, title: "记录结果", detail: "记录独立完成、提示后完成或暂时不会" },
+  ];
   return {
     durationMinutes: context.plan.lessonDurationMinutes,
     totalMinutes: blocks.reduce((sum, block) => sum + block.minutes, 0),
@@ -706,8 +567,7 @@ const buildLearningRadar = (input = {}) => {
     context,
     skillMetrics,
     priorities,
-    observationNeeds,
-    input.lessons
+    observationNeeds
   );
   const assessedSkillCount = skillMetrics.filter((skill) => skill.score !== null).length;
   const topPriority = priorities[0] || observationNeeds[0] || null;

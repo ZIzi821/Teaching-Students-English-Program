@@ -147,9 +147,6 @@ Page({
     wx.navigateTo({ url: "/pages/add-lesson/index" });
   },
 
-  goKetMockLibrary() {
-    wx.navigateTo({ url: "/ket-mock/pages/library/index" });
-  },
 
   goEngagementManager() {
     wx.navigateTo({ url: "/engagement/pages/manager/index" });

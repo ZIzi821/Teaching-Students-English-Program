@@ -1,24 +1,26 @@
 const assert = require("assert");
 const courseWorkflow = require("../courseWorkflow");
 
-const mollyProgress = courseWorkflow.buildLessonProgress({
-  name: "Molly",
+const genericProgress = courseWorkflow.buildLessonProgress({
+  name: "测试学生",
+  lessonPackageSize: 5,
   plannedLessonCount: 5,
   completedLessonCount: 3,
 });
-assert.strictEqual(mollyProgress.lessonPackageSize, 5);
-assert.strictEqual(mollyProgress.remainingLessonCount, 2);
-assert.strictEqual(mollyProgress.lessonReminderThreshold, 2);
-assert.strictEqual(mollyProgress.progressTone, "near-end");
-assert.strictEqual(mollyProgress.progressMarkerPercent, 60);
+assert.strictEqual(genericProgress.lessonPackageSize, 5);
+assert.strictEqual(genericProgress.remainingLessonCount, 2);
+assert.strictEqual(genericProgress.lessonReminderThreshold, 2);
+assert.strictEqual(genericProgress.progressTone, "near-end");
+assert.strictEqual(genericProgress.progressMarkerPercent, 60);
 
-const renewedMollyProgress = courseWorkflow.buildLessonProgress({
-  name: "Molly",
+const renewedGenericProgress = courseWorkflow.buildLessonProgress({
+  name: "测试学生",
+  lessonPackageSize: 5,
   plannedLessonCount: 10,
   completedLessonCount: 5,
 });
-assert.strictEqual(renewedMollyProgress.progressTone, "normal");
-assert.strictEqual(renewedMollyProgress.progressMarkerPercent, 80);
+assert.strictEqual(renewedGenericProgress.progressTone, "normal");
+assert.strictEqual(renewedGenericProgress.progressMarkerPercent, 80);
 
 const fengProgress = courseWorkflow.buildLessonProgress({
   name: "冯嘉文",
@@ -30,7 +32,7 @@ assert.strictEqual(fengProgress.lessonReminderThreshold, 1);
 assert.strictEqual(fengProgress.progressTone, "near-end");
 
 const customProgress = courseWorkflow.buildLessonProgress({
-  name: "Molly",
+  name: "测试学生",
   lessonPackageSize: 4,
   plannedLessonCount: 8,
   completedLessonCount: 8,

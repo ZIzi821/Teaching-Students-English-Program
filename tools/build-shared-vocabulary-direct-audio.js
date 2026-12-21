@@ -15,7 +15,6 @@ const prepareOnly = process.argv.includes("--prepare");
 const libraryFiles = [
   "primary-beginner-words.json",
   "primary-1-3-words.json",
-  "molly-ket-a2-words.json",
   "yilin-junior-2024-7a-words.json",
   "mistake-word-lexicon.json",
 ];

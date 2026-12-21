@@ -1,5 +1,3 @@
-const { KET_SPEAKING_TASKS } = require("../../utils/ketSpeakingTasks");
-const { KET_MOCK_SETS } = require("../../utils/ketMockSets");
 const {
   FOLLOW_READING_GAP_OPTIONS,
   FOLLOW_READING_MODE_OPTIONS,
@@ -34,16 +32,10 @@ Component({
       type: String,
       value: "",
     },
-    ketWeeklyHint: {
-      type: String,
-      value: "",
-    },
   },
 
   data: {
     homeworkDueOptions: HOMEWORK_DUE_OPTIONS,
-    ketSpeakingTasks: KET_SPEAKING_TASKS,
-    ketMockSets: KET_MOCK_SETS,
     followReadingModeOptions: FOLLOW_READING_MODE_OPTIONS,
     followReadingGapOptions: FOLLOW_READING_GAP_OPTIONS,
     followReadingResponseOptions: FOLLOW_READING_RESPONSE_OPTIONS,
@@ -52,10 +44,6 @@ Component({
     recordingTaskTypeOptions: getRecordingTaskTypeOptions(""),
     recordingTaskTypeIndex: 0,
     homeworkDueIndex: 0,
-    ketSpeakingTaskIndex: 0,
-    selectedKetSpeakingTask: KET_SPEAKING_TASKS[0],
-    ketMockSetIndex: 0,
-    selectedKetMockSet: KET_MOCK_SETS[0],
     followReadingModeIndex: 0,
     followReadingGapIndex: 0,
     followReadingResponseIndex: 0,
@@ -75,16 +63,10 @@ Component({
     form(form) {
       const source = form || {};
       const recordingTaskTypeOptions = getRecordingTaskTypeOptions(source.lessonTemplateKey);
-      const ketSpeakingTaskIndex = indexOrZero(KET_SPEAKING_TASKS.findIndex((item) => item.id === source.ketSpeakingTaskId));
-      const ketMockSetIndex = indexOrZero(KET_MOCK_SETS.findIndex((item) => item.id === source.ketMockSetId));
       this.setData({
         recordingTaskTypeOptions,
         recordingTaskTypeIndex: indexOrZero(recordingTaskTypeOptions.findIndex((item) => item.value === source.recordingTaskType)),
         homeworkDueIndex: indexOrZero(HOMEWORK_DUE_OPTIONS.findIndex((item) => item.value === Number(source.homeworkDueDays))),
-        ketSpeakingTaskIndex,
-        selectedKetSpeakingTask: KET_SPEAKING_TASKS[ketSpeakingTaskIndex],
-        ketMockSetIndex,
-        selectedKetMockSet: KET_MOCK_SETS[ketMockSetIndex],
         followReadingModeIndex: indexOrZero(FOLLOW_READING_MODE_OPTIONS.findIndex((item) => item.value === source.followReadingMode)),
         followReadingGapIndex: indexOrZero(FOLLOW_READING_GAP_OPTIONS.indexOf(Number(source.followReadingGapSeconds))),
         followReadingResponseIndex: indexOrZero(FOLLOW_READING_RESPONSE_OPTIONS.indexOf(Number(source.followReadingResponseSeconds))),
@@ -97,8 +79,8 @@ Component({
   },
 
   methods: {
-    emit(updates, checkKet) {
-      this.triggerEvent("change", { updates, checkKet: checkKet === true });
+    emit(updates) {
+      this.triggerEvent("change", { updates });
     },
 
     onInput(e) {
@@ -120,55 +102,12 @@ Component({
     onRecordingTaskTypeChange(e) {
       const options = this.data.recordingTaskTypeOptions;
       const option = options[Number(e.detail.value)] || options[0];
-      if (option.value === "ket_official") {
-        this.emit(Object.assign({ recordingTaskType: option.value }, this.buildKetSpeakingTaskUpdates(this.data.ketSpeakingTaskIndex)), true);
-      } else if (option.value === "ket_mock") {
-        this.emit(Object.assign({ recordingTaskType: option.value }, this.buildKetMockSetUpdates(this.data.ketMockSetIndex)), true);
-      } else {
-        const updates = { recordingTaskType: option.value, ketSpeakingTaskId: "", ketMockSetId: "" };
-        // 第一次切到看提示朗读时给一张空白句子卡，老师可以直接填写。
-        if (option.value === "prompt_reading" && !this.getPromptItems().length) {
-          updates.promptReadingItems = [createPromptReadingItem()];
-        }
-        this.emit(updates, true);
+      const updates = { recordingTaskType: option.value };
+      // 第一次切到看提示朗读时给一张空白句子卡，老师可以直接填写。
+      if (option.value === "prompt_reading" && !this.getPromptItems().length) {
+        updates.promptReadingItems = [createPromptReadingItem()];
       }
-    },
-
-    onKetSpeakingTaskChange(e) {
-      this.emit(this.buildKetSpeakingTaskUpdates(Number(e.detail.value)), true);
-    },
-
-    buildKetSpeakingTaskUpdates(index) {
-      const task = KET_SPEAKING_TASKS[Math.max(0, Math.min(KET_SPEAKING_TASKS.length - 1, Number(index) || 0))];
-      return {
-        ketSpeakingTaskId: task.id,
-        ketMockSetId: "",
-        recordingPrompt: task.prompt,
-        recordingRepeatCount: 1,
-        recordingPreparationSeconds: task.preparationSeconds,
-        ketSkill: `${task.part} · ${task.topic}`,
-      };
-    },
-
-    onKetMockSetChange(e) {
-      this.emit(this.buildKetMockSetUpdates(Number(e.detail.value)), true);
-    },
-
-    buildKetMockSetUpdates(index) {
-      const set = KET_MOCK_SETS[Math.max(0, Math.min(KET_MOCK_SETS.length - 1, Number(index) || 0))];
-      return {
-        ketSpeakingTaskId: "",
-        ketMockSetId: set.id,
-        recordingPrompt: `${set.title}：按完整考试流程完成 Part 1 与 Part 2。`,
-        recordingRepeatCount: 1,
-        recordingPreparationSeconds: 0,
-        ketSkill: `Speaking Part 1 + Part 2 · ${set.topic}`,
-      };
-    },
-
-    copyKetSource() {
-      const task = this.data.selectedKetSpeakingTask;
-      if (task && task.sourceUrl) wx.setClipboardData({ data: task.sourceUrl });
+      this.emit(updates);
     },
 
     onRecordingRepeatChange(e) {

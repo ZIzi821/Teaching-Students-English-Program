@@ -127,22 +127,15 @@ Page({
     if (teacherStatus === "completed") statusLabel = "老师已确认";
     if (teacherStatus === "incomplete") statusLabel = "老师要求继续完成";
     if (!completed && teacherStatus === "unreviewed" && homeworkListGroup === "awaitingReview") {
-      statusLabel = lesson.recordingTaskType === "ket_mock" ? "已提交待评分" : "已提交待检查";
+      statusLabel = "已提交待检查";
     }
     const submittedLate = lesson.homeworkSubmittedLate === true;
     const deadlineLabel = submittedLate
       ? "逾期提交"
       : completed || homeworkListGroup === "awaitingReview" ? "" : String(lesson.homeworkDueLabel || "");
     const deadlineTone = submittedLate ? "late" : String(lesson.homeworkDueStatus || "none");
-    let recordingLabel = lesson.recordingTaskType === "ket_mock"
-      ? "KET Part 1 + Part 2 模拟"
-      : lesson.recordingTaskType === "ket_official" ? "KET 官方样题录音"
-        : lesson.recordingTaskType === "prompt_reading" ? "看提示逐句朗读" : "需要提交录音";
-    if (hasSubmission) {
-      recordingLabel = lesson.recordingTaskType === "ket_mock"
-        ? "KET 回答已提交"
-        : lesson.recordingTaskType === "ket_official" ? "KET 录音已提交" : "录音已提交";
-    }
+    let recordingLabel = lesson.recordingTaskType === "prompt_reading" ? "看提示逐句朗读" : "需要提交录音";
+    if (hasSubmission) recordingLabel = "录音已提交";
     if (homeworkListGroup === "returned" && lesson.recordingTaskEnabled) {
       recordingLabel = "请按老师反馈补充或重新提交";
     }
@@ -154,10 +147,7 @@ Page({
       deadlineTone,
       completedLabel: formatCompletedTime(lesson.homeworkCompletedAtMs),
       taskPreview: String(lesson.homeworkTask || "").trim()
-        || (lesson.recordingTaskType === "ket_mock"
-          ? "完成本次 KET 口语全流程模拟"
-          : lesson.recordingTaskType === "ket_official" ? "完成本次 KET 口语录音"
-            : lesson.recordingTaskType === "prompt_reading" ? "看提示逐句朗读并提交" : "完成本节课录音任务"),
+        || (lesson.recordingTaskType === "prompt_reading" ? "看提示逐句朗读并提交" : "完成本节课录音任务"),
       recordingLabel,
       taskActionLabel: completed
         ? "查看记录 →"

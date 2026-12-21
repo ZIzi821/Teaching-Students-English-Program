@@ -3,11 +3,6 @@ const BASIC_RECORDING_TASK_TYPE_OPTIONS = [
   { value: "follow_reading", label: "跟读（先听老师示范）" },
   { value: "prompt_reading", label: "看提示朗读（逐句提示）" },
 ];
-const KET_RECORDING_TASK_TYPE_OPTIONS = [
-  ...BASIC_RECORDING_TASK_TYPE_OPTIONS,
-  { value: "ket_official", label: "KET 官方样题" },
-  { value: "ket_mock", label: "KET 全流程模拟" },
-];
 const FOLLOW_READING_MODE_OPTIONS = [
   { value: "automatic", label: "自动连续跟读" },
   { value: "manual", label: "手动逐条播放" },
@@ -35,9 +30,7 @@ const RECORDING_PREPARATION_OPTIONS = [0, 3, 5, 10, 15];
 const FOLLOW_READING_GAP_OPTIONS = [1, 2, 3];
 const FOLLOW_READING_RESPONSE_OPTIONS = [3, 5, 8, 10, 15, 20];
 
-const getRecordingTaskTypeOptions = (templateKey) => (
-  templateKey === "molly_oral_ket" ? KET_RECORDING_TASK_TYPE_OPTIONS : BASIC_RECORDING_TASK_TYPE_OPTIONS
-);
+const getRecordingTaskTypeOptions = () => BASIC_RECORDING_TASK_TYPE_OPTIONS;
 
 // 模板切换后，录音任务类型若不在新模板的可选范围内，回到独立朗读。
 const getSafeRecordingTaskType = (templateKey, currentType) => (

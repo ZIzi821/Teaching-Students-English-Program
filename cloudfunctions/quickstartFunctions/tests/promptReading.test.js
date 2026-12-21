@@ -51,7 +51,7 @@ const hintChanged = Object.assign({}, lesson, {
 });
 assert.deepStrictEqual(promptReading.getSignatureFields(hintChanged), promptReading.getSignatureFields(lesson));
 const textChanged = Object.assign({}, lesson, {
-  promptReadingItems: lesson.promptReadingItems.map((item, index) => Object.assign({}, item, { text: index ? item.text : "My name is Molly." })),
+  promptReadingItems: lesson.promptReadingItems.map((item, index) => Object.assign({}, item, { text: index ? item.text : "My name is Alex." })),
 });
 assert.notDeepStrictEqual(promptReading.getSignatureFields(textChanged), promptReading.getSignatureFields(lesson));
 assert.notDeepStrictEqual(

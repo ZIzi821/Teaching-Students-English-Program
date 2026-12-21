@@ -16,14 +16,6 @@ const LESSON_TEMPLATE_OPTIONS = [
     recordingPlaceholder: "例如：依次朗读 A–I 和数字 1–3",
   },
   {
-    key: "molly_oral_ket",
-    label: "口语＋KET",
-    shortLabel: "Molly · 口语＋KET",
-    description: "优先记录口语输出与纠正点，再逐步加入 KET 听说读写技能。",
-    titlePlaceholder: "例如：My school day 口语表达",
-    recordingPlaceholder: "例如：用今天的目标表达说 5 句话",
-  },
-  {
     key: "vocabulary_coaching",
     label: "单词陪练",
     shortLabel: "单词陪练",
@@ -47,7 +39,6 @@ const inferLessonTemplateKey = (student) => {
     .trim()
     .toLowerCase();
   if (name.indexOf("冯嘉文") >= 0) return "feng_beginner";
-  if (name.indexOf("molly") >= 0) return "molly_oral_ket";
   return "general";
 };
 

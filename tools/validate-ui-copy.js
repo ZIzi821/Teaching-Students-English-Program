@@ -86,7 +86,6 @@ const read = (relativePath) => fs.readFileSync(path.join(root, relativePath), "u
 assert(read("miniprogram/components/teacher-preview-banner/index.wxml").includes("老师预览"));
 assert(read("miniprogram/pages/index/index.wxml").includes("体验结果在预览页单独呈现"));
 assert(read("miniprogram/insights/pages/memory-evaluation/index.wxml").includes("参数调整由老师结合课堂表现决定"));
-assert(read("miniprogram/ket-mock/pages/review/index.wxml").includes("教师练习评分，用于后续学习调整"));
 assert(read("miniprogram/engagement/pages/manager/index.wxml").includes("按 1:1 生成"));
 assert(read("miniprogram/engagement/pages/reminders/index.wxml").includes("微信订阅消息由课后任务页单独开启"));
 assert(read("cloudfunctions/quickstartFunctions/englishMemoryAnalytics.js").includes("该指标用于评估记忆调度算法"));

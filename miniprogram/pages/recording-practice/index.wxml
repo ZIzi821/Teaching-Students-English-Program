@@ -12,34 +12,28 @@
 
   <block wx:else>
     <view class="practice-head">
-      <view class="eyebrow">{{isKetTask ? 'KET SPEAKING PRACTICE' : 'READING PRACTICE'}}</view>
-      <view class="practice-title">{{isKetTask ? '像考试一样，听清再回答' : '独立朗读，学生直接开始'}}</view>
+      <view class="eyebrow">READING PRACTICE</view>
+      <view class="practice-title">独立朗读，学生直接开始</view>
       <view class="lesson-name">{{lesson.title}}<text wx:if="{{lesson.lessonNo}}"> · 第 {{lesson.lessonNo}} 节</text><text wx:if="{{lesson.durationMinutes}}"> · {{lesson.durationMinutes}} 分钟</text></view>
     </view>
 
     <view class="card prompt-card">
-      <view class="prompt-label">{{isKetTask ? '口语任务' : '请朗读'}}</view>
-      <view class="ket-source" wx:if="{{isKetTask && ketSpeakingTask}}">
-        {{ketSpeakingTask.sourceYear}} · {{ketSpeakingTask.part}} · {{ketSpeakingTask.difficulty}}
-        <view>{{ketSpeakingTask.sourceReference}}</view>
-      </view>
+      <view class="prompt-label">请朗读</view>
       <view class="prompt-text">{{prompt}}</view>
       <view class="task-chips">
-        <view class="task-chip">{{isKetTask ? '录制 1 次' : '朗读 ' + repeatCount + ' 遍'}}</view>
-        <view class="task-chip">{{preparationSeconds ? (isKetTask ? '练习读题 ' : '准备 ') + preparationSeconds + ' 秒' : '直接听题回答'}}</view>
+        <view class="task-chip">朗读 {{repeatCount}} 遍</view>
+        <view class="task-chip">{{preparationSeconds ? '准备 ' + preparationSeconds + ' 秒' : '直接开始朗读'}}</view>
         <view class="task-chip task-chip-light">最长 3 分钟</view>
       </view>
-      <view class="ket-timing" wx:if="{{isKetTask && ketSpeakingTask}}">{{ketSpeakingTask.timingLabel}}</view>
-      <view class="ket-timing" wx:if="{{isKetTask && suggestedRecordingSeconds}}">本次建议录音约 {{suggestedRecordingSeconds}} 秒。</view>
     </view>
 
     <view class="card action-card">
       <block wx:if="{{state === 'ready'}}">
         <view class="step-title">开始前</view>
-        <view class="step-row"><text class="step-no">1</text><text>{{isKetTask ? '看清任务要求，想好要表达的重点' : '先默读一遍上面的内容'}}</text></view>
-        <view class="step-row" wx:if="{{preparationSeconds}}"><text class="step-no">2</text><text>点击开始后，会有 {{preparationSeconds}} 秒{{isKetTask ? '练习读题' : '准备'}}</text></view>
-        <view class="step-row"><text class="step-no">{{preparationSeconds ? 3 : 2}}</text><text>{{isKetTask ? '看到“开始回答”后，连续完成整段口语' : '看到“开始朗读”后，连续读 ' + repeatCount + ' 遍'}}</text></view>
-        <view class="primary-btn main-action" bindtap="beginPreparation">{{preparationSeconds ? '开始准备' : '开始回答'}}</view>
+        <view class="step-row"><text class="step-no">1</text><text>先默读一遍上面的内容</text></view>
+        <view class="step-row" wx:if="{{preparationSeconds}}"><text class="step-no">2</text><text>点击开始后，会有 {{preparationSeconds}} 秒准备</text></view>
+        <view class="step-row"><text class="step-no">{{preparationSeconds ? 3 : 2}}</text><text>看到“开始朗读”后，连续读 {{repeatCount}} 遍</text></view>
+        <view class="primary-btn main-action" bindtap="beginPreparation">{{preparationSeconds ? '开始准备' : '开始朗读'}}</view>
       </block>
 
       <block wx:elif="{{state === 'countdown'}}">
@@ -57,9 +51,9 @@
 
       <block wx:elif="{{state === 'recording'}}">
         <view class="recording-indicator"><view class="recording-core"></view></view>
-        <view class="recording-title">{{isKetTask ? '开始回答' : '开始朗读'}}</view>
+        <view class="recording-title">开始朗读</view>
         <view class="recording-timer">{{elapsedLabel}}</view>
-        <view class="recording-reminder">{{isKetTask ? '请完整表达，并尽量说明原因或举例' : '请把上面的内容完整读 ' + repeatCount + ' 遍'}}</view>
+        <view class="recording-reminder">请把上面的内容完整读 {{repeatCount}} 遍</view>
         <view class="stop-action" bindtap="stopRecording">读完了，结束并提交</view>
       </block>
 

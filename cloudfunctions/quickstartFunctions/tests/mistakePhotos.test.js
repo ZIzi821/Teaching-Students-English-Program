@@ -110,7 +110,7 @@ const createMemoryDb = (initial) => {
 const db = createMemoryDb({
   students: {
     "student-1": { name: "冯嘉文", mistakeLearningEnabled: true },
-    "student-2": { name: "Molly", mistakeLearningEnabled: true },
+    "student-2": { name: "测试学生", mistakeLearningEnabled: true },
   },
   mistakePhotos: {
     old: {

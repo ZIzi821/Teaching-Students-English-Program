@@ -65,11 +65,6 @@ const DEFAULT_WEEKLY_EVENTS = Object.freeze([
 ]);
 
 const DEFAULT_STUDENT_SCHEDULE_TEMPLATES = Object.freeze([
-  { id: "molly-mon-1800", studentName: "Molly", weekday: 1, startMinute: 18 * 60, endMinute: 18 * 60 + 45 },
-  { id: "molly-tue-2000", studentName: "Molly", weekday: 2, startMinute: 20 * 60, endMinute: 20 * 60 + 45 },
-  { id: "molly-wed-1800", studentName: "Molly", weekday: 3, startMinute: 18 * 60, endMinute: 18 * 60 + 45 },
-  { id: "molly-thu-1800", studentName: "Molly", weekday: 4, startMinute: 18 * 60, endMinute: 18 * 60 + 45 },
-  { id: "molly-fri-1800", studentName: "Molly", weekday: 5, startMinute: 18 * 60, endMinute: 18 * 60 + 45 },
   { id: "fengjiawen-mon-2000", studentName: "冯嘉文", weekday: 1, startMinute: 20 * 60, endMinute: 20 * 60 + 40 },
   { id: "fengjiawen-wed-2000", studentName: "冯嘉文", weekday: 3, startMinute: 20 * 60, endMinute: 20 * 60 + 40 },
   { id: "fengjiawen-fri-2000", studentName: "冯嘉文", weekday: 5, startMinute: 20 * 60, endMinute: 20 * 60 + 40 },
@@ -190,7 +185,6 @@ const getDefaultBookingDurationMinutes = (student = {}) => {
     return stored;
   }
   const name = `${student.name || ""} ${student.nickname || ""}`.trim().toLowerCase();
-  if (name.includes("molly")) return 45;
   if (name.includes("冯嘉文")) return 40;
   if (name.includes("徐浩成")) return 60;
   return 60;

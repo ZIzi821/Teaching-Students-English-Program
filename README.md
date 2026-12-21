@@ -9,7 +9,7 @@
 | 项 | 内容 |
 | --- | --- |
 | 规模 | 老师 / 学生双角色共 40 个页面（主包 28 个，6 个分包 12 个） |
-| 学生端 | 首页固定为“① 先背单词 → ② 个性化小测 → ③ 课后任务”；跟读练习、12 套 KET 口语模考 |
+| 学生端 | 首页固定为“① 先背单词 → ② 个性化小测 → ③ 课后任务”；拼写、听音回忆、跟读练习 |
 | 老师端 | 工作台、待办、学习雷达、记忆评估、学生只读预览；错题导出（Word / Markdown）、排课提醒 |
 | 权限 | 业务读写统一经云函数校验 OpenID：老师按白名单识别，学生用专属访问码首次绑定后只能看到本人数据 |
 
@@ -18,7 +18,7 @@
 - **复习安排**：按“没记住 / 有点难 / 记住了 / 太简单”和拼写结果更新每个词的记忆状态，用遗忘曲线估计回忆概率，预计降到 90% 时安排复习；每次复习都记录复习前的预测值，用 Brier Score 检查预测是否准确，自评和拼写结果分开统计。
 - **个性化小测**：按薄弱词、今日词、到期词的配额出 8–15 题，含看词选义、看义选词、字母补缺和完整默写四种题型。
 - **读音加载**：手机端读音加载慢、偶发播不出，定位到每次播放都要先加载整段合辑；改为单词独立短音频，加入超时重试、合辑回退与当日待学词预缓存。
-- **质量**：在 `cloudfunctions/quickstartFunctions` 运行 `npm test`，执行 22 个单元测试文件和 12 个流程校验脚本，全部通过才上传；数据库事务冲突自动重试，不向用户暴露原始错误。
+- **质量**：在 `cloudfunctions/quickstartFunctions` 运行 `npm test`，执行 21 个单元测试文件和 12 个流程校验脚本，全部通过才上传；数据库事务冲突自动重试，不向用户暴露原始错误。
 - **AI 协作开发**：用 Codex、Claude Code 开发，先写清需求、技术约束和验收标准，每个功能配测试或校验脚本。
 
 以下是开发与部署说明。
@@ -64,7 +64,7 @@
   englishCourseEnabled,
   mistakeLearningEnabled,
   frenchLearningEnabled,
-  lessonTemplateKey, // general / feng_beginner / molly_oral_ket
+  lessonTemplateKey, // general / feng_beginner / vocabulary_coaching
   teacherHidden,
   createdAt
 }
@@ -94,24 +94,17 @@
 
 ## 英语课程模板与电脑资料
 
-- 教师可在学生详情选择“通用英语 / 零基础夯实 / 口语＋KET”课程记录模板；新建课程会自动继承，也可以只为某一节课临时切换。
-- 冯嘉文兼容默认“零基础夯实”，Molly 兼容默认“口语＋KET”；教师一旦保存选择，后续以 `students.lessonTemplateKey` 为准。
+- 教师可在学生详情选择“通用英语 / 零基础夯实 / 单词陪练”课程记录模板；新建课程会自动继承，也可以只为某一节课临时切换。
+- 冯嘉文兼容默认“零基础夯实”；教师一旦保存选择，后续以 `students.lessonTemplateKey` 为准。
 - Windows 电脑上传课程资料时，先双击 `tools/local-material-uploader/start-local-material-uploader.cmd`，在浏览器准备文件，再到微信开发者工具的课程页点击“读取电脑资料”。
 - 本机助手只监听 `127.0.0.1:3211`，资料只存在内存中。验证命令：`node tools/validate-course-workspace.js`、`node tools/validate-local-material-uploader.js`。
-
-## Molly KET 词库音频
-
-- Molly 的 640 个 KET 词必须全部带有读音；`node tools/validate-molly-ket-vocabulary.js` 会同时检查 640 个词、16 周分组、每日 8 个以及 640/640 音频覆盖率。
-- Molly 不再使用或依赖 `sprites-molly-ket-v1` 大合辑。640 个词的独立文件全部集中在 `output/vocabulary-audio/molly-ket-direct-v1/`（约 30.6 MiB），文件名使用 `001-name.wav`、`002-age.wav` 这种“顺序号＋单词/短语”格式，便于人工核对。
-- 上线前把该目录中的 640 个 WAV 原样上传到云存储 `vocabulary-audio/molly-ket-direct-v1/`，不要再创建或上传 `sprites-molly-ket-v1`。运行时为了不破坏冯嘉文现有映射，Molly 与启蒙词库重复的 20 个词仍共用 `beginner-direct-v1`；因此该目录也必须保留并完成上传。640 个独立文件已经完成并由 `node tools/validate-vocabulary-audio-sprites.js` 检查，不再依赖已移除的旧基础音频目录重建。
-- 冯嘉文或 Molly 以真实学生身份进入首页后，客户端会在后台获取并临时缓存当天最多 30 个待学词的短音频；通常每日目标为 8 个。教师预览不会触发预下载，下载失败也不会阻塞首页，进入背词页后仍保留在线地址和合辑回退。
 
 ## 译林 2024 七年级上册与现用共享音频
 
 - 2012 课标旧版六册词库已经移除；教师端只保留已核对的“译林版 · 2024新教材（2022课标）”七年级上册，并按八个单元分别开关。
 - 新教材音频目录现有 309 个短音频；在原 307 个文件基础上新增 `308-informal.wav` 与 `309-keep-to.wav`。本地位于 `output/vocabulary-audio/yilin-2024-7a-direct-v1/`，上传到云存储同名目录 `vocabulary-audio/yilin-2024-7a-direct-v1/`。
 - 另有 206 个仍被现有基础词库和错题释义使用的共享读音，已从旧合辑迁移到 `output/vocabulary-audio/shared-current-direct-v1/`，上传到云存储 `vocabulary-audio/shared-current-direct-v1/`。
-- 两个新目录上传并部署新版 `quickstartFunctions` 后，云存储中的旧目录 `vocabulary-audio/v1/` 与 `vocabulary-audio/sprites-v1/` 才可以删除。不要删除 `beginner-direct-v1`、`molly-ket-direct-v1`、`sprites-beginner-v1` 或 `sprites-extra-v1`。
+- 两个新目录上传并部署新版 `quickstartFunctions` 后，云存储中的旧目录 `vocabulary-audio/v1/` 与 `vocabulary-audio/sprites-v1/` 才可以删除。当前音频正在统一重做，云端旧目录须等新版单词与例句音频试听验收后再按清理清单替换。
 - 完整性检查：`node tools/validate-yilin-2024-7a-vocabulary.js`、`node tools/validate-vocabulary-audio-sprites.js`。
 
 ## 法语学习（Phase 2）

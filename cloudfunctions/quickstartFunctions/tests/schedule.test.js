@@ -2,7 +2,7 @@ const assert = require("assert");
 const schedule = require("../schedule");
 const scheduleCalendar = require("../../../miniprogram/utils/scheduleCalendar");
 
-assert.strictEqual(schedule.getDefaultBookingDurationMinutes({ name: "Molly" }), 45);
+assert.strictEqual(schedule.getDefaultBookingDurationMinutes({ name: "测试学生" }), 60);
 assert.strictEqual(schedule.getDefaultBookingDurationMinutes({ name: "冯嘉文" }), 40);
 assert.strictEqual(schedule.getDefaultBookingDurationMinutes({ name: "徐浩成" }), 60);
 assert.strictEqual(schedule.getDefaultBookingDurationMinutes({ name: "新学生", bookingDurationMinutes: 50 }), 50);
@@ -20,88 +20,83 @@ assert.strictEqual(schedule.canManageScheduleEvent({ actorRole: "teacher", event
 assert.strictEqual(schedule.canManageScheduleEvent({
   actorRole: "teacher",
   mode: "teacherPreview",
-  previewStudentId: "molly",
-  event: { eventType: "lesson_booking", studentId: "molly" },
+  previewStudentId: "student",
+  event: { eventType: "lesson_booking", studentId: "student" },
 }), false);
 assert.strictEqual(schedule.canManageScheduleEvent({
   actorRole: "teacher",
   mode: "teacherPreview",
-  previewStudentId: "molly",
+  previewStudentId: "student",
   event: { eventType: "lesson_booking", studentId: "feng" },
 }), false);
 assert.strictEqual(schedule.canManageScheduleEvent({
   actorRole: "student",
-  actorStudentId: "molly",
-  event: { eventType: "lesson_booking", studentId: "molly" },
+  actorStudentId: "student",
+  event: { eventType: "lesson_booking", studentId: "student" },
 }), false);
 assert.strictEqual(schedule.canManageScheduleEvent({
   actorRole: "student",
-  actorStudentId: "molly",
+  actorStudentId: "student",
   event: { eventType: "lesson_booking", studentId: "feng" },
 }), false);
 
 assert.deepStrictEqual(
-  schedule.buildBookingRange({ name: "Molly" }, 1, "16:00"),
-  { valid: true, weekday: 1, startMinute: 960, endMinute: 1005, durationMinutes: 45 }
+  schedule.buildBookingRange({ name: "测试学生" }, 1, "16:00"),
+  { valid: true, weekday: 1, startMinute: 960, endMinute: 1020, durationMinutes: 60 }
 );
-assert.strictEqual(schedule.DEFAULT_STUDENT_SCHEDULE_TEMPLATES.length, 8);
+assert.strictEqual(schedule.DEFAULT_STUDENT_SCHEDULE_TEMPLATES.length, 3);
 assert.deepStrictEqual(
   schedule.DEFAULT_STUDENT_SCHEDULE_TEMPLATES.map((item) => `${item.studentName}:${item.weekday}:${item.startMinute}-${item.endMinute}`),
   [
-    "Molly:1:1080-1125",
-    "Molly:2:1200-1245",
-    "Molly:3:1080-1125",
-    "Molly:4:1080-1125",
-    "Molly:5:1080-1125",
     "冯嘉文:1:1200-1240",
     "冯嘉文:3:1200-1240",
     "冯嘉文:5:1200-1240",
   ]
 );
 const fixedStudentEvents = schedule.buildDefaultStudentScheduleEvents([
-  { _id: "molly", name: "Molly" },
+  { _id: "student", name: "测试学生" },
   { _id: "feng", name: "冯嘉文" },
   { _id: "hidden", name: "任轩楠", teacherHidden: true },
 ]);
-assert.strictEqual(fixedStudentEvents.length, 8);
+assert.strictEqual(fixedStudentEvents.length, 3);
 assert(fixedStudentEvents.every((item) => item.eventType === "fixed_student_lesson"));
-assert(fixedStudentEvents.every((item) => item.studentId === "molly" || item.studentId === "feng"));
+assert(fixedStudentEvents.every((item) => item.studentId === "feng"));
 assert.strictEqual(schedule.isStudentLessonEvent({ eventType: "fixed_student_lesson" }), true);
 assert.strictEqual(schedule.isStudentLessonEvent({ eventType: "lesson_booking" }), true);
 assert.strictEqual(schedule.isStudentScheduleEventVisible(
-  { eventType: "fixed_student_lesson", studentId: "molly" },
-  "molly",
+  { eventType: "fixed_student_lesson", studentId: "student" },
+  "student",
   new Set(["xu"])
 ), true);
 assert.strictEqual(schedule.isStudentScheduleEventVisible(
   { eventType: "fixed_student_lesson", studentId: "xu" },
-  "molly",
-  new Set(["molly", "xu"])
+  "student",
+  new Set(["student", "xu"])
 ), true);
 assert.strictEqual(schedule.isStudentScheduleEventVisible(
   { eventType: "fixed_student_lesson", studentId: "hidden" },
-  "molly",
-  new Set(["molly", "xu"])
+  "student",
+  new Set(["student", "xu"])
 ), false);
 assert.strictEqual(schedule.isStudentScheduleEventVisible(
   { eventType: "teacher_busy", studentId: "xu" },
-  "molly",
-  new Set(["molly", "xu"])
+  "student",
+  new Set(["student", "xu"])
 ), false);
 const ownScheduleView = schedule.buildStudentScheduleViewEvent({
-  _id: "molly-monday",
+  _id: "student-monday",
   eventType: "fixed_student_lesson",
-  studentId: "molly",
-  studentNameSnapshot: "Molly",
+  studentId: "student",
+  studentNameSnapshot: "测试学生",
   weekday: 1,
   startMinute: 18 * 60,
   endMinute: 18 * 60 + 45,
-  title: "Molly英语课",
+  title: "测试学生英语课",
   note: "教师给本人的备注",
   colorKey: "rose",
-}, { _id: "molly", name: "Molly" });
+}, { _id: "student", name: "测试学生" });
 assert.strictEqual(ownScheduleView.isOwn, true);
-assert.strictEqual(ownScheduleView.studentId, "molly");
+assert.strictEqual(ownScheduleView.studentId, "student");
 assert.strictEqual(ownScheduleView.note, "教师给本人的备注");
 const peerScheduleView = schedule.buildStudentScheduleViewEvent({
   _id: "xu-saturday",
@@ -115,7 +110,7 @@ const peerScheduleView = schedule.buildStudentScheduleViewEvent({
   publicTitle: "徐浩成英语课",
   note: "不应公开给其他学生",
   colorKey: "sky",
-}, { _id: "molly", name: "Molly" });
+}, { _id: "student", name: "测试学生" });
 assert.strictEqual(peerScheduleView.isOwn, false);
 assert.strictEqual(peerScheduleView.title, "徐浩成英语课");
 assert.strictEqual(peerScheduleView.studentName, "徐浩成");
@@ -158,7 +153,7 @@ const editableFixedWeek = schedule.normalizeFixedStudentScheduleEntries(
     enabled: index === 0 || index === 2,
     startTime: index === 0 ? "18:00" : "20:00",
     endTime: index === 0 ? "18:45" : "20:40",
-    eventId: index === 0 ? "fixed-molly-mon" : "",
+    eventId: index === 0 ? "fixed-student-mon" : "",
     expectedVersion: index === 0 ? 3 : 0,
   }))
 );
@@ -186,14 +181,14 @@ assert.notStrictEqual(assignedColors.get("student-a"), assignedColors.get("stude
 const activityNow = new Date(2026, 9, 8, 12, 0, 0).getTime();
 const scheduleActivities = schedule.buildTeacherScheduleActivities({
   nowMs: activityNow,
-  students: [{ _id: "molly", name: "Molly" }],
+  students: [{ _id: "student", name: "测试学生" }],
   events: [
     {
       _id: "booking-created",
       eventType: "lesson_booking",
       status: "active",
-      studentId: "molly",
-      studentNameSnapshot: "Molly",
+      studentId: "student",
+      studentNameSnapshot: "测试学生",
       weekday: 5,
       startMinute: 16 * 60,
       endMinute: 16 * 60 + 45,
@@ -205,7 +200,7 @@ const scheduleActivities = schedule.buildTeacherScheduleActivities({
       _id: "booking-teacher",
       eventType: "lesson_booking",
       status: "active",
-      studentId: "molly",
+      studentId: "student",
       weekday: 6,
       startMinute: 16 * 60,
       endMinute: 16 * 60 + 45,
@@ -216,7 +211,7 @@ const scheduleActivities = schedule.buildTeacherScheduleActivities({
       _id: "booking-updated",
       eventType: "lesson_booking",
       status: "active",
-      studentId: "molly",
+      studentId: "student",
       weekday: 6,
       startMinute: 18 * 60,
       endMinute: 18 * 60 + 45,
@@ -229,7 +224,7 @@ const scheduleActivities = schedule.buildTeacherScheduleActivities({
       _id: "booking-cancelled",
       eventType: "lesson_booking",
       status: "cancelled",
-      studentId: "molly",
+      studentId: "student",
       weekday: 7,
       startMinute: 10 * 60,
       endMinute: 10 * 60 + 45,
@@ -245,19 +240,19 @@ assert.deepStrictEqual(
   scheduleActivities.map((item) => item.activityType),
   ["schedule_cancelled", "schedule_updated", "schedule_booking"]
 );
-assert.strictEqual(scheduleActivities[2].studentName, "Molly");
+assert.strictEqual(scheduleActivities[2].studentName, "测试学生");
 assert.strictEqual(scheduleActivities[2].title, "周五 16:00–16:45");
 assert.deepStrictEqual(
   schedule.buildTeacherScheduleActivities({
     nowMs: activityNow,
     viewedThroughAtMs: activityNow - 600,
-    students: [{ _id: "molly", name: "Molly" }],
+    students: [{ _id: "student", name: "测试学生" }],
     events: [
       {
         _id: "already-viewed",
         eventType: "lesson_booking",
         status: "active",
-        studentId: "molly",
+        studentId: "student",
         weekday: 5,
         startMinute: 960,
         endMinute: 1005,

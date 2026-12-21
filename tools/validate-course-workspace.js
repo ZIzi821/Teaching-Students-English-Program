@@ -28,8 +28,6 @@ const homeworkJs = read("miniprogram/pages/homework/index.js");
 const homeworkWxml = read("miniprogram/pages/homework/index.wxml");
 const appJson = JSON.parse(read("miniprogram/app.json"));
 const lessonTemplates = require(path.join(root, "miniprogram", "utils", "lessonTemplates"));
-const { KET_SPEAKING_TASKS } = require(path.join(root, "miniprogram", "utils", "ketSpeakingTasks"));
-const cloudKetTasks = JSON.parse(read("cloudfunctions/quickstartFunctions/data/ket-speaking-tasks.json"));
 const courseWorkflow = require(path.join(root, "cloudfunctions", "quickstartFunctions", "courseWorkflow"));
 const { buildNextLessonTitleSuggestion } = require(path.join(root, "miniprogram", "utils", "lessonTitle"));
 const lessonDuration = require(path.join(root, "miniprogram", "utils", "lessonDuration"));
@@ -50,8 +48,6 @@ const lessonDuration = require(path.join(root, "miniprogram", "utils", "lessonDu
   "reviewLessonHomeworkCompletion",
   "subscribeHomeworkReminder",
   "listStudentHomework",
-  "listKetSpeakingTasks",
-  "getKetWeeklyStatus",
 ].forEach((type) => {
   assert(backend.includes(`case \"${type}\"`), `Missing cloud action: ${type}`);
 });
@@ -62,7 +58,7 @@ assert(backend.includes("paperTitle: data.paperTitle"), "Material title is not p
 assert(backend.includes("studentVisible"), "Material visibility is not persisted");
 assert(backend.includes("isEnglishCourseEnabled"), "Course access is not isolated from mistakes");
 assert(backend.includes("feng_beginner"), "Feng Jiawen lesson template is missing");
-assert(backend.includes("molly_oral_ket"), "Molly lesson template is missing");
+assert(!backend.includes("molly_oral_ket"), "Retired Molly lesson template is still present");
 assert(backend.includes("cloud.getTempFileURL"), "Authorized recording playback URLs are not generated server-side");
 assert(backend.includes("attachLessonPaperUrls"), "Course materials do not receive authorized preview/download URLs");
 assert(backend.includes("previewFileID"), "Image materials do not keep a fast preview copy");
@@ -81,7 +77,7 @@ assert(recordingJs.includes("lesson-submissions/${studentFolder}/${lessonFolder}
 assert(recordingJs.includes("startPreparationCountdown"), "Recording preparation countdown is missing");
 assert(recordingJs.includes("countdown <= 0"), "Exam-style immediate speaking start is missing");
 assert(recordingWxml.includes("请朗读"), "Recording prompt is not visible during practice");
-assert(recordingWxml.includes("朗读 ' + repeatCount + ' 遍"), "Recording repetition guidance is missing");
+assert(recordingWxml.includes("朗读 {{repeatCount}} 遍"), "Recording repetition guidance is missing");
 assert(lessonJs.includes("readComputerMaterials"), "Desktop material reader is missing");
 assert(lessonJs.includes("127.0.0.1:3211"), "Desktop material bridge is not isolated on localhost");
 assert(lessonJs.includes('"pptx"') && lessonJs.includes('"document"'), "PPT/PPTX courseware support is missing");
@@ -199,7 +195,7 @@ assert(homeworkJs.includes("inferHomeworkListGroup") && homeworkJs.includes("tas
 assert(backend.includes("buildHomeworkListGrouping"), "Cloud homework list does not return deterministic grouping metadata");
 assert(homeworkWxml.includes('bindtap="toggleCompleted"') && homeworkJs.includes("showCompleted: false"), "Completed homework is not collapsed by default");
 assert(!homeworkWxml.includes("家长长期学习提醒"), "Removed long-term reminder entry is still visible");
-assert(addLessonWxml.includes("录音任务类型") && addLessonWxml.includes("Molly 还可选择 KET") && addLessonWxml.includes("选择官方口语样题"), "Molly KET task selector is missing from lesson creation");
+assert(addLessonWxml.includes("录音任务类型") && !addLessonWxml.includes("KET"), "General recording task selector is missing or retired KET tasks remain");
 assert(addLessonWxml.includes('maxlength="2000"'), "New-lesson recording prompt limit is too short");
 assert(lessonWxml.includes('maxlength="2000"'), "Lesson-edit recording prompt limit is too short");
 assert(backend.includes("normalizeLessonText(data.recordingPrompt, 2000)"), "Cloud recording prompt limit is too short");
@@ -210,26 +206,13 @@ assert(lessonJs.includes('"workspaceForm.title": title'), "Lesson title shortcut
 assert(lessonJs.includes("title: lesson.title || \"\""), "Existing course title is not loaded into the teacher editor");
 assert(backend.includes("title: normalizeLessonText(data.title, 100)"), "Updated course title is not normalized server-side");
 assert(backend.includes('if (!workspace.title) throw createError("INVALID_LESSON_TITLE"'), "Blank course titles are not rejected");
-assert(lessonWxml.includes("KET 口语录音"), "KET speaking metadata is missing from lesson detail");
+assert(!lessonWxml.includes("KET"), "Retired KET metadata is still visible in lesson detail");
 assert(!appJson.pages.includes("pages/lesson-bookings/index"), "Removed booking page is still registered");
 assert(!homeWxml.includes("goLessonBookings") && !studentWxml.includes("goLessonBookings"), "Removed booking entry is still visible");
 assert(!backend.includes('case "submitLessonBooking"') && !backend.includes('case "listLessonBookings"'), "Removed booking API is still callable");
-assert.strictEqual(KET_SPEAKING_TASKS.length, 3, "Unexpected local KET speaking catalog size");
-assert.deepStrictEqual(
-  cloudKetTasks,
-  KET_SPEAKING_TASKS,
-  "Cloud and mini-program KET catalogs are out of sync"
-);
-KET_SPEAKING_TASKS.forEach((task) => {
-  assert.strictEqual(task.sourceYear, 2020, "Official task year must be explicit");
-  assert(/cambridgeenglish\.org/.test(task.sourceUrl), "KET task source must be an official Cambridge URL");
-  assert(/Test 1/.test(task.sourceReference) && /第/.test(task.sourceReference), "KET official page reference is missing");
-  assert(task.timingLabel, "KET task timing explanation is missing");
-});
 assert.strictEqual(lessonTemplates.inferLessonTemplateKey({ name: "冯嘉文" }), "feng_beginner");
-assert.strictEqual(lessonTemplates.inferLessonTemplateKey({ name: "Molly" }), "molly_oral_ket");
 assert.strictEqual(lessonTemplates.inferLessonTemplateKey({ name: "新同学" }), "general");
-assert.strictEqual(courseWorkflow.getLessonPackageSize({ name: "Molly" }), 5);
+assert.strictEqual(courseWorkflow.getLessonPackageSize({ name: "新同学" }), 0);
 assert.strictEqual(courseWorkflow.getLessonPackageSize({ name: "冯嘉文" }), 3);
 assert.strictEqual(
   lessonTemplates.inferLessonTemplateKey({ name: "冯嘉文", lessonTemplateKey: "general" }),

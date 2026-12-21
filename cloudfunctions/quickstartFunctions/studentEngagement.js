@@ -1,7 +1,6 @@
 const DAY_MS = 24 * 60 * 60 * 1000;
 const HONG_KONG_OFFSET_MS = 8 * 60 * 60 * 1000;
 const REMINDER_VISIBLE_DAYS = 30;
-const ketMock = require("./ketMock");
 
 const POINT_RULES = Object.freeze({
   vocabularyPerWord: 2,
@@ -10,7 +9,6 @@ const POINT_RULES = Object.freeze({
   quizAccuracyMax: 10,
   recordingPerTask: 10,
   homeworkConfirmed: 20,
-  ketMockCompleted: 30,
   frenchPerActivity: 2,
   frenchDailyCap: 10,
 });
@@ -286,29 +284,6 @@ const buildStudentScore = (records = {}, nowMs = Date.now()) => {
     });
   });
 
-  const completedKetByTask = new Map();
-  (records.ketMockSessions || []).forEach((session) => {
-    if (["submitted", "reviewed"].indexOf(session.status) < 0) return;
-    const lessonId = String(session.lessonId || "").trim();
-    if (!lessonId) return;
-    const version = Math.max(1, Math.trunc(asNumber(session.homeworkTaskVersion, 1)));
-    const taskKey = `${lessonId}:${version}`;
-    const atMs = getDocumentTime(session, ["submittedAtMs", "reviewedAtMs", "createdAt"]);
-    const current = completedKetByTask.get(taskKey);
-    if (!current || (atMs && atMs < current.atMs)) completedKetByTask.set(taskKey, { session, atMs });
-  });
-  Array.from(completedKetByTask.entries()).forEach(([taskKey, item]) => {
-    addEvent({
-      key: `ket:${taskKey}`,
-      type: "ket",
-      title: "完成一次 KET 口语模拟",
-      points: POINT_RULES.ketMockCompleted,
-      day: getLearningDay(item.atMs),
-      atMs: item.atMs,
-      count: 1,
-    });
-  });
-
   let frenchActivityCount = 0;
   (records.frenchProgress || []).forEach((item) => {
     if (item.contentType !== "daily") return;
@@ -349,7 +324,6 @@ const buildStudentScore = (records = {}, nowMs = Date.now()) => {
     { key: "quiz", label: "单词小测", detail: `${bestQuizByDay.size} 个学习日，每天只计最好一轮` },
     { key: "recording", label: "录音练习", detail: `${firstRecordingByTask.size} 项，每节任务只计一次` },
     { key: "homework", label: "课后任务", detail: `${homeworkCount} 项，须由老师确认完成` },
-    { key: "ket", label: "KET 模拟", detail: `${completedKetByTask.size} 套有效提交` },
     { key: "french", label: "法语学习", detail: `${frenchActivityCount} 项，每天最多计 ${POINT_RULES.frenchDailyCap} 项` },
   ];
   const pointsBreakdown = breakdownDefinitions
@@ -367,7 +341,6 @@ const buildStudentScore = (records = {}, nowMs = Date.now()) => {
     quizDayCount: bestQuizByDay.size,
     recordingCount: firstRecordingByTask.size,
     homeworkCount,
-    ketMockCount: completedKetByTask.size,
     frenchActivityCount,
     recordedLessonCount: new Set(lessonRecords.map((lesson, index) => (
       String(lesson && lesson._id || `lesson-${index + 1}`)
@@ -388,12 +361,11 @@ const buildAchievements = (score, student = {}) => {
     { id: "first_step", mark: "启", title: "第一次出发", description: "留下第 1 天真实学习记录", current: source.activeDayCount, target: 1 },
     { id: "word_sprout", mark: "词", title: "单词小树苗", description: "累计完成 20 个英语单词复习", current: source.reviewedWordCount, target: 20 },
     { id: "quiz_beginner", mark: "测", title: "小测初体验", description: "完成第 1 天单词小测", current: source.quizDayCount, target: 1 },
-    { id: "brave_voice", mark: "声", title: "勇敢开口", description: "完成第 1 项录音练习", current: source.recordingCount + source.ketMockCount, target: 1 },
+    { id: "brave_voice", mark: "声", title: "勇敢开口", description: "完成第 1 项录音练习", current: source.recordingCount, target: 1 },
     { id: "homework_finisher", mark: "任", title: "任务完成者", description: "获得老师第 1 次课后任务完成确认", current: source.homeworkCount, target: 1 },
     { id: "steady_three", mark: "3", title: "三日节奏", description: "连续 3 天留下学习记录", current: source.streakDays, target: 3 },
     { id: "steady_seven", mark: "7", title: "一周坚持", description: "连续 7 天留下学习记录", current: source.streakDays, target: 7 },
     { id: "points_hundred", mark: "星", title: "百积分新星", description: "累计获得 100 学习积分", current: source.totalPoints, target: 100 },
-    { id: "ket_challenger", mark: "K", title: "KET 挑战者", description: "完成第 1 套 KET 口语模拟", current: source.ketMockCount, target: 1 },
     { id: "lesson_twenty", mark: "20", title: "二十课时里程碑", description: "累计完成 20 节课程，学习正在形成自己的节奏", current: completedLessonCount, target: 20 },
     { id: "lesson_forty", mark: "40", title: "四十课时进阶", description: "累计完成 40 节课程，把坚持变成长期成长", current: completedLessonCount, target: 40 },
   ];
@@ -497,7 +469,6 @@ const buildEngagementDashboard = ({ participants = [], challengeProfiles = [], c
     realStudentRule: "真实学生 PK 分由本周可核验学习积分按 1:1 生成",
     challengeRule: "挑战选手由教师设置周一起始分和每日增幅，并在榜单中明确标注",
   };
-  const ketScoreTrend = ketMock.buildScoreTrend(current.records.ketMockSessions || []);
   if (!isPkEligibleStudent(current.student)) {
     const achievements = buildAchievements(current.score, current.student);
     const inactiveRanking = sortRanked(eligible);
@@ -526,7 +497,6 @@ const buildEngagementDashboard = ({ participants = [], challengeProfiles = [], c
       })),
       rules: POINT_RULES,
       pkPolicy,
-      ketScoreTrend,
     };
   }
   const ranked = sortRanked(eligible);
@@ -568,7 +538,6 @@ const buildEngagementDashboard = ({ participants = [], challengeProfiles = [], c
     })),
     rules: POINT_RULES,
     pkPolicy,
-    ketScoreTrend,
   };
 };
 

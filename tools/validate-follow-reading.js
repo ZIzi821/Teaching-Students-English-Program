@@ -26,8 +26,6 @@ const practice = read("miniprogram", "follow-reading", "pages", "practice", "ind
 const practiceWxml = read("miniprogram", "follow-reading", "pages", "practice", "index.wxml");
 const manager = read("miniprogram", "follow-reading", "pages", "audio-manager", "index.js");
 const reliableAudio = read("miniprogram", "utils", "reliableAudio.js");
-const ketExam = read("miniprogram", "ket-mock", "pages", "exam", "index.js");
-const ketLibrary = read("miniprogram", "ket-mock", "pages", "library", "index.wxml");
 
 assert.ok(cloudIndex.includes('"followReadingAssets"'), "followReadingAssets collection is not initialized");
 [
@@ -60,7 +58,5 @@ assert.ok(practiceWxml.includes("学生的完成记录保持原状态"), "previe
 
 assert.ok(reliableAudio.includes("onTimeUpdate"), "reliable audio playback does not confirm real timeline progress");
 assert.ok(reliableAudio.includes("AUDIO_NO_PROGRESS"), "silent playback fallback is missing");
-assert.ok(ketExam.includes("startExamAudioPreload") && ketExam.includes("playReliableAudio"), "KET exam does not use background preload and verified playback");
-assert.ok(ketLibrary.includes("衔接保持中性") && ketLibrary.includes("下一段提示音开头"), "KET neutral transition recording guidance is missing");
 
 console.log("follow-reading validation passed");

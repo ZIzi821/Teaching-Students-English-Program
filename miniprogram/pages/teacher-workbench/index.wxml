@@ -50,10 +50,6 @@
         <view class="quick-mark quick-mark-lesson">课</view>
         <view><view class="quick-title">建立课程记录</view><view class="quick-hint">课后记录、任务与学生录音</view></view>
       </view>
-      <view class="quick-card" bindtap="goKetMockLibrary">
-        <view class="quick-mark quick-mark-ket">K</view>
-        <view><view class="quick-title">KET 模拟录音库</view><view class="quick-hint">逐套准备考官与虚拟搭档音频</view></view>
-      </view>
       <view class="quick-card" bindtap="goEngagementManager">
         <view class="quick-mark quick-mark-engagement">榜</view>
         <view><view class="quick-title">成就与 PK 管理</view><view class="quick-hint">参榜学生、挑战选手与分数规则</view></view>

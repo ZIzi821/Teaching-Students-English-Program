@@ -74,9 +74,9 @@ async function run() {
       method: "POST",
       path: "/api/material-session",
       body: {
-        label: "Molly 课件",
+        label: "英语课件",
         files: [{
-          name: "Molly-KET-week-1.pptx",
+          name: "week-1.pptx",
           size: 9,
           type: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
         }],
@@ -95,7 +95,7 @@ async function run() {
     const pptxReady = await request({ method: "POST", path: "/api/material-ready", body: { version: pptxSession.version } });
     assert.strictEqual(pptxReady.status, 200);
     const pptxManifest = parseJson(await request({ path: "/api/material-manifest" }));
-    assert.strictEqual(pptxManifest.files[0].name, "Molly-KET-week-1.pptx");
+    assert.strictEqual(pptxManifest.files[0].name, "week-1.pptx");
     assert.strictEqual(pptxManifest.files[0].contentType, "application/vnd.openxmlformats-officedocument.presentationml.presentation");
     console.log("local material uploader validation passed");
   } finally {

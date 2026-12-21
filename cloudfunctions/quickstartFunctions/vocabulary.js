@@ -187,7 +187,6 @@ const loadVocabularyLibrary = () => {
   [
     "./data/primary-beginner-words.json",
     "./data/primary-1-3-words.json",
-    "./data/molly-ket-a2-words.json",
     "./data/yilin-junior-2024-7a-words.json",
     "./data/mistake-word-lexicon.json",
   ].forEach((dataPath) => {
@@ -203,27 +202,12 @@ const loadVocabularyLibrary = () => {
   return cachedLibrary;
 };
 
-const isMolly = (student) => {
-  const source = student || {};
-  return asText(source.name).toLowerCase() === "molly";
-};
-
 const isXuHaocheng = (student) => {
   const source = student || {};
   return asText(source.name) === "徐浩成";
 };
 
 const getRecommendedVocabularySettings = (student, library = loadVocabularyLibrary()) => {
-  if (isMolly(student)) {
-    return {
-      profileVersion: VOCABULARY_PROFILE_VERSION,
-      levelIds: ["molly-ket-a2-16w"],
-      dailyGoal: 8,
-      includeMistakeWords: false,
-      learningOrder: "book",
-      disabledUnitIds: [],
-    };
-  }
   if (isXuHaocheng(student)) {
     return {
       profileVersion: VOCABULARY_PROFILE_VERSION,
@@ -263,10 +247,6 @@ const normalizeVocabularySettings = (settings, library = loadVocabularyLibrary()
   const needsRemovedYilinMigration = sourceLevelIds.some((id) => id.indexOf("yilin-old-") === 0)
     && !levelIds.length;
   if (needsRemovedYilinMigration) levelIds = defaults.levelIds;
-  const needsMollyMigration = isMolly(student)
-    && Number(source.profileVersion || 0) < VOCABULARY_PROFILE_VERSION
-    && levelIds.indexOf("molly-ket-a2-16w") < 0;
-  if (needsMollyMigration) levelIds = defaults.levelIds;
   const needsXuHaochengMigration = isXuHaocheng(student)
     && Number(source.profileVersion || 0) < VOCABULARY_PROFILE_VERSION
     && (

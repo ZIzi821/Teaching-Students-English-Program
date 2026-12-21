@@ -40,16 +40,13 @@ assert.deepStrictEqual(
   ["2:840-1020", "3:660-780", "4:720-840", "2:1020-1080"],
   "Seeded Monash/home blocks changed unexpectedly"
 );
-assert.strictEqual(schedule.DEFAULT_STUDENT_SCHEDULE_TEMPLATES.length, 8, "Fixed student timetable must contain eight weekly lessons");
+assert.strictEqual(schedule.DEFAULT_STUDENT_SCHEDULE_TEMPLATES.length, 3, "Fixed student timetable must contain three weekly lessons");
 assert.deepStrictEqual(
   schedule.DEFAULT_STUDENT_SCHEDULE_TEMPLATES.map((item) => `${item.studentName}:${item.weekday}:${item.startMinute}-${item.endMinute}`),
-  [
-    "Molly:1:1080-1125", "Molly:2:1200-1245", "Molly:3:1080-1125", "Molly:4:1080-1125",
-    "Molly:5:1080-1125", "冯嘉文:1:1200-1240", "冯嘉文:3:1200-1240", "冯嘉文:5:1200-1240",
-  ],
-  "Molly or Feng Jiawen fixed lesson times changed unexpectedly"
+  ["冯嘉文:1:1200-1240", "冯嘉文:3:1200-1240", "冯嘉文:5:1200-1240"],
+  "Feng Jiawen fixed lesson times changed unexpectedly"
 );
-assert.strictEqual(schedule.getDefaultBookingDurationMinutes({ name: "Molly" }), 45);
+assert.strictEqual(schedule.getDefaultBookingDurationMinutes({ name: "通用学生" }), 60);
 assert.strictEqual(schedule.getDefaultBookingDurationMinutes({ name: "冯嘉文" }), 40);
 assert.strictEqual(schedule.getDefaultBookingDurationMinutes({ name: "徐浩成" }), 60);
 assert.strictEqual(schedule.EARLIEST_MINUTE, 9 * 60, "Schedule bookings must not start before 09:00");

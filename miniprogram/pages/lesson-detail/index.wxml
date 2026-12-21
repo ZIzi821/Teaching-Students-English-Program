@@ -55,28 +55,6 @@
             <view class="record-value">{{lesson.masterySummary}}</view>
           </view>
         </block>
-        <block wx:elif="{{lesson.lessonTemplateKey === 'molly_oral_ket'}}">
-          <view class="record-item" wx:if="{{lesson.oralTopic}}">
-            <view class="record-label">今日口语主题</view>
-            <view class="record-value">{{lesson.oralTopic}}</view>
-          </view>
-          <view class="record-item" wx:if="{{lesson.targetExpression}}">
-            <view class="record-label">目标表达</view>
-            <view class="record-value">{{lesson.targetExpression}}</view>
-          </view>
-          <view class="record-item" wx:if="{{lesson.independentOutput}}">
-            <view class="record-label">独立输出</view>
-            <view class="record-value">{{lesson.independentOutput}}</view>
-          </view>
-          <view class="record-item" wx:if="{{lesson.correctionNotes}}">
-            <view class="record-label">需要纠正</view>
-            <view class="record-value">{{lesson.correctionNotes}}</view>
-          </view>
-          <view class="record-item" wx:if="{{lesson.ketSkill}}">
-            <view class="record-label">本节 KET 技能</view>
-            <view class="record-value">{{lesson.ketSkill}}</view>
-          </view>
-        </block>
         <block wx:else>
         <view class="record-item" wx:if="{{lesson.taughtContent}}">
           <view class="record-label">今天学了什么</view>
@@ -172,7 +150,6 @@
           <view class="previous-lesson-reference-row" wx:if="{{previousLessonReference.independentOutput}}"><text>独立输出</text><view>{{previousLessonReference.independentOutput}}</view></view>
           <view class="previous-lesson-reference-row" wx:if="{{previousLessonReference.masterySummary}}"><text>掌握情况</text><view>{{previousLessonReference.masterySummary}}</view></view>
           <view class="previous-lesson-reference-row" wx:if="{{previousLessonReference.correctionNotes}}"><text>需要纠正</text><view>{{previousLessonReference.correctionNotes}}</view></view>
-          <view class="previous-lesson-reference-row" wx:if="{{previousLessonReference.ketSkill}}"><text>KET 技能</text><view>{{previousLessonReference.ketSkill}}</view></view>
           <view class="previous-lesson-reference-row" wx:if="{{previousLessonReference.nextReview}}"><text>下节复习</text><view>{{previousLessonReference.nextReview}}</view></view>
           <view class="previous-lesson-reference-row" wx:if="{{previousLessonReference.homeworkTask}}"><text>课后任务</text><view>{{previousLessonReference.homeworkTask}}</view></view>
           <view class="previous-lesson-reference-row" wx:if="{{previousLessonReference.followReadingContent}}"><text>跟读内容</text><view>{{previousLessonReference.followReadingContent}}</view></view>
@@ -182,7 +159,7 @@
 
       <view class="field-hint" wx:if="{{workspaceForm.lessonTemplateKey === 'vocabulary_coaching'}}">单词陪练记录名称和实际时长，课程编号与课后整理保持简洁。</view>
       <block wx:else>
-      <lesson-task-fields form="{{workspaceForm}}" mode="edit" recording-placeholder="{{lessonTemplate.recordingPlaceholder}}" ket-weekly-hint="{{ketWeeklyHint}}" bindchange="onTaskFieldsChange"></lesson-task-fields>
+      <lesson-task-fields form="{{workspaceForm}}" mode="edit" recording-placeholder="{{lessonTemplate.recordingPlaceholder}}" bindchange="onTaskFieldsChange"></lesson-task-fields>
 
       <view class="learning-plan-lesson-box" wx:if="{{learningPlanAvailable}}">
         <view class="learning-plan-lesson-kicker">当前学习计划</view>
@@ -192,7 +169,7 @@
           <picker mode="selector" range="{{learningFocusOptions}}" range-key="label" value="{{lessonFocusIndex}}" bindchange="onLessonFocusChange">
             <view class="picker-value">{{learningFocusOptions[lessonFocusIndex].label}}</view>
           </picker>
-          <view class="field-hint">用于 Molly 的 2＋1＋1＋1 课程配比，评分依据课程配比和课堂证据。</view>
+          <view class="field-hint">用于标记本节课重点，评分依据课堂目标和观察证据。</view>
         </view>
       </view>
 
@@ -249,8 +226,7 @@
     <block wx:if="{{activeSection === 'task'}}">
     <view class="section-head">
       <view class="section-title">课后任务</view>
-      <view class="submission-count" wx:if="{{lesson.recordingTaskType === 'ket_mock' && ketMockSessions.length}}">{{ketMockSessions.length}} 场模拟</view>
-      <view class="submission-count" wx:elif="{{submissions.length}}">{{submissions.length}} 份录音</view>
+      <view class="submission-count" wx:if="{{submissions.length}}">{{submissions.length}} 份录音</view>
     </view>
 
     <view class="homework-section" id="homework-section">
@@ -260,17 +236,7 @@
         <view class="homework-text">{{lesson.homeworkTask}}</view>
       </view>
       <view class="recording-task" wx:if="{{lesson.recordingTaskEnabled}}">
-        <view class="recording-task-title">{{lesson.recordingTaskType === 'ket_mock' ? 'KET 全流程口语模拟' : lesson.recordingTaskType === 'ket_official' ? 'KET 口语录音' : lesson.recordingTaskType === 'follow_reading' ? '教师示范跟读' : lesson.recordingTaskType === 'prompt_reading' ? '看提示朗读' : '独立朗读录音'}}</view>
-        <view class="ket-task-source" wx:if="{{lesson.recordingTaskType === 'ket_official' && lesson.ketSpeakingTask}}">
-          <view>{{lesson.ketSpeakingTask.sourceYear}} · {{lesson.ketSpeakingTask.part}} · {{lesson.ketSpeakingTask.difficulty}}</view>
-          <view>{{lesson.ketSpeakingTask.sourceLabel}}</view>
-          <view>{{lesson.ketSpeakingTask.sourceReference}}</view>
-        </view>
-        <view class="ket-task-source mock-task-source" wx:if="{{lesson.recordingTaskType === 'ket_mock' && lesson.ketMockSet}}">
-          <view>{{lesson.ketMockSet.sourceBadge}}</view>
-          <view>{{lesson.ketMockSet.formatLabel}} · {{lesson.ketMockSet.expectedMinutes}}</view>
-          <view>{{lesson.ketMockSet.sourceReference}}</view>
-        </view>
+        <view class="recording-task-title">{{lesson.recordingTaskType === 'follow_reading' ? '教师示范跟读' : lesson.recordingTaskType === 'prompt_reading' ? '看提示朗读' : '独立朗读录音'}}</view>
         <block wx:if="{{lesson.recordingTaskType === 'follow_reading'}}">
           <view class="recording-prompt-label">跟读内容</view>
           <view class="follow-reading-task-list">
@@ -297,38 +263,24 @@
           <view class="follow-audio-status" wx:if="{{isTeacher}}">学生看原句：{{lesson.promptReadingTextMode === 'show' ? '一直显示' : lesson.promptReadingTextMode === 'hide' ? '只看提示' : '先看提示，可点开'}}</view>
         </block>
         <block wx:else>
-          <view class="recording-prompt-label">{{lesson.recordingTaskType === 'ket_mock' ? '考试任务' : lesson.recordingTaskType === 'ket_official' ? '口语题目' : '朗读内容'}}</view>
+          <view class="recording-prompt-label">朗读内容</view>
           <view class="recording-task-prompt">{{lesson.recordingPrompt || '按老师课堂要求完成朗读并提交。'}}</view>
         </block>
         <view class="recording-task-meta">
-          <view class="recording-meta-chip">{{lesson.recordingTaskType === 'ket_mock' ? 'Part 1 + Part 2' : lesson.recordingTaskType === 'ket_official' ? '录制 1 次' : lesson.recordingTaskType === 'follow_reading' ? (lesson.followReadingMode === 'automatic' ? '自动连续跟读' : '手动逐条播放') : lesson.recordingTaskType === 'prompt_reading' ? '逐句录音，可回放重录' : '朗读 ' + lesson.recordingRepeatCount + ' 遍'}}</view>
-          <view class="recording-meta-chip">{{lesson.recordingTaskType === 'ket_mock' ? '全程约 8–10 分钟' : lesson.recordingTaskType === 'follow_reading' ? '听完准备 ' + lesson.followReadingGapSeconds + ' 秒' : lesson.recordingTaskType === 'prompt_reading' ? '每句最长 ' + lesson.promptReadingResponseSeconds + ' 秒' : lesson.recordingPreparationSeconds ? '练习准备 ' + lesson.recordingPreparationSeconds + ' 秒' : '直接听题回答'}}</view>
+          <view class="recording-meta-chip">{{lesson.recordingTaskType === 'follow_reading' ? (lesson.followReadingMode === 'automatic' ? '自动连续跟读' : '手动逐条播放') : lesson.recordingTaskType === 'prompt_reading' ? '逐句录音，可回放重录' : '朗读 ' + lesson.recordingRepeatCount + ' 遍'}}</view>
+          <view class="recording-meta-chip">{{lesson.recordingTaskType === 'follow_reading' ? '听完准备 ' + lesson.followReadingGapSeconds + ' 秒' : lesson.recordingTaskType === 'prompt_reading' ? '每句最长 ' + lesson.promptReadingResponseSeconds + ' 秒' : lesson.recordingPreparationSeconds ? '练习准备 ' + lesson.recordingPreparationSeconds + ' 秒' : '直接开始朗读'}}</view>
           <view class="recording-meta-chip" wx:if="{{lesson.recordingTaskType === 'follow_reading'}}">每条最长 {{lesson.followReadingResponseSeconds}} 秒</view>
           <view class="recording-meta-chip deadline-chip deadline-{{lesson.homeworkSubmittedLate ? 'late' : lesson.homeworkDueStatus}}" wx:if="{{lesson.homeworkSubmittedLate || (!lesson.homeworkCompleted && !lesson.homeworkHasSubmission && lesson.homeworkDueLabel)}}">
             {{lesson.homeworkSubmittedLate ? '逾期提交' : lesson.homeworkDueLabel}}
           </view>
         </view>
-        <view class="ket-timing-note" wx:if="{{lesson.recordingTaskType === 'ket_official' && lesson.ketSpeakingTask}}">{{lesson.ketSpeakingTask.timingLabel}}</view>
-        <view class="recording-privacy" wx:if="{{isStudent || isTeacherPreview}}">{{lesson.recordingTaskType === 'ket_mock' ? '考试按听题流程进行；每段考官录音结束后自动开始录制回答。' : lesson.recordingTaskType === 'follow_reading' ? '示范音会提前加载；播放结束后自动准备并打开麦克风。' : lesson.recordingTaskType === 'prompt_reading' ? '每句录完可以回放，不满意就重录，全部录完后一起提交。' : '录音用于老师检查本次朗读。'}}</view>
+        <view class="recording-privacy" wx:if="{{isStudent || isTeacherPreview}}">{{lesson.recordingTaskType === 'follow_reading' ? '示范音会提前加载；播放结束后自动准备并打开麦克风。' : lesson.recordingTaskType === 'prompt_reading' ? '每句录完可以回放，不满意就重录，全部录完后一起提交。' : '录音用于老师检查本次朗读。'}}</view>
         <view class="record-btn {{lesson.recordingTaskType === 'follow_reading' && !lesson.followReadingAudioComplete ? 'disabled-action' : ''}}" wx:if="{{isStudent || (isTeacherPreview && (lesson.recordingTaskType === 'follow_reading' || lesson.recordingTaskType === 'prompt_reading'))}}" bindtap="goRecordingPractice">
-          {{lesson.recordingTaskType === 'ket_mock' ? (ketMockLatestSession && (ketMockLatestSession.status === 'submitted' || ketMockLatestSession.status === 'reviewed') ? '查看模拟考试结果' : '进入模拟考场') : lesson.recordingTaskType === 'follow_reading' ? (isTeacherPreview ? '进入跟读练习（预览）' : lesson.followReadingAudioComplete ? '进入跟读练习' : '等待老师准备示范音频') : lesson.recordingTaskType === 'prompt_reading' ? (isTeacherPreview ? '进入看提示朗读（预览）' : '进入看提示朗读') : '进入独立朗读'}}
+          {{lesson.recordingTaskType === 'follow_reading' ? (isTeacherPreview ? '进入跟读练习（预览）' : lesson.followReadingAudioComplete ? '进入跟读练习' : '等待老师准备示范音频') : lesson.recordingTaskType === 'prompt_reading' ? (isTeacherPreview ? '进入看提示朗读（预览）' : '进入看提示朗读') : '进入独立朗读'}}
         </view>
         <view class="preview-recording-note" wx:if="{{isTeacherPreview}}">{{lesson.recordingTaskType === 'follow_reading' ? '教师预览可体验跟读流程，录音结果在本页展示。' : lesson.recordingTaskType === 'prompt_reading' ? '教师预览可完整体验逐句录音，录音留在本机，学生记录保持原状态。' : '教师预览：录音由学生本人完成。'}}</view>
       </view>
     </view>
-
-      <view class="ket-session-list" wx:if="{{lesson.recordingTaskType === 'ket_mock' && ketMockSessions.length}}">
-        <view class="ket-session-heading">模拟考试记录</view>
-        <view class="ket-session-card {{item.canOpen ? '' : 'ket-session-disabled'}}" wx:for="{{ketMockSessions}}" wx:key="_id" data-index="{{index}}" bindtap="openKetMockSession">
-          <view>
-            <view class="ket-session-status">{{item.statusLabel}}</view>
-            <view class="ket-session-time">{{item.submittedLabel}}<text wx:if="{{item.submittedLate}}"> · 逾期提交</text></view>
-          </view>
-          <view class="ket-session-score" wx:if="{{item.assessment}}">{{item.assessment.average}} / 5</view>
-          <view class="ket-session-action" wx:if="{{item.canOpen}}">{{item.actionLabel}} →</view>
-          <view class="ket-session-action" wx:else>{{item.actionLabel}}</view>
-        </view>
-      </view>
 
       <view class="submission-list" id="recording-submissions" wx:if="{{submissions.length}}">
         <view class="submission-title">学生已提交</view>
@@ -365,7 +317,7 @@
         </view>
         </block>
       </view>
-      <view class="submission-empty" wx:elif="{{isTeacher && lesson.recordingTaskEnabled && lesson.recordingTaskType !== 'ket_mock'}}">学生还没有提交录音。</view>
+      <view class="submission-empty" wx:elif="{{isTeacher && lesson.recordingTaskEnabled}}">学生还没有提交录音。</view>
       <view class="recording-maintenance" wx:if="{{isTeacher && hasLegacySubmissions}}">
         <view class="recording-maintenance-copy">
           <view class="recording-maintenance-title">发现旧格式录音</view>

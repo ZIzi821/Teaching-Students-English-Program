@@ -69,7 +69,6 @@ const getLessonMasterySummary = (lesson = {}) => {
     || String(lesson.targetExpression || "").trim()
     || String(lesson.independentOutput || "").trim()
     || String(lesson.correctionNotes || "").trim()
-    || String(lesson.ketSkill || "").trim()
     || String(lesson.nextReview || "").trim()
     || String(lesson.homeworkTask || "").trim()
     || (Array.isArray(lesson.learningObservations) && lesson.learningObservations.length)
@@ -140,7 +139,6 @@ const getDefaultLessonPackageSize = (student) => {
   const name = `${(student && student.name) || ""} ${(student && student.nickname) || ""}`
     .trim()
     .toLowerCase();
-  if (name.includes("molly")) return 5;
   if (name.includes("冯嘉文")) return 3;
   return 0;
 };

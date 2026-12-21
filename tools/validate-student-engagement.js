@@ -35,11 +35,7 @@ assert.strictEqual(
   "/components/student-tabbar/index",
   "Student tab bar must be globally registered"
 );
-assert.strictEqual(
-  app.usingComponents && app.usingComponents["ket-score-trend"],
-  "/components/ket-score-trend/index",
-  "KET score trend must be shared by the achievement and review surfaces"
-);
+assert(!app.usingComponents || !app.usingComponents["ket-score-trend"], "Retired KET component is still registered");
 assert(!app.tabBar, "Native tab bar would mix teacher and student identities");
 
 ["学习", "成就"].forEach((label) => assert(tabbarWxml.includes(label), `Student tab bar is missing ${label}`));
@@ -74,8 +70,7 @@ assert(managerJs.includes('type: "savePkChallengeProfile"') && managerJs.include
 assert(managerWxml.includes("真实学生的 PK 分由本周可核验学习积分按 1:1 生成"), "Teacher manager does not explain the fair real-student score rule");
 assert(managerWxml.includes("挑战选手") && achievementWxml.includes("挑战选手"), "Challenge participants are not clearly labelled on both sides");
 assert(achievementWxml.includes("本周学习积分按 1:1 形成 PK 分"), "Student page does not explain the relationship between points and PK score");
-assert(achievementWxml.includes("ket-score-trend") && engagementSource.includes("ketScoreTrend"), "Student achievements do not include the reviewed KET four-dimension trend");
-assert(achievementWxml.includes("student.lessonTemplateKey === 'molly_oral_ket' || dashboard.ketScoreTrend.hasData"), "Students without KET learning or reviewed scores should not receive an irrelevant empty trend card");
+assert(!achievementWxml.includes("ket-score-trend") && !engagementSource.includes("ketScoreTrend"), "Retired KET trend is still rendered");
 assert(engagementLogic.buildAchievements({ recordedLessonCount: 40 }, {}).some((item) => item.id === "lesson_forty" && item.unlocked), "Forty-lesson achievement is missing");
 
 assert.strictEqual(engagementLogic.POINT_RULES.vocabularyDailyCap, 30, "Vocabulary daily cap changed unexpectedly");
@@ -85,6 +80,6 @@ const emptyStudentDashboard = engagementLogic.buildEngagementDashboard({
   currentStudentId: "new-student",
   participants: [{ student: { _id: "new-student", name: "新学生", status: "在读" }, records: {} }],
 });
-assert(emptyStudentDashboard && emptyStudentDashboard.ketScoreTrend && !emptyStudentDashboard.ketScoreTrend.hasData, "New students without history must receive a stable empty dashboard and KET trend");
+assert(emptyStudentDashboard && !emptyStudentDashboard.ketScoreTrend, "New students must receive a stable empty dashboard");
 
 console.log("Student engagement validation passed: lesson milestones, teacher-managed opt-in PK, fair verified scores, labelled challenge participants, and read-only preview.");
