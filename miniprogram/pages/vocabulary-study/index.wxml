@@ -1,88 +1,264 @@
 <view class="page study-page">
-  <view class="card status-card" wx:if="{{message}}">
-    <view>{{message}}</view>
-    <view class="status-action" bindtap="loadSession">重新加载</view>
+  <view class="study-mode-tabs" wx:if="{{studentId}}">
+    <view class="study-mode-tab {{studyMode === 'spelling' ? 'study-mode-tab-active' : ''}}" data-mode="spelling" bindtap="switchStudyMode">拼写训练</view>
+    <view class="study-mode-tab {{studyMode === 'audio' ? 'study-mode-tab-active' : ''}}" data-mode="audio" bindtap="switchStudyMode">听音回忆</view>
   </view>
-  <view class="card loading-card" wx:elif="{{loading}}">正在准备今天的单词…</view>
 
-  <block wx:elif="{{student}}">
-    <view class="study-header">
-      <view>
-        <view class="study-eyebrow">{{student.name}} · 今日背词</view>
-        <view class="study-title">一次只记一个</view>
+  <block wx:if="{{studyMode === 'spelling'}}">
+    <view class="spell-top-card">
+      <view class="spell-top-bar">
+        <view class="study-eyebrow">{{student ? student.name : ''}} · 单词拼写</view>
+        <view class="preview-badge" wx:if="{{readOnly}}">老师预览</view>
       </view>
-      <view class="preview-badge" wx:if="{{readOnly}}">老师预览</view>
+      <view class="preview-tip" wx:if="{{readOnly}}">老师预览会走一遍完整拼写流程，作答选择以预览方式呈现。</view>
+
+      <view class="spell-scope-row">
+        <view
+          wx:for="{{spellScopes}}"
+          wx:key="key"
+          class="spell-scope-chip {{spellScope === item.key ? 'spell-scope-chip-active' : ''}}"
+          data-scope="{{item.key}}"
+          bindtap="onSpellScopeTap"
+        >{{item.label}}</view>
+      </view>
+      <view class="spell-scope-hint">{{spellScopeHint}}</view>
+      <view class="spell-count-row">
+        <text>学习中 {{spellSummaryInfo.learningCount}} · 已掌握 {{spellSummaryInfo.masteredCount}}</text>
+        <text wx:if="{{!spellLoading && spellSessionTotal}}">第 {{spellPosition}} 个 · 共 {{spellSessionTotal}} 个</text>
+      </view>
+      <view class="session-progress-track" wx:if="{{!spellLoading && spellSessionTotal}}">
+        <view class="session-progress-fill" style="width: {{spellProgressPercent}}%;"></view>
+      </view>
     </view>
 
-    <view class="preview-tip" wx:if="{{readOnly}}">这是孩子的完整背词流程；答案和切换操作以预览方式呈现。</view>
+    <view class="card loading-card" wx:if="{{spellLoading}}">正在准备拼写单词…</view>
 
-    <view class="session-progress" wx:if="{{!sessionDone}}">
-      <view class="session-progress-meta">
-        <text>第 {{sessionPosition}} 个</text>
-        <text>本轮 {{sessionTotal}} 个</text>
-      </view>
-      <view class="session-progress-track">
-        <view class="session-progress-fill" style="width: {{progressPercent}}%;"></view>
-      </view>
+    <view class="card status-card" wx:elif="{{spellError}}">
+      <view>{{spellError}}</view>
+      <view class="status-action" bindtap="loadSpellSession">重新加载</view>
     </view>
 
-    <view class="card memory-card" wx:if="{{!sessionDone && currentWord}}">
-      <view class="memory-stage">{{answerShown ? '核对答案' : '先自己想一想'}}</view>
-      <view class="retry-badge" wx:if="{{currentWord.isRetry}}">本轮再练一次</view>
-      <view class="memory-word">{{currentWord.word}}</view>
-      <view class="memory-source">
-        {{currentWord.levelLabel || currentWord.sourceLabel}}<text wx:if="{{currentWord.unitLabel}}"> · {{currentWord.unitLabel}}</text>
-      </view>
-
-      <view class="pronunciation-action {{playingWordKey === currentWord.key ? 'pronunciation-playing' : ''}}" bindtap="playPronunciation">
-        {{audioLoadingWordKey === currentWord.key ? '正在加载读音…' : (playingWordKey === currentWord.key ? '正在播放…' : '🔊 听发音')}}
-      </view>
-      <view class="audio-preload-note audio-preload-{{audioPreloadState}}" wx:if="{{audioPreloadLabel}}">{{audioPreloadLabel}}</view>
-      <view class="audio-output-hint">播放声音异常时，请检查手机音量和蓝牙音频输出。</view>
-
-      <view class="memory-prompt" wx:if="{{!answerShown}}">{{currentWord.memoryPrompt}}</view>
-      <view class="reveal-action" wx:if="{{!answerShown}}" bindtap="revealAnswer">想好了，查看答案</view>
-
-      <view class="answer-panel" wx:else>
-        <view class="answer-label">中文意思</view>
-        <view class="answer-meaning">{{currentWord.meaning}}</view>
-        <view class="answer-pos" wx:if="{{currentWord.partOfSpeech}}">{{currentWord.partOfSpeech}}</view>
-        <view class="rating-guide">请按真实记忆情况选择，系统会安排合适的复习时间。</view>
-        <view class="rating-grid">
-          <view class="rating-button rating-forgot {{reviewing ? 'rating-disabled' : ''}}" data-result="forgot" bindtap="rateWord">
-            <view class="rating-title">没记住</view>
-            <view class="rating-note">优先重新出现</view>
-          </view>
-          <view class="rating-button rating-hard {{reviewing ? 'rating-disabled' : ''}}" data-result="hard" bindtap="rateWord">
-            <view class="rating-title">有点难</view>
-            <view class="rating-note">缩短复习间隔</view>
-          </view>
-          <view class="rating-button rating-known {{reviewing ? 'rating-disabled' : ''}}" data-result="known" bindtap="rateWord">
-            <view class="rating-title">记住了</view>
-            <view class="rating-note">正常延长间隔</view>
-          </view>
-          <view class="rating-button rating-easy {{reviewing ? 'rating-disabled' : ''}}" data-result="easy" bindtap="rateWord">
-            <view class="rating-title">太简单</view>
-            <view class="rating-note">明显延长间隔</view>
-          </view>
+    <view class="card completion-card" wx:elif="{{spellDone || !spellCurrent}}">
+      <block wx:if="{{spellSessionTotal}}">
+        <view class="completion-mark">✓</view>
+        <view class="completion-title">这一轮拼写练完了</view>
+        <view class="completion-hint" wx:if="{{readOnly}}">老师预览已结束，学生记录保持原状态。</view>
+        <view class="completion-hint" wx:else>系统已按拼写结果更新复习安排，可以接着做一轮单词小测。</view>
+        <view class="result-summary">
+          <view><text class="result-number">{{spellStats.correct}}</text><text>拼写正确</text></view>
+          <view><text class="result-number">{{spellStats.wrong}}</text><text>拼错次数</text></view>
+          <view><text class="result-number">{{spellStats.easy}}</text><text>已掌握</text></view>
         </view>
-      </view>
-    </view>
-
-    <view class="card completion-card" wx:if="{{sessionDone}}">
-      <view class="completion-mark">✓</view>
-      <view class="completion-title">这一轮背完了</view>
-      <view class="completion-hint" wx:if="{{readOnly}}">老师预览已结束，学生记录保持原状态。</view>
-      <view class="completion-hint" wx:else>系统已经按刚才的记忆情况安排下次复习，接下来用小测检查一下。</view>
-      <view class="result-summary">
-        <view><text class="result-number">{{resultCounts.forgot}}</text><text>没记住</text></view>
-        <view><text class="result-number">{{resultCounts.hard}}</text><text>有点难</text></view>
-        <view><text class="result-number">{{resultCounts.known + resultCounts.easy}}</text><text>已记住</text></view>
-      </view>
+      </block>
+      <block wx:else>
+        <view class="completion-title">这个范围暂时没有单词</view>
+        <view class="completion-hint">可以切到「智能」或换个范围再练，也可以去词库看看进度。</view>
+      </block>
       <view class="completion-primary" bindtap="goChallenge">② 去做单词小测</view>
       <view class="completion-secondary" bindtap="goVocabularyHome">查看单词记录与词库</view>
     </view>
 
-    <view class="study-tip" wx:if="{{!sessionDone}}">需要巩固的词会在本轮后面再出现一次，继续练就好。</view>
+    <block wx:else>
+      <view class="card spell-card">
+        <view class="spell-tags-row">
+          <view class="spell-tags-left">
+            <text class="spell-tag spell-tag-pos" wx:if="{{spellCurrent.partOfSpeech}}">{{spellCurrent.partOfSpeech}}</text>
+            <text class="spell-tag" wx:if="{{spellCurrent.unitId === 'letters'}}">字母</text>
+            <text class="spell-tag" wx:if="{{spellCurrent.levelLabel}}">{{spellCurrent.levelLabel}}</text>
+          </view>
+          <view class="spell-audio-btn {{playingWordKey === spellCurrent.key ? 'spell-audio-playing' : ''}}" bindtap="playSpellPronunciation">
+            {{audioLoadingWordKey === spellCurrent.key ? '加载中…' : (playingWordKey === spellCurrent.key ? '播放中' : '🔊 发音')}}
+          </view>
+        </view>
+        <view class="retry-badge" wx:if="{{spellCurrent.isRetry}}">本轮再练一次</view>
+
+        <view class="spell-meaning">{{spellCurrent.meaning}}</view>
+
+        <view class="spell-example-box" wx:if="{{spellCurrent.hasExample}}">
+          <view class="spell-example-label">例句语境</view>
+          <view class="spell-sentence" wx:if="{{spellPhase === 'input'}}">
+            <text>{{spellCurrent.exampleBefore}}</text><text class="spell-blank-token">____</text><text>{{spellCurrent.exampleAfter}}</text>
+          </view>
+          <view class="spell-sentence" wx:else>
+            <text>{{spellCurrent.exampleBefore}}</text><text class="spell-answer-inline">{{spellCurrent.spellingAnswer}}</text><text>{{spellCurrent.exampleAfter}}</text>
+          </view>
+          <view class="spell-translation" wx:if="{{spellPhase !== 'input' && spellCurrent.exampleTranslation}}">{{spellCurrent.exampleTranslation}}</view>
+        </view>
+
+        <view class="spell-cells-area" bindtap="focusSpellInput">
+          <view class="spell-cells {{spellCurrent.letterCount > 10 ? 'spell-cells-compact' : ''}}">
+            <block wx:for="{{spellCells}}" wx:key="id">
+              <view wx:if="{{item.fixed}}" class="spell-sep {{item.space ? 'spell-sep-space' : ''}}">{{item.display}}</view>
+              <view wx:else class="spell-cell {{item.hint ? 'spell-cell-hint' : ''}} {{item.active ? 'spell-cell-active' : ''}} {{spellPhase === 'result' ? (spellCorrect ? 'spell-cell-right' : 'spell-cell-wrong') : ''}}">{{item.display}}</view>
+            </block>
+          </view>
+          <input
+            wx:if="{{spellPhase === 'input'}}"
+            class="spell-overlay-input"
+            type="text"
+            value="{{spellInputValue}}"
+            maxlength="{{spellInputMaxlength}}"
+            focus="{{spellInputFocus}}"
+            disabled="{{spellReviewing}}"
+            confirm-type="done"
+            bindinput="onSpellInput"
+            bindblur="onSpellInputBlur"
+            bindconfirm="submitSpelling"
+          />
+        </view>
+
+        <view class="spell-letter-meta">
+          共 {{spellCurrent.letterCount}} 个字母
+          <text wx:if="{{spellCurrent.spellHintLetter && spellPhase === 'input'}}"> · 已给首字母提示</text>
+          <text wx:if="{{spellPhase === 'input'}}"> · 点格子可调出键盘</text>
+        </view>
+
+        <view class="spell-feedback {{spellCorrect ? 'spell-feedback-ok' : 'spell-feedback-retry'}}" wx:if="{{spellPhase === 'result'}}">
+          <view class="spell-feedback-title">{{spellCorrect ? '拼写正确' : '再看看正确拼写'}}</view>
+          <view class="spell-feedback-sub">{{spellFeedbackHint}} · 正确单词 {{spellCurrent.spellingAnswer}}</view>
+        </view>
+
+        <view class="spell-revealed-guide" wx:if="{{spellPhase === 'revealed'}}">对照拼写和例句再读一遍，然后选择真实记忆情况。</view>
+      </view>
+
+      <view class="spell-prefs-row">
+        <view class="spell-pref-item">
+          <text>首字母提醒</text>
+          <switch checked="{{firstLetterHint}}" color="#14645A" bindchange="onFirstLetterHintChange" />
+        </view>
+        <view class="spell-pref-item">
+          <text>答对彩带</text>
+          <switch checked="{{confettiEnabled}}" color="#14645A" bindchange="onConfettiChange" />
+        </view>
+      </view>
+
+      <view class="spell-actions" wx:if="{{spellPhase === 'input'}}">
+        <view class="spell-submit-btn {{spellReviewing ? 'rating-disabled' : ''}}" bindtap="submitSpelling">提交</view>
+        <view class="spell-secondary-row">
+          <view class="spell-secondary-btn" bindtap="revealSpellAnswer">查看答案</view>
+          <view class="spell-secondary-btn" bindtap="skipSpellWord">换一个</view>
+          <view class="spell-secondary-btn" bindtap="masterSpellWord">已掌握</view>
+        </view>
+      </view>
+
+      <view class="spell-actions" wx:elif="{{spellPhase === 'result'}}">
+        <view class="spell-submit-btn" bindtap="nextSpellWord">下一个</view>
+      </view>
+
+      <view class="spell-actions" wx:else>
+        <view class="rating-grid spell-rate-grid">
+          <view class="rating-button rating-forgot {{spellReviewing ? 'rating-disabled' : ''}}" data-result="forgot" bindtap="rateRevealedSpell">
+            <view class="rating-title">没记住</view>
+            <view class="rating-note">优先重新出现</view>
+          </view>
+          <view class="rating-button rating-known {{spellReviewing ? 'rating-disabled' : ''}}" data-result="known" bindtap="rateRevealedSpell">
+            <view class="rating-title">记住了</view>
+            <view class="rating-note">正常延长间隔</view>
+          </view>
+          <view class="rating-button rating-easy {{spellReviewing ? 'rating-disabled' : ''}}" data-result="easy" bindtap="rateRevealedSpell">
+            <view class="rating-title">已掌握</view>
+            <view class="rating-note">明显延长间隔</view>
+          </view>
+        </view>
+      </view>
+    </block>
   </block>
+
+  <block wx:else>
+    <view class="card status-card" wx:if="{{message}}">
+      <view>{{message}}</view>
+      <view class="status-action" bindtap="loadSession">重新加载</view>
+    </view>
+    <view class="card loading-card" wx:elif="{{loading}}">正在准备今天的单词…</view>
+
+    <block wx:elif="{{student}}">
+      <view class="study-header">
+        <view>
+          <view class="study-eyebrow">{{student.name}} · 今日背词</view>
+          <view class="study-title">一次只记一个</view>
+        </view>
+        <view class="preview-badge" wx:if="{{readOnly}}">老师预览</view>
+      </view>
+
+      <view class="preview-tip" wx:if="{{readOnly}}">这是孩子的完整背词流程；答案和切换操作以预览方式呈现。</view>
+
+      <view class="session-progress" wx:if="{{!sessionDone}}">
+        <view class="session-progress-meta">
+          <text>第 {{sessionPosition}} 个</text>
+          <text>本轮 {{sessionTotal}} 个</text>
+        </view>
+        <view class="session-progress-track">
+          <view class="session-progress-fill" style="width: {{progressPercent}}%;"></view>
+        </view>
+      </view>
+
+      <view class="card memory-card" wx:if="{{!sessionDone && currentWord}}">
+        <view class="memory-stage">{{answerShown ? '核对答案' : '先自己想一想'}}</view>
+        <view class="retry-badge" wx:if="{{currentWord.isRetry}}">本轮再练一次</view>
+        <view class="memory-word">{{currentWord.word}}</view>
+        <view class="memory-source">
+          {{currentWord.levelLabel || currentWord.sourceLabel}}<text wx:if="{{currentWord.unitLabel}}"> · {{currentWord.unitLabel}}</text>
+        </view>
+
+        <view class="pronunciation-action {{playingWordKey === currentWord.key ? 'pronunciation-playing' : ''}}" bindtap="playPronunciation">
+          {{audioLoadingWordKey === currentWord.key ? '正在加载读音…' : (playingWordKey === currentWord.key ? '正在播放…' : '🔊 听发音')}}
+        </view>
+        <view class="audio-preload-note audio-preload-{{audioPreloadState}}" wx:if="{{audioPreloadLabel}}">{{audioPreloadLabel}}</view>
+        <view class="audio-output-hint">播放声音异常时，请检查手机音量和蓝牙音频输出。</view>
+
+        <view class="memory-prompt" wx:if="{{!answerShown}}">{{currentWord.memoryPrompt}}</view>
+        <view class="reveal-action" wx:if="{{!answerShown}}" bindtap="revealAnswer">想好了，查看答案</view>
+
+        <view class="answer-panel" wx:else>
+          <view class="answer-label">中文意思</view>
+          <view class="answer-meaning">{{currentWord.meaning}}</view>
+          <view class="answer-pos" wx:if="{{currentWord.partOfSpeech}}">{{currentWord.partOfSpeech}}</view>
+          <view class="rating-guide">请按真实记忆情况选择，系统会安排合适的复习时间。</view>
+          <view class="rating-grid">
+            <view class="rating-button rating-forgot {{reviewing ? 'rating-disabled' : ''}}" data-result="forgot" bindtap="rateWord">
+              <view class="rating-title">没记住</view>
+              <view class="rating-note">优先重新出现</view>
+            </view>
+            <view class="rating-button rating-hard {{reviewing ? 'rating-disabled' : ''}}" data-result="hard" bindtap="rateWord">
+              <view class="rating-title">有点难</view>
+              <view class="rating-note">缩短复习间隔</view>
+            </view>
+            <view class="rating-button rating-known {{reviewing ? 'rating-disabled' : ''}}" data-result="known" bindtap="rateWord">
+              <view class="rating-title">记住了</view>
+              <view class="rating-note">正常延长间隔</view>
+            </view>
+            <view class="rating-button rating-easy {{reviewing ? 'rating-disabled' : ''}}" data-result="easy" bindtap="rateWord">
+              <view class="rating-title">太简单</view>
+              <view class="rating-note">明显延长间隔</view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="card completion-card" wx:if="{{sessionDone}}">
+        <view class="completion-mark">✓</view>
+        <view class="completion-title">这一轮背完了</view>
+        <view class="completion-hint" wx:if="{{readOnly}}">老师预览已结束，学生记录保持原状态。</view>
+        <view class="completion-hint" wx:else>系统已经按刚才的记忆情况安排下次复习，接下来用小测检查一下。</view>
+        <view class="result-summary">
+          <view><text class="result-number">{{resultCounts.forgot}}</text><text>没记住</text></view>
+          <view><text class="result-number">{{resultCounts.hard}}</text><text>有点难</text></view>
+          <view><text class="result-number">{{resultCounts.known + resultCounts.easy}}</text><text>已记住</text></view>
+        </view>
+        <view class="completion-primary" bindtap="goChallenge">② 去做单词小测</view>
+        <view class="completion-secondary" bindtap="goVocabularyHome">查看单词记录与词库</view>
+      </view>
+
+      <view class="study-tip" wx:if="{{!sessionDone}}">需要巩固的词会在本轮后面再出现一次，继续练就好。</view>
+    </block>
+  </block>
+
+  <view class="confetti-layer" wx:if="{{confettiShow}}">
+    <view
+      wx:for="{{confettiPieces}}"
+      wx:key="index"
+      class="confetti-piece confetti-color-{{index % 5}}"
+      style="left: {{item.left}}%; animation-delay: {{item.delay}}ms;"
+    ></view>
+  </view>
 </view>

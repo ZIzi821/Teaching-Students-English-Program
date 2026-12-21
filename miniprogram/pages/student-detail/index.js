@@ -15,6 +15,16 @@ const FALLBACK_VOCABULARY_LEVELS = [
   { id: "3B", label: "三年级下" },
 ];
 const DAILY_GOAL_OPTIONS = [5, 8, 10, 15, 20, 30];
+const TARGET_RETENTION_OPTIONS = [
+  { value: 0.85, label: "轻松 85%", hint: "复习间隔更长" },
+  { value: 0.9, label: "均衡 90%", hint: "默认推荐节奏" },
+  { value: 0.93, label: "强化 93%", hint: "复习间隔略短" },
+  { value: 0.95, label: "极致 95%", hint: "复习更密集" },
+];
+const normalizeTargetRetention = (value) => {
+  const parsed = Number(value);
+  return TARGET_RETENTION_OPTIONS.some((item) => item.value === parsed) ? parsed : 0.9;
+};
 
 Page({
   data: {
@@ -41,6 +51,7 @@ Page({
     vocabularyLevels: FALLBACK_VOCABULARY_LEVELS.map((item) => Object.assign({}, item, { checked: false })),
     dailyGoalOptions: DAILY_GOAL_OPTIONS,
     dailyGoalIndex: 1,
+    targetRetentionOptions: TARGET_RETENTION_OPTIONS,
     vocabularyForm: {
       enabled: false,
       levelIds: [],
@@ -48,6 +59,7 @@ Page({
       includeMistakeWords: true,
       learningOrder: "smart",
       disabledUnitIds: [],
+      targetRetention: 0.9,
     },
     vocabularyDailyPlan: {
       dailyGoal: 8,
@@ -362,6 +374,7 @@ Page({
         includeMistakeWords: settings.includeMistakeWords !== false,
         learningOrder: settings.learningOrder || "smart",
         disabledUnitIds: disabledUnitIds.filter((id) => units.some((unit) => unit.id === id)),
+        targetRetention: normalizeTargetRetention(student && student.englishTargetRetention),
       },
     };
   },
@@ -565,6 +578,12 @@ Page({
     });
   },
 
+  onTargetRetentionSelect(e) {
+    if (!this.data.isTeacher || this.data.vocabularySaving) return;
+    const value = normalizeTargetRetention(e.currentTarget.dataset.value);
+    this.setData({ "vocabularyForm.targetRetention": value });
+  },
+
   saveVocabularySettings(options = {}) {
     if (!this.data.isTeacher || this.data.vocabularySaving || !this.data.student) return;
     const form = this.data.vocabularyForm;
@@ -580,6 +599,7 @@ Page({
           includeMistakeWords: form.includeMistakeWords,
           learningOrder: form.learningOrder,
           disabledUnitIds: form.disabledUnitIds || [],
+          targetRetention: normalizeTargetRetention(form.targetRetention),
         },
       })
       .then((res) => {

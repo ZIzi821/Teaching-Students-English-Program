@@ -289,6 +289,23 @@
             </view>
           </view>
 
+          <view class="setting-block">
+            <view class="setting-title">目标记忆保留率</view>
+            <view class="setting-hint">控制拼写和自评后的复习间隔：目标比例越高，复习排得越近。选好后点下方保存按钮。</view>
+            <view class="retention-grid">
+              <view
+                wx:for="{{targetRetentionOptions}}"
+                wx:key="value"
+                class="level-card retention-card {{vocabularyForm.targetRetention === item.value ? 'level-card-checked' : ''}}"
+                data-value="{{item.value}}"
+                bindtap="onTargetRetentionSelect"
+              >
+                <view class="retention-title">{{item.label}}</view>
+                <view class="retention-hint">{{item.hint}}</view>
+              </view>
+            </view>
+          </view>
+
           <view class="vocabulary-setting-actions">
             <view class="ghost-btn" bindtap="goVocabulary">查看今日学习</view>
             <view class="primary-btn {{vocabularySaving ? 'disabled-action' : ''}}" bindtap="saveVocabularySettings">

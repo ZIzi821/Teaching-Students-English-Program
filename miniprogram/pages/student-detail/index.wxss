@@ -489,3 +489,26 @@
 .rank-block {
   margin-top: 20rpx;
 }
+
+.retention-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14rpx;
+  margin-top: 18rpx;
+}
+
+.retention-card {
+  margin-bottom: 0;
+}
+
+.retention-title {
+  color: var(--ink);
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.retention-hint {
+  margin-top: 6rpx;
+  color: var(--ink-3);
+  font-size: 24rpx;
+}

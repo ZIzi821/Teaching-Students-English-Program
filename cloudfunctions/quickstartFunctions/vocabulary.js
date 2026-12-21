@@ -804,7 +804,7 @@ const buildVocabularyView = ({
   };
 };
 
-const buildReviewProgress = (existing, result, nowMs = Date.now(), memoryFactor = 1) => {
+const buildReviewProgress = (existing, result, nowMs = Date.now(), memoryFactor = 1, options = {}) => {
   const current = existing || {};
   const currentStage = clampStage(current.stage);
   let nextStage = currentStage;
@@ -815,6 +815,7 @@ const buildReviewProgress = (existing, result, nowMs = Date.now(), memoryFactor 
   const scheduled = englishMemoryScheduler.scheduleReview(current, result, nowMs, {
     source: "self_rating",
     memoryFactor,
+    targetRetention: options.targetRetention,
   });
   const isCorrect = result === "known" || result === "easy";
   return Object.assign({}, scheduled, {
@@ -860,7 +861,11 @@ const buildQuizProgress = (existing, options = {}, nowMs = Date.now()) => {
       current,
       correct ? "known" : "forgot",
       nowMs,
-      { source: correct ? "quiz_input" : `quiz_${answerMode}_wrong`, memoryFactor: options.memoryFactor }
+      {
+        source: correct ? "quiz_input" : `quiz_${answerMode}_wrong`,
+        memoryFactor: options.memoryFactor,
+        targetRetention: options.targetRetention,
+      }
     )
     : englishMemoryScheduler.normalizeProgress(current, nowMs);
   return Object.assign({}, scheduled, {

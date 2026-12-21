@@ -4,12 +4,52 @@ const { callCloud } = require("../../utils/cloud");
 
 const MAX_SESSION_WORDS = 30;
 const AUDIO_PREFETCH_AHEAD = 3;
+const MAX_SPELL_SESSION_WORDS = 30;
+const STUDY_MODE_STORAGE_KEY = "vocabStudyMode";
+const SPELL_HINT_STORAGE_KEY = "vocabSpellFirstHint";
+const SPELL_CONFETTI_STORAGE_KEY = "vocabSpellConfetti";
+const SPELL_SCOPES = [
+  { key: "smart", label: "智能", hint: "按今日学习安排优先复习到期词，再穿插新词一起练。" },
+  { key: "due", label: "待复习", hint: "只练词库里已经到期、需要复习的单词。" },
+  { key: "new", label: "新词", hint: "从没练过的词里挑新的练拼写。" },
+];
+const CONFETTI_PIECES = Array.from({ length: 24 }, (_, index) => ({
+  left: 4 + ((index * 4) % 92),
+  delay: (index % 8) * 75,
+}));
+
+const readStorage = (key, fallback) => {
+  try {
+    if (typeof wx.getStorageSync !== "function") return fallback;
+    const value = wx.getStorageSync(key);
+    return value === "" || value === undefined || value === null ? fallback : value;
+  } catch (err) {
+    return fallback;
+  }
+};
+
+const writeStorage = (key, value) => {
+  try {
+    if (typeof wx.setStorageSync === "function") wx.setStorageSync(key, value);
+  } catch (err) {
+    // 本地偏好缓存失败不影响学习流程
+  }
+};
+
+const normalizeSpellingLetters = (value) => String(value || "").toLowerCase().replace(/[^a-z]/g, "");
+
+const fallbackSpellingAnswer = (key) => {
+  const cleanKey = String(key || "").trim();
+  if (cleanKey.indexOf("letter-") === 0 || cleanKey.indexOf("number-") === 0) return cleanKey.slice(7);
+  return cleanKey;
+};
 
 Page({
   data: {
     studentId: "",
     previewStudentId: "",
     mode: "",
+    studyMode: "spelling",
     loading: true,
     message: "",
     student: null,
@@ -34,22 +74,72 @@ Page({
       known: 0,
       easy: 0,
     },
+    // 拼写训练
+    spellScope: "smart",
+    spellScopes: SPELL_SCOPES,
+    spellScopeHint: SPELL_SCOPES[0].hint,
+    spellLoading: true,
+    spellError: "",
+    spellWords: [],
+    spellCurrent: null,
+    spellIndex: 0,
+    spellPosition: 0,
+    spellSessionTotal: 0,
+    spellProgressPercent: 0,
+    spellDone: false,
+    spellPhase: "input",
+    spellCorrect: false,
+    spellReviewing: false,
+    spellFeedbackHint: "",
+    spellTyped: "",
+    spellInputValue: "",
+    spellInputMaxlength: 20,
+    spellInputFocus: false,
+    spellCells: [],
+    spellFilledCount: 0,
+    spellSummaryInfo: { learningCount: 0, masteredCount: 0 },
+    spellStats: { correct: 0, wrong: 0, easy: 0 },
+    firstLetterHint: true,
+    confettiEnabled: true,
+    confettiShow: false,
+    confettiPieces: CONFETTI_PIECES,
   },
 
   onLoad(options) {
     this.pageActive = true;
     this.initPronunciationPlayer();
     this.retryCounts = {};
+    this.spellRetryCounts = {};
+    this.spellSkipCounts = {};
+    this.audioSessionLoaded = false;
+    const storedStudyMode = readStorage(STUDY_MODE_STORAGE_KEY, "spelling");
+    const studyMode = storedStudyMode === "audio" ? "audio" : "spelling";
+    const firstLetterHint = readStorage(SPELL_HINT_STORAGE_KEY, true) !== false;
+    const confettiEnabled = readStorage(SPELL_CONFETTI_STORAGE_KEY, true) !== false;
     this.setData({
       studentId: String(options.studentId || ""),
       previewStudentId: String(options.previewStudentId || ""),
       mode: String(options.mode || ""),
+      studyMode,
+      firstLetterHint,
+      confettiEnabled,
+      loading: studyMode === "audio",
+      spellLoading: studyMode === "spelling",
     });
-    this.loadSession();
+    if (studyMode === "spelling") this.loadSpellSession();
+    else this.loadSession();
   },
 
   onShow() {
     this.pageActive = true;
+    if (this.data.studyMode === "spelling") {
+      if (this.data.spellCurrent) {
+        this.lastAudioPrefetchKey = "";
+        this.prefetchAudioAhead(this.data.spellWords, this.data.spellIndex);
+        if (this.data.spellPhase === "input") this.focusSpellInput();
+      }
+      return;
+    }
     if (this.data.currentWord) {
       this.lastAudioPrefetchKey = "";
       this.prefetchAudioAhead(this.data.words, this.data.currentIndex);
@@ -63,10 +153,504 @@ Page({
 
   onUnload() {
     this.pageActive = false;
+    this.clearConfettiTimer();
     if (this.pronunciationPlayer) {
       this.pronunciationPlayer.destroy();
       this.pronunciationPlayer = null;
     }
+  },
+
+  switchStudyMode(e) {
+    const studyMode = String(e.currentTarget.dataset.mode || "");
+    if ((studyMode !== "spelling" && studyMode !== "audio") || studyMode === this.data.studyMode) return;
+    this.stopPronunciation();
+    writeStorage(STUDY_MODE_STORAGE_KEY, studyMode);
+    this.setData({
+      studyMode,
+      message: "",
+      spellError: "",
+      spellInputFocus: false,
+    }, () => {
+      if (studyMode === "spelling") {
+        if (!this.data.spellWords.length || this.data.spellDone) this.loadSpellSession();
+        else this.focusSpellInput();
+        return;
+      }
+      if (!this.audioSessionLoaded || this.data.sessionDone) this.loadSession();
+    });
+  },
+
+  onSpellScopeTap(e) {
+    const spellScope = String(e.currentTarget.dataset.scope || "");
+    if (!SPELL_SCOPES.some((item) => item.key === spellScope) || this.data.spellLoading) return;
+    if (spellScope === this.data.spellScope && this.data.spellWords.length) return;
+    const scopeMeta = SPELL_SCOPES.find((item) => item.key === spellScope) || SPELL_SCOPES[0];
+    this.stopPronunciation();
+    this.setData({
+      spellScope,
+      spellScopeHint: scopeMeta.hint,
+      spellDone: false,
+      spellInputFocus: false,
+    }, () => this.loadSpellSession());
+  },
+
+  buildSmartSpellQueue(sourceList, maxCount = MAX_SPELL_SESSION_WORDS) {
+    const list = Array.isArray(sourceList) ? sourceList : [];
+    const reviewGroup = list.filter((item) => Number(item && item.reviewCount) > 0);
+    const newGroup = list.filter((item) => Number(item && item.reviewCount) <= 0);
+    const queue = [];
+    let reviewIndex = 0;
+    let newIndex = 0;
+    while (queue.length < maxCount && (reviewIndex < reviewGroup.length || newIndex < newGroup.length)) {
+      let reviewAdded = 0;
+      while (reviewAdded < 3 && reviewIndex < reviewGroup.length && queue.length < maxCount) {
+        queue.push(reviewGroup[reviewIndex]);
+        reviewIndex += 1;
+        reviewAdded += 1;
+      }
+      if (newIndex < newGroup.length && queue.length < maxCount) {
+        queue.push(newGroup[newIndex]);
+        newIndex += 1;
+      }
+    }
+    return queue;
+  },
+
+  loadSpellSession() {
+    if (!this.data.studentId) {
+      this.setData({ spellLoading: false, spellError: "缺少学生信息" });
+      return;
+    }
+    const requestId = Number(this.spellRequestId || 0) + 1;
+    this.spellRequestId = requestId;
+    const scope = this.data.spellScope;
+    const data = {
+      studentId: this.data.studentId,
+      previewStudentId: this.data.previewStudentId,
+      mode: this.data.mode,
+      browseTab: scope === "smart" ? "today" : "all",
+      offset: 0,
+      limit: 60,
+    };
+    if (scope === "due") data.masteryFilter = "due";
+    if (scope === "new") data.masteryFilter = "unlearned";
+    this.setData({ spellLoading: true, spellError: "", spellInputFocus: false });
+    callCloud({ type: "getVocabularyData", data }).then((res) => {
+      if (requestId !== this.spellRequestId) return;
+      const result = res.result || {};
+      if (!result.success) throw new Error(result.message || "暂时无法准备拼写单词");
+      const role = String(result.role || "");
+      const readOnly = Boolean(result.readOnly || role === "teacher");
+      let queueSource = [];
+      if (scope === "smart") {
+        queueSource = this.buildSmartSpellQueue(result.todayWords || [], MAX_SPELL_SESSION_WORDS);
+        if (!queueSource.length && readOnly) {
+          queueSource = (result.todayReviewedWords || []).slice(0, MAX_SPELL_SESSION_WORDS);
+        }
+      } else {
+        queueSource = (result.words || []).slice(0, MAX_SPELL_SESSION_WORDS);
+      }
+      if (!queueSource.length && readOnly) {
+        queueSource = (result.todayWords || []).slice(0, MAX_SPELL_SESSION_WORDS);
+      }
+      const spellWords = queueSource
+        .filter((item) => item && (item.spellingLetters || normalizeSpellingLetters(item.spellingAnswer || fallbackSpellingAnswer(item.key))))
+        .map((item, index) => this.prepareSpellWord(item, this.data.firstLetterHint, index));
+      const summary = result.summary || {};
+      this.spellRetryCounts = {};
+      this.spellSkipCounts = {};
+      this.setData({
+        spellLoading: false,
+        spellError: "",
+        student: result.student || this.data.student,
+        readOnly,
+        canReview: role === "student" && !readOnly,
+        spellWords,
+        spellCurrent: spellWords[0] || null,
+        spellIndex: 0,
+        spellDone: !spellWords.length,
+        spellPhase: "input",
+        spellCorrect: false,
+        spellReviewing: false,
+        spellFeedbackHint: "",
+        spellStats: { correct: 0, wrong: 0, easy: 0 },
+        spellSummaryInfo: {
+          learningCount: Math.max(0, Number(summary.learningCount) || 0),
+          masteredCount: Math.max(0, Number(summary.masteredCount) || 0),
+        },
+      }, () => {
+        this.syncSpellProgress();
+        this.refreshSpellInputState("", true);
+        this.prefetchAudioAhead(spellWords, 0);
+      });
+    }).catch((err) => {
+      if (requestId !== this.spellRequestId) return;
+      console.error(err);
+      this.setData({
+        spellLoading: false,
+        spellInputFocus: false,
+        spellError: getFriendlyCloudErrorMessage(err, "暂时无法准备拼写单词，请重试"),
+      });
+    });
+  },
+
+  prepareSpellWord(item, firstLetterHint, index) {
+    const source = item || {};
+    const key = String(source.key || source.word || index || "");
+    const spellingAnswer = String(source.spellingAnswer || fallbackSpellingAnswer(key));
+    const spellingLetters = normalizeSpellingLetters(source.spellingLetters || spellingAnswer);
+    const letterCount = spellingLetters.length;
+    const exampleSentence = String(source.exampleSentence || "");
+    const splitIndex = exampleSentence.indexOf("____");
+    const hasExample = splitIndex >= 0;
+    const rawPos = String(source.partOfSpeech || "").trim();
+    return {
+      key,
+      word: String(source.word || key),
+      spellingAnswer,
+      spellingLetters,
+      letterCount,
+      spellHintLetter: firstLetterHint && letterCount >= 2 ? spellingLetters[0] : "",
+      meaning: String(source.meaning || "释义待确认"),
+      partOfSpeech: rawPos.length > 0 && rawPos.length <= 20 ? rawPos : "",
+      levelLabel: String(source.levelLabel || ""),
+      unitLabel: String(source.unitLabel || ""),
+      unitId: String(source.unitId || ""),
+      sourceLabel: String(source.sourceLabel || "基础词库"),
+      exampleSentence: hasExample ? exampleSentence : "",
+      exampleBefore: hasExample ? exampleSentence.slice(0, splitIndex) : "",
+      exampleAfter: hasExample ? exampleSentence.slice(splitIndex + 4) : "",
+      exampleTranslation: String(source.exampleTranslation || ""),
+      hasExample,
+      pronunciationFileId: String(source.pronunciationFileId || ""),
+      pronunciationUrl: String(source.pronunciationUrl || ""),
+      pronunciationStartMs: Math.max(0, Number(source.pronunciationStartMs) || 0),
+      pronunciationDurationMs: Math.max(0, Number(source.pronunciationDurationMs) || 0),
+      pronunciationDirectFileId: String(source.pronunciationDirectFileId || ""),
+      pronunciationDirectUrl: String(source.pronunciationDirectUrl || ""),
+      pronunciationDirectDurationMs: Math.max(0, Number(source.pronunciationDirectDurationMs) || 0),
+      isRetry: source.isRetry === true,
+    };
+  },
+
+  buildSpellCells(word, fullLetters) {
+    if (!word) return [];
+    const answer = word.spellingAnswer || "";
+    const chars = Array.from(String(answer || ""));
+    const letters = String(fullLetters || "").toLowerCase().slice(0, word.letterCount);
+    let letterCursor = 0;
+    const cells = [];
+    chars.forEach((ch, index) => {
+      if (/[a-zA-Z]/.test(ch)) {
+        const isHint = letterCursor === 0 && Boolean(word.spellHintLetter) && letters[0] === word.spellHintLetter;
+        cells.push({
+          id: index,
+          fixed: false,
+          space: false,
+          display: letters[letterCursor] || "",
+          hint: isHint,
+          active: letterCursor === letters.length && this.data.spellPhase === "input",
+        });
+        letterCursor += 1;
+      } else {
+        cells.push({
+          id: index,
+          fixed: true,
+          space: ch === " ",
+          display: ch === " " ? "" : ch,
+          hint: false,
+          active: false,
+        });
+      }
+    });
+    return cells;
+  },
+
+  refreshSpellInputState(typed, focus) {
+    const word = this.data.spellCurrent;
+    if (!word) return;
+    const maxUserLetters = Math.max(0, word.letterCount - (word.spellHintLetter ? 1 : 0));
+    const cleanTyped = normalizeSpellingLetters(typed).slice(0, maxUserLetters);
+    const fullLetters = (word.spellHintLetter || "") + cleanTyped;
+    const patch = {
+      spellTyped: fullLetters,
+      spellFilledCount: fullLetters.length,
+      spellInputValue: cleanTyped,
+      spellInputMaxlength: maxUserLetters,
+      spellCells: this.buildSpellCells(word, fullLetters),
+    };
+    if (typeof focus === "boolean") patch.spellInputFocus = focus;
+    this.setData(patch);
+  },
+
+  focusSpellInput() {
+    if (!this.data.spellCurrent || this.data.spellPhase !== "input" || this.data.spellReviewing) return;
+    this.setData({
+      spellInputFocus: true,
+      spellCells: this.buildSpellCells(this.data.spellCurrent, this.data.spellTyped),
+    });
+  },
+
+  onSpellInputBlur() {
+    this.setData({ spellInputFocus: false });
+  },
+
+  onSpellInput(e) {
+    if (this.data.spellPhase !== "input" || this.data.spellReviewing) return;
+    this.refreshSpellInputState(e && e.detail ? e.detail.value : "");
+  },
+
+  onFirstLetterHintChange(e) {
+    const firstLetterHint = Boolean(e.detail.value);
+    writeStorage(SPELL_HINT_STORAGE_KEY, firstLetterHint);
+    const patch = { firstLetterHint };
+    if (this.data.spellPhase === "input" && this.data.spellCurrent) {
+      const typedAfterOldHint = this.data.spellCurrent.spellHintLetter
+        ? this.data.spellTyped.slice(1)
+        : this.data.spellTyped;
+      const word = Object.assign({}, this.data.spellCurrent, {
+        spellHintLetter: firstLetterHint && this.data.spellCurrent.letterCount >= 2
+          ? this.data.spellCurrent.spellingLetters[0]
+          : "",
+      });
+      const words = this.data.spellWords.map((item, index) => (
+        index === this.data.spellIndex ? word : item
+      ));
+      const maxUserLetters = Math.max(0, word.letterCount - (word.spellHintLetter ? 1 : 0));
+      const cleanTyped = normalizeSpellingLetters(typedAfterOldHint).slice(0, maxUserLetters);
+      const fullLetters = (word.spellHintLetter || "") + cleanTyped;
+      Object.assign(patch, {
+        spellWords: words,
+        spellCurrent: word,
+        spellTyped: fullLetters,
+        spellFilledCount: fullLetters.length,
+        spellInputValue: cleanTyped,
+        spellInputMaxlength: maxUserLetters,
+        spellCells: this.buildSpellCells(word, fullLetters),
+      });
+    }
+    this.setData(patch);
+  },
+
+  onConfettiChange(e) {
+    const confettiEnabled = Boolean(e.detail.value);
+    writeStorage(SPELL_CONFETTI_STORAGE_KEY, confettiEnabled);
+    this.setData({ confettiEnabled });
+  },
+
+  clearConfettiTimer() {
+    if (this.confettiTimer) {
+      clearTimeout(this.confettiTimer);
+      this.confettiTimer = null;
+    }
+  },
+
+  triggerSpellConfetti() {
+    if (!this.data.confettiEnabled) return;
+    this.clearConfettiTimer();
+    this.setData({ confettiShow: true });
+    this.confettiTimer = setTimeout(() => {
+      this.confettiTimer = null;
+      this.setData({ confettiShow: false });
+    }, 1900);
+  },
+
+  syncSpellProgress() {
+    const total = this.data.spellWords.length;
+    const position = total ? Math.min(this.data.spellIndex + 1, total) : 0;
+    const completed = Math.min(this.data.spellIndex, total);
+    this.setData({
+      spellPosition: position,
+      spellSessionTotal: total,
+      spellProgressPercent: total ? Math.round(completed / total * 100) : 100,
+    });
+  },
+
+  presentSpellWord(words, nextIndex, statsPatch) {
+    const sessionDone = nextIndex >= words.length;
+    const spellCurrent = sessionDone ? null : words[nextIndex];
+    const patch = Object.assign({
+      spellWords: words,
+      spellCurrent,
+      spellIndex: nextIndex,
+      spellDone: sessionDone,
+      spellPhase: "input",
+      spellCorrect: false,
+      spellReviewing: false,
+      spellFeedbackHint: "",
+      spellInputFocus: false,
+    }, statsPatch || {});
+    this.stopPronunciation();
+    this.setData(patch, () => {
+      this.syncSpellProgress();
+      if (!sessionDone) {
+        this.refreshSpellInputState("", true);
+        this.prefetchAudioAhead(words, nextIndex);
+      } else if (typeof wx.vibrateShort === "function") {
+        wx.vibrateShort({ type: "light" });
+      }
+    });
+  },
+
+  submitSpelling() {
+    const word = this.data.spellCurrent;
+    if (!word || this.data.spellPhase !== "input" || this.data.spellReviewing) return;
+    if (String(this.data.spellTyped || "").length < word.letterCount) {
+      wx.showToast({ title: "先补全字母格再提交", icon: "none" });
+      return;
+    }
+    const correct = this.data.spellTyped === word.spellingLetters;
+    if (!this.data.canReview || this.data.readOnly) {
+      this.completeSpellSubmit(correct, false, null);
+      return;
+    }
+    this.setData({ spellReviewing: true, spellInputFocus: false });
+    callCloud({
+      type: "reviewVocabularyWord",
+      data: {
+        studentId: this.data.studentId,
+        wordKey: word.key,
+        mode: "spelling",
+        correct,
+      },
+    }).then((res) => {
+      const response = res.result || {};
+      if (!response.success) throw new Error(response.message || "暂时无法保存学习结果");
+      this.completeSpellSubmit(correct, true, response);
+    }).catch((err) => {
+      console.error(err);
+      wx.showToast({ title: getFriendlyCloudErrorMessage(err, "保存失败，请重试"), icon: "none" });
+    }).finally(() => {
+      this.setData({ spellReviewing: false });
+    });
+  },
+
+  completeSpellSubmit(correct, saved, schedule) {
+    const word = this.data.spellCurrent;
+    if (!word) return;
+    const words = this.data.spellWords.slice();
+    if (!correct) {
+      const retryCount = Number(this.spellRetryCounts[word.key] || 0);
+      if (retryCount < 1) {
+        this.spellRetryCounts[word.key] = retryCount + 1;
+        words.push(Object.assign({}, word, { isRetry: true }));
+      }
+    }
+    const nextHint = this.formatNextReviewHint(schedule && schedule.nextReviewAtMs);
+    const spellStats = {
+      correct: Number(this.data.spellStats.correct || 0) + (correct ? 1 : 0),
+      wrong: Number(this.data.spellStats.wrong || 0) + (correct ? 0 : 1),
+      easy: Number(this.data.spellStats.easy || 0),
+    };
+    const fullCells = this.buildSpellCells(word, word.spellingLetters);
+    this.setData({
+      spellWords: words,
+      spellCells: fullCells,
+      spellPhase: "result",
+      spellCorrect: correct,
+      spellInputFocus: false,
+      spellFeedbackHint: nextHint || (correct ? "已安排下次复习" : "本轮后面再练一次"),
+      spellStats,
+    });
+    if (this.data.readOnly) {
+      wx.showToast({ title: "预览作答，进度保持原状态", icon: "none" });
+    }
+    this.playWordAudio(word, true);
+    if (correct) {
+      this.triggerSpellConfetti();
+      if (typeof wx.vibrateShort === "function") wx.vibrateShort({ type: "light" });
+    }
+  },
+
+  revealSpellAnswer() {
+    const word = this.data.spellCurrent;
+    if (!word || this.data.spellPhase !== "input" || this.data.spellReviewing) return;
+    const fullCells = this.buildSpellCells(word, word.spellingLetters);
+    this.setData({
+      spellPhase: "revealed",
+      spellTyped: word.spellingLetters,
+      spellFilledCount: word.letterCount,
+      spellCells: fullCells,
+      spellInputFocus: false,
+    });
+    this.playWordAudio(word, true);
+  },
+
+  nextSpellWord() {
+    if (this.data.spellPhase === "input" || this.data.spellReviewing) return;
+    this.presentSpellWord(this.data.spellWords, this.data.spellIndex + 1);
+  },
+
+  skipSpellWord() {
+    const word = this.data.spellCurrent;
+    if (!word || this.data.spellPhase !== "input" || this.data.spellReviewing) return;
+    const words = this.data.spellWords.slice();
+    const skipCount = Number(this.spellSkipCounts[word.key] || 0);
+    if (words.length > 1 && skipCount < 2) {
+      this.spellSkipCounts[word.key] = skipCount + 1;
+      words.push(Object.assign({}, word, { isRetry: true }));
+    }
+    this.presentSpellWord(words, this.data.spellIndex + 1);
+  },
+
+  masterSpellWord() {
+    this.saveSpellSelfRating("easy", "已标记为已掌握");
+  },
+
+  rateRevealedSpell(e) {
+    if (this.data.spellPhase !== "revealed") return;
+    const result = String(e.currentTarget.dataset.result || "");
+    if (["forgot", "known", "easy"].indexOf(result) < 0) return;
+    const feedback = { forgot: "已记下这次遗忘", known: "已按记住安排复习", easy: "已标记为已掌握" };
+    this.saveSpellSelfRating(result, feedback[result]);
+  },
+
+  saveSpellSelfRating(result, successTitle) {
+    const word = this.data.spellCurrent;
+    if (!word || this.data.spellReviewing) return;
+    if (this.data.readOnly || !this.data.canReview) {
+      wx.showToast({ title: "预览选择，进度保持原状态", icon: "none" });
+      this.finishSpellSelfRating(result);
+      return;
+    }
+    this.setData({ spellReviewing: true, spellInputFocus: false });
+    callCloud({
+      type: "reviewVocabularyWord",
+      data: {
+        studentId: this.data.studentId,
+        wordKey: word.key,
+        result,
+      },
+    }).then((res) => {
+      const response = res.result || {};
+      if (!response.success) throw new Error(response.message || "暂时无法保存学习结果");
+      wx.showToast({ title: successTitle, icon: "none" });
+      this.finishSpellSelfRating(result);
+    }).catch((err) => {
+      console.error(err);
+      wx.showToast({ title: getFriendlyCloudErrorMessage(err, "保存失败，请重试"), icon: "none" });
+    }).finally(() => {
+      this.setData({ spellReviewing: false });
+    });
+  },
+
+  finishSpellSelfRating(result) {
+    const word = this.data.spellCurrent;
+    if (!word) return;
+    const words = this.data.spellWords.slice();
+    if (result === "forgot") {
+      const retryCount = Number(this.spellRetryCounts[word.key] || 0);
+      if (retryCount < 1) {
+        this.spellRetryCounts[word.key] = retryCount + 1;
+        words.push(Object.assign({}, word, { isRetry: true }));
+      }
+    }
+    const spellStats = {
+      correct: Number(this.data.spellStats.correct || 0),
+      wrong: Number(this.data.spellStats.wrong || 0) + (result === "forgot" ? 1 : 0),
+      easy: Number(this.data.spellStats.easy || 0) + (result === "easy" ? 1 : 0),
+    };
+    this.presentSpellWord(words, this.data.spellIndex + 1, { spellStats });
   },
 
   loadSession() {
@@ -99,6 +683,7 @@ Page({
         : [];
       const words = dueWords.length ? dueWords : previewFallback;
       this.retryCounts = {};
+      this.audioSessionLoaded = true;
       this.setData({
         loading: false,
         student: result.student || null,
@@ -180,7 +765,7 @@ Page({
     this.lastAudioPrefetchKey = prefetchKey;
     const generation = Number(this.audioPrefetchGeneration || 0) + 1;
     this.audioPrefetchGeneration = generation;
-    if (this.pageActive) {
+    if (this.pageActive && this.data.studyMode === "audio") {
       this.setData({
         audioPreloadState: "loading",
         audioPreloadLabel: "正在提前准备当前和后续读音…",
@@ -193,16 +778,18 @@ Page({
     }).then((summary) => {
       if (generation !== this.audioPrefetchGeneration || !this.pageActive) return summary;
       const ready = summary && summary.requested > 0 && summary.failed === 0;
-      this.setData({
-        audioPreloadState: ready ? "ready" : "partial",
-        audioPreloadLabel: ready
-          ? "当前读音已提前准备"
-          : "部分读音会在播放时继续加载",
-      });
+      if (this.data.studyMode === "audio") {
+        this.setData({
+          audioPreloadState: ready ? "ready" : "partial",
+          audioPreloadLabel: ready
+            ? "当前读音已提前准备"
+            : "部分读音会在播放时继续加载",
+        });
+      }
       return summary;
     }).catch((error) => {
       console.warn("prefetch study vocabulary audio failed", error);
-      if (generation === this.audioPrefetchGeneration && this.pageActive) {
+      if (generation === this.audioPrefetchGeneration && this.pageActive && this.data.studyMode === "audio") {
         this.setData({
           audioPreloadState: "partial",
           audioPreloadLabel: "读音会在播放时继续加载",
@@ -335,14 +922,21 @@ Page({
   },
 
   playPronunciation() {
-    const word = this.data.currentWord;
+    this.playWordAudio(this.data.currentWord, false);
+  },
+
+  playSpellPronunciation() {
+    this.playWordAudio(this.data.spellCurrent, false);
+  },
+
+  playWordAudio(word, silent) {
     if (!word) return;
     const hasDirectAudio = word.pronunciationDirectDurationMs
       && (word.pronunciationDirectUrl || word.pronunciationDirectFileId);
     const hasFallbackAudio = word.pronunciationDurationMs
       && (word.pronunciationUrl || word.pronunciationFileId);
     if (!hasDirectAudio && !hasFallbackAudio) {
-      wx.showToast({ title: "这个词暂时没有可播放的读音", icon: "none" });
+      if (!silent) wx.showToast({ title: "这个词暂时没有可播放的读音", icon: "none" });
       return;
     }
     this.initPronunciationPlayer();

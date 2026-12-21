@@ -2,6 +2,7 @@ const cloud = require("wx-server-sdk");
 const crypto = require("crypto");
 const appConfig = require("./config");
 const vocabulary = require("./vocabulary");
+const wordExamples = require("./wordExamples");
 const vocabularyQuiz = require("./vocabularyQuiz");
 const englishMemoryAnalytics = require("./englishMemoryAnalytics");
 const englishMemoryScheduler = require("./englishMemoryScheduler");
@@ -902,6 +903,7 @@ const sanitizeStudent = (student, includePrivate) => {
     subject: student.subject || appConfig.defaultSubject,
     createdAt: student.createdAt || "",
     vocabularyEnabled: student.vocabularyEnabled === true,
+    englishTargetRetention: englishMemoryScheduler.getStudentTargetRetention(student),
     englishCourseEnabled: isEnglishCourseEnabled(student),
     mistakeLearningEnabled: isMistakeLearningEnabled(student),
     frenchLearningEnabled: student.frenchLearningEnabled === true,
@@ -2769,16 +2771,26 @@ const updateVocabularySettings = async (event) => {
   const studentRes = await db.collection("students").doc(studentId).get();
   if (!studentRes.data) throw createError("INVALID_STUDENT", "学生不存在或已删除");
   const validated = validateVocabularySettings(data, getVocabularyLibrary(), studentRes.data);
+  let englishTargetRetention = englishMemoryScheduler.getStudentTargetRetention(studentRes.data);
+  if (data.targetRetention !== undefined) {
+    const rawTargetRetention = Number(data.targetRetention);
+    if (englishMemoryScheduler.TARGET_RETENTION_OPTIONS.indexOf(rawTargetRetention) < 0) {
+      throw createError("INVALID_VOCABULARY_SETTINGS", "目标记忆保留率请选择 85%、90%、93% 或 95%");
+    }
+    englishTargetRetention = rawTargetRetention;
+  }
   await db.collection("students").doc(studentId).update({
     data: {
       vocabularyEnabled: validated.enabled,
       vocabularySettings: validated.settings,
+      englishTargetRetention,
       vocabularyUpdatedAt: db.serverDate(),
     },
   });
   const student = Object.assign({}, studentRes.data, {
     vocabularyEnabled: validated.enabled,
     vocabularySettings: validated.settings,
+    englishTargetRetention,
   });
   return {
     success: true,
@@ -3411,6 +3423,11 @@ const buildVocabularyBrowsePage = (view, data) => {
 const attachVocabularyAudioUrls = async (response) => {
   const result = response || {};
   const listNames = ["todayWords", "todayReviewedWords", "words"];
+  listNames.forEach((name) => {
+    if (Array.isArray(result[name])) {
+      result[name] = wordExamples.attachExamples(result[name]);
+    }
+  });
   const audioFileFields = ["pronunciationFileId", "pronunciationDirectFileId"];
   const fileIds = Array.from(new Set(
     listNames.flatMap((name) => (
@@ -3642,7 +3659,12 @@ const reviewVocabularyWord = async (event) => {
   if (!studentId || studentId !== identity.student._id) {
     throw createError("PERMISSION_DENIED", "请使用当前学生账号记录单词进度");
   }
-  if (["forgot", "hard", "known", "easy"].indexOf(data.result) < 0) {
+  const isSpellingMode = data.mode === "spelling";
+  if (isSpellingMode) {
+    if (typeof data.correct !== "boolean") {
+      throw createError("INVALID_VOCABULARY_REVIEW", "拼写提交结果格式不正确，请重试");
+    }
+  } else if (["forgot", "hard", "known", "easy"].indexOf(data.result) < 0) {
     throw createError("INVALID_VOCABULARY_REVIEW", "请选择没记住、有点难、记住了或太简单");
   }
   const studentRes = await db.collection("students").doc(studentId).get();
@@ -3699,12 +3721,23 @@ const reviewVocabularyWord = async (event) => {
     }
     const existing = existingRes.data && existingRes.data.length ? existingRes.data[0] : null;
     const existingDailyStats = dailyStatsRes.data && dailyStatsRes.data.length ? dailyStatsRes.data[0] : null;
-    const reviewProgress = vocabulary.buildReviewProgress(
-      existing,
-      data.result,
-      nowMs,
-      englishMemoryScheduler.getStudentMemoryFactor(currentStudent)
-    );
+    const targetRetention = englishMemoryScheduler.getStudentTargetRetention(currentStudent);
+    const reviewProgress = isSpellingMode
+      ? vocabulary.buildQuizProgress(existing, {
+        correct: data.correct === true,
+        questionType: "spelling",
+        answerMode: "input",
+        learningDay: currentDailyPlan.learningDay,
+        memoryFactor: englishMemoryScheduler.getStudentMemoryFactor(currentStudent),
+        targetRetention,
+      }, nowMs)
+      : vocabulary.buildReviewProgress(
+        existing,
+        data.result,
+        nowMs,
+        englishMemoryScheduler.getStudentMemoryFactor(currentStudent),
+        { targetRetention }
+      );
     const updateData = Object.assign({}, reviewProgress, {
       studentId,
       wordKey,
@@ -3731,7 +3764,8 @@ const reviewVocabularyWord = async (event) => {
       { forgot: 0, hard: 0, known: 0, easy: 0 },
       (existingDailyStats && existingDailyStats.resultCounts) || {}
     );
-    resultCounts[data.result] = Number(resultCounts[data.result] || 0) + 1;
+    const countResult = isSpellingMode ? (data.correct === true ? "known" : "forgot") : data.result;
+    resultCounts[countResult] = Number(resultCounts[countResult] || 0) + 1;
     const dailyStatsData = {
       studentId,
       learningDay: dailyPlan.learningDay,
@@ -3805,6 +3839,7 @@ const reviewVocabularyQuizAnswer = async (event) => {
       answerMode,
       learningDay,
       memoryFactor: englishMemoryScheduler.getStudentMemoryFactor(studentRes.data),
+      targetRetention: englishMemoryScheduler.getStudentTargetRetention(studentRes.data),
     }, nowMs);
     const updateData = Object.assign({}, next, {
       studentId,

@@ -340,3 +340,443 @@
   line-height: 1.6;
   text-align: center;
 }
+
+.study-mode-tabs {
+  display: flex;
+  margin-bottom: 24rpx;
+  padding: 8rpx;
+  border-radius: 16rpx;
+  background: var(--surface);
+  border: 1rpx solid var(--line);
+}
+
+.study-mode-tab {
+  flex: 1;
+  min-height: 76rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12rpx;
+  color: var(--ink-2);
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.study-mode-tab-active {
+  color: var(--on-fill);
+  background: var(--accent);
+}
+
+.spell-top-card {
+  margin-bottom: 24rpx;
+  padding: 26rpx 28rpx;
+  border-radius: 24rpx;
+  background: var(--surface);
+  border: 1rpx solid var(--line);
+}
+
+.spell-top-bar,
+.spell-count-row,
+.spell-tags-row,
+.spell-prefs-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.spell-scope-row {
+  display: flex;
+  gap: 14rpx;
+  margin-top: 20rpx;
+}
+
+.spell-scope-chip {
+  min-width: 132rpx;
+  min-height: 68rpx;
+  padding: 0 26rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999rpx;
+  color: var(--ink-2);
+  background: var(--surface-2);
+  border: 1rpx solid var(--line);
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.spell-scope-chip-active {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+}
+
+.spell-scope-hint {
+  margin-top: 14rpx;
+  color: var(--ink-2);
+  font-size: 26rpx;
+  line-height: 1.5;
+}
+
+.spell-count-row {
+  margin-top: 16rpx;
+  color: var(--ink-3);
+  font-size: 24rpx;
+}
+
+.spell-top-card .session-progress-track {
+  margin-top: 12rpx;
+}
+
+.spell-card {
+  position: relative;
+  padding: 30rpx 28rpx;
+  border-radius: 24rpx;
+  background: var(--surface);
+}
+
+.spell-tags-row {
+  gap: 16rpx;
+}
+
+.spell-tags-left {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  flex: 1;
+  min-width: 0;
+}
+
+.spell-tag {
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+  color: var(--ink-2);
+  background: var(--surface-2);
+  font-size: 24rpx;
+}
+
+.spell-tag-pos {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.spell-audio-btn {
+  flex-shrink: 0;
+  min-height: 64rpx;
+  padding: 0 22rpx;
+  display: flex;
+  align-items: center;
+  border-radius: 999rpx;
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+.spell-audio-playing {
+  color: var(--on-fill);
+  background: var(--accent);
+}
+
+.spell-card .retry-badge {
+  margin-top: 14rpx;
+}
+
+.spell-meaning {
+  margin-top: 34rpx;
+  color: var(--ink);
+  font-size: 44rpx;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.spell-example-box {
+  margin-top: 32rpx;
+  padding: 24rpx;
+  border-radius: 16rpx;
+  background: var(--surface-2);
+}
+
+.spell-example-label {
+  color: var(--ink-3);
+  font-size: 24rpx;
+}
+
+.spell-sentence {
+  margin-top: 12rpx;
+  color: var(--ink);
+  font-size: 30rpx;
+  line-height: 1.7;
+  word-break: break-word;
+}
+
+.spell-blank-token {
+  color: var(--accent);
+  font-weight: 600;
+  letter-spacing: 2rpx;
+}
+
+.spell-answer-inline {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.spell-translation {
+  margin-top: 14rpx;
+  padding-top: 14rpx;
+  border-top: 1rpx solid var(--line);
+  color: var(--ink-2);
+  font-size: 26rpx;
+  line-height: 1.6;
+}
+
+.spell-cells-area {
+  position: relative;
+  margin-top: 38rpx;
+  min-height: 96rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.spell-cells {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+}
+
+.spell-cell {
+  width: 46rpx;
+  height: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2rpx solid var(--line-strong);
+  border-radius: 12rpx;
+  color: var(--ink);
+  background: var(--surface);
+  font-size: 30rpx;
+  font-weight: 600;
+  text-transform: lowercase;
+}
+
+.spell-cell-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.spell-cell-hint {
+  color: var(--accent);
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+
+.spell-cell-right {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.spell-cell-wrong {
+  color: var(--danger);
+  border-color: var(--danger-line);
+  background: var(--danger-soft);
+}
+
+.spell-sep {
+  min-width: 22rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-2);
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.spell-sep-space {
+  width: 18rpx;
+  min-width: 18rpx;
+}
+
+.spell-cells-compact {
+  gap: 6rpx;
+}
+
+.spell-cells-compact .spell-cell {
+  width: 34rpx;
+  height: 50rpx;
+  font-size: 26rpx;
+}
+
+.spell-overlay-input {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  background: transparent;
+}
+
+.spell-letter-meta {
+  margin-top: 18rpx;
+  color: var(--ink-3);
+  font-size: 24rpx;
+  text-align: center;
+}
+
+.spell-feedback {
+  margin-top: 28rpx;
+  padding: 20rpx 24rpx;
+  border-radius: 16rpx;
+}
+
+.spell-feedback-ok {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.spell-feedback-retry {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.spell-feedback-title {
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.spell-feedback-sub {
+  margin-top: 6rpx;
+  font-size: 24rpx;
+  line-height: 1.5;
+}
+
+.spell-revealed-guide {
+  margin-top: 28rpx;
+  padding: 18rpx 22rpx;
+  border-radius: 16rpx;
+  color: var(--warn);
+  background: var(--warn-soft);
+  font-size: 26rpx;
+  line-height: 1.5;
+}
+
+.spell-prefs-row {
+  margin-top: 20rpx;
+  padding: 14rpx 22rpx;
+  border-radius: 16rpx;
+  background: var(--surface);
+  border: 1rpx solid var(--line);
+}
+
+.spell-pref-item {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  color: var(--ink-2);
+  font-size: 24rpx;
+}
+
+.spell-pref-item switch {
+  transform: scale(0.78);
+}
+
+.spell-actions {
+  margin-top: 24rpx;
+}
+
+.spell-submit-btn {
+  min-height: 96rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 24rpx;
+  color: var(--on-fill);
+  background: var(--accent);
+  font-size: 34rpx;
+  font-weight: 600;
+}
+
+.spell-secondary-row {
+  display: flex;
+  gap: 14rpx;
+  margin-top: 16rpx;
+}
+
+.spell-secondary-btn {
+  flex: 1;
+  min-height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16rpx;
+  color: var(--accent);
+  background: var(--surface);
+  border: 1rpx solid var(--accent-line);
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.spell-rate-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.confetti-layer {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 999;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -40rpx;
+  width: 16rpx;
+  height: 26rpx;
+  border-radius: 6rpx;
+  animation: confettiFall 1.7s ease-out forwards;
+}
+
+.confetti-color-0 {
+  background: var(--accent);
+}
+
+.confetti-color-1 {
+  background: var(--warn-fill);
+}
+
+.confetti-color-2 {
+  background: var(--info);
+}
+
+.confetti-color-3 {
+  background: var(--danger);
+}
+
+.confetti-color-4 {
+  background: var(--accent-line);
+}
+
+@keyframes confettiFall {
+  0% {
+    transform: translate3d(0, -40rpx, 0) rotate(0deg);
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 110vh, 0) rotate(720deg);
+    opacity: 0;
+  }
+}

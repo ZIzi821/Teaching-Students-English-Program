@@ -3,6 +3,7 @@ const MINUTE_MS = 60 * 1000;
 const ALGORITHM_VERSION = "english-adaptive-v1";
 const LEGACY_ALGORITHM_VERSION = "fixed-stage-v1";
 const TARGET_RETENTION = 0.9;
+const TARGET_RETENTION_OPTIONS = [0.85, 0.9, 0.93, 0.95];
 const MAX_HISTORY_ITEMS = 30;
 const RATINGS = new Set(["forgot", "hard", "known", "easy"]);
 const VALID_STATES = new Set(["new", "learning", "review", "mastered"]);
@@ -35,6 +36,22 @@ const normalizeMemoryFactor = (value) => {
 const getStudentMemoryFactor = (student) => normalizeMemoryFactor(
   student && student.englishMemoryCalibration && student.englishMemoryCalibration.factor
 );
+
+const normalizeTargetRetention = (value) => {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) return TARGET_RETENTION;
+  const match = TARGET_RETENTION_OPTIONS.find((item) => Math.abs(item - parsed) < 1e-9);
+  return match || TARGET_RETENTION;
+};
+const getStudentTargetRetention = (student) => normalizeTargetRetention(
+  student && student.englishTargetRetention
+);
+// 保持率 0.9 对应遗忘曲线 R(t)=(1+F*t/S)^-0.5 中的 S，间隔换算因子在 r=0.9 时必须精确为 1。
+const getRetentionIntervalFactor = (value) => {
+  const retention = normalizeTargetRetention(value);
+  if (retention === TARGET_RETENTION) return 1;
+  return (Math.pow(retention, -2) - 1) / FORGETTING_CURVE_FACTOR;
+};
 
 const normalizeRating = (value) => {
   const rating = String(value || "").toLowerCase();
@@ -177,10 +194,17 @@ const calculateInitialSchedule = (rating) => ({
   easy: { stabilityDays: 14, intervalMinutes: 14 * 24 * 60 },
 }[rating]);
 
-const calculateReviewSchedule = (current, rating, retrievability, memoryFactor = DEFAULT_MEMORY_FACTOR) => {
+const calculateReviewSchedule = (
+  current,
+  rating,
+  retrievability,
+  memoryFactor = DEFAULT_MEMORY_FACTOR,
+  targetRetention = TARGET_RETENTION
+) => {
+  const safeTargetRetention = normalizeTargetRetention(targetRetention);
   const stability = Math.max(0.03, current.stabilityDays || 0.03);
   const difficultyFactor = clamp(1.15 - (current.difficulty - 5) * 0.055, 0.65, 1.35);
-  const latenessBoost = 1 + Math.max(0, TARGET_RETENTION - retrievability) * 2.2;
+  const latenessBoost = 1 + Math.max(0, safeTargetRetention - retrievability) * 2.2;
   let nextStability;
   let intervalFactor;
 
@@ -203,7 +227,14 @@ const calculateReviewSchedule = (current, rating, retrievability, memoryFactor =
   const intervalMinutes = rating === "forgot"
     ? minimumMinutes
     : clamp(
-      Math.round(nextStability * intervalFactor * normalizeMemoryFactor(memoryFactor) * 24 * 60),
+      Math.round(
+        nextStability
+          * intervalFactor
+          * normalizeMemoryFactor(memoryFactor)
+          * getRetentionIntervalFactor(safeTargetRetention)
+          * 24
+          * 60
+      ),
       minimumMinutes,
       4200 * 24 * 60
     );
@@ -220,12 +251,13 @@ const scheduleReview = (progress, rating, nowMs = Date.now(), metadata = {}) => 
 
   const safeNowMs = normalizeNowMs(nowMs);
   const memoryFactor = normalizeMemoryFactor(metadata.memoryFactor);
+  const targetRetention = normalizeTargetRetention(metadata.targetRetention);
   const current = normalizeProgress(progress, safeNowMs);
   const isFirstReview = current.reviewCount === 0;
   const retrievabilityBefore = isFirstReview ? 0 : getRetrievability(current, safeNowMs, memoryFactor);
   const schedule = isFirstReview
     ? calculateInitialSchedule(normalizedRating)
-    : calculateReviewSchedule(current, normalizedRating, retrievabilityBefore, memoryFactor);
+    : calculateReviewSchedule(current, normalizedRating, retrievabilityBefore, memoryFactor, targetRetention);
   const difficulty = calculateDifficulty(current.difficulty || 5, normalizedRating);
   const isLapse = normalizedRating === "forgot";
   const isSuccessfulRecall = !isLapse;
@@ -252,6 +284,7 @@ const scheduleReview = (progress, rating, nowMs = Date.now(), metadata = {}) => 
     stateAfter: state,
     retrievabilityBefore: round(retrievabilityBefore, 4),
     memoryFactor,
+    targetRetention,
     stabilityBeforeDays: round(current.stabilityDays || 0),
     stabilityAfterDays: stabilityDays,
     difficultyBefore: round(current.difficulty || 5),
@@ -376,10 +409,14 @@ module.exports = {
   LEGACY_ALGORITHM_VERSION,
   RATINGS,
   TARGET_RETENTION,
+  TARGET_RETENTION_OPTIONS,
   buildMemoryOverview,
   createEmptyProgress,
   getMemorySnapshot,
   getStudentMemoryFactor,
+  getStudentTargetRetention,
+  getRetentionIntervalFactor,
+  normalizeTargetRetention,
   getRetrievability,
   getReviewPriorityScore,
   migrateLegacyProgress,
