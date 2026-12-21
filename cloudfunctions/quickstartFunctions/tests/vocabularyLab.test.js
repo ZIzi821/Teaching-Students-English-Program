@@ -114,5 +114,19 @@ assert.strictEqual(dashboard.recent7.quizAccuracy, 80);
 assert.strictEqual(dashboard.recent7.articleReadCount, 1);
 assert.strictEqual(dashboard.days[dashboard.days.length - 1].activityCount, 8);
 assert.strictEqual(dashboard.days[dashboard.days.length - 1].dateKey, "2026-12-21");
+assert.strictEqual(dashboard.allTime.activeDayCount, 2);
+assert.strictEqual(dashboard.allTime.reviewedWordCount, 13);
+assert.strictEqual(dashboard.allTime.longestStreakDays, 2);
+
+const longHistory = Array.from({ length: 100 }, (_, index) => ({
+  learningDay: learningDay - 99 + index,
+  reviewedWordCount: 1,
+}));
+const longDashboard = vocabularyLab.buildLearningDashboard({ dailyStats: longHistory, quizSessions: [], nowMs, weeks: 12 });
+assert.strictEqual(longDashboard.days.length, 84, "The heatmap must stay within 12 weeks");
+assert.strictEqual(longDashboard.streakDays, 100, "Current streak must include history before the heatmap window");
+assert.strictEqual(longDashboard.allTime.activeDayCount, 100);
+assert.strictEqual(longDashboard.allTime.longestStreakDays, 100);
+assert.strictEqual(longDashboard.allTime.reviewedWordCount, 100);
 
 console.log("vocabularyLab.test.js: passed");

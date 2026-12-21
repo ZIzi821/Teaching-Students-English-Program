@@ -8,18 +8,21 @@
 .summary-note { margin-top: 6rpx; color: var(--ink-2); font-size: 24rpx; }
 .section-title { color: var(--ink); font-size: 34rpx; font-weight: 700; }
 .section-hint { margin-top: 8rpx; color: var(--ink-2); font-size: 24rpx; line-height: 1.5; }
-.heatmap { margin-top: 28rpx; }
-.heatmap-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10rpx; margin-bottom: 10rpx; }
-.heatmap-day { box-sizing: border-box; width: 100%; height: 56rpx; border: 2rpx solid var(--line); border-radius: 12rpx; background: var(--surface-2); }
-.heatmap-level-0 { background: var(--surface-2); }
-.heatmap-level-1 { border-color: var(--heat-1); background: var(--heat-1); }
-.heatmap-level-2 { border-color: var(--heat-2); background: var(--heat-2); }
-.heatmap-level-3 { border-color: var(--heat-3); background: var(--heat-3); }
-.heatmap-level-4 { border-color: var(--heat-4); background: var(--heat-4); }
-.heatmap-day-selected { border-color: var(--warn-fill); }
+.heatmap-scroll { width: 100%; white-space: nowrap; }
+.heatmap { display: flex; gap: 18rpx; margin-top: 24rpx; }
+.heatmap-column { display: flex; flex-direction: column; gap: 10rpx; }
+.heatmap-week-label { color: var(--ink-3); font-size: 24rpx; text-align: center; }
+.heatmap-day { box-sizing: border-box; width: 24rpx; height: 36rpx; border: 0; border-radius: 999rpx; background: transparent; transition: background-color 0.25s ease; }
+.heatmap-card { border: 0; padding: 0; background: transparent; }
+.heatmap-level-0 { visibility: hidden; }
+.heatmap-level-1 { background: var(--heat-1); }
+.heatmap-level-2 { background: var(--heat-2); }
+.heatmap-level-3 { background: var(--heat-3); }
+.heatmap-level-4 { background: var(--heat-4); }
+.heatmap-day-selected { background: var(--warn-fill); }
 .heatmap-legend { display: flex; align-items: center; justify-content: flex-end; gap: 8rpx; margin-top: 18rpx; color: var(--ink-2); font-size: 24rpx; }
 .heatmap-legend .heatmap-day { width: 22rpx; height: 22rpx; }
-.day-detail { margin-top: 26rpx; padding-top: 24rpx; border-top: 1rpx solid var(--line); }
+.day-detail { margin-top: 26rpx; padding-top: 0; }
 .day-detail-title { color: var(--ink); font-size: 30rpx; font-weight: 650; }
 .day-detail-grid { display: flex; flex-wrap: wrap; gap: 14rpx 26rpx; margin-top: 16rpx; color: var(--ink-2); font-size: 26rpx; }
 .weekly-row { display: grid; grid-template-columns: 1.3fr 1fr 1fr; padding: 20rpx 0; border-bottom: 1rpx solid var(--line); color: var(--ink-2); font-size: 26rpx; }

@@ -2742,6 +2742,33 @@ const updateVocabularySettings = async (event) => {
   };
 };
 
+const resetVocabularyMastery = async (event) => {
+  await ensureTeacher();
+  const data = event.data || {};
+  const studentId = String(data.studentId || "").trim();
+  if (!studentId) throw createError("INVALID_STUDENT", "学生信息不完整，请返回后重试");
+  const studentRes = await db.collection("students").doc(studentId).get();
+  if (!studentRes.data) throw createError("INVALID_STUDENT", "学生不存在或已删除");
+  await createOneCollection("vocabularyProgress");
+  const progressItems = await loadAllStudentDocuments("vocabularyProgress", studentId);
+  const targets = progressItems.filter((item) => item.isEasy === true || Number(item.stage) >= 5);
+  const nowMs = Date.now();
+  const memoryFactor = englishMemoryScheduler.getStudentMemoryFactor(studentRes.data);
+  const targetRetention = englishMemoryScheduler.getStudentTargetRetention(studentRes.data);
+  for (let offset = 0; offset < targets.length; offset += 20) {
+    await Promise.all(targets.slice(offset, offset + 20).map((item) => {
+      const next = vocabulary.buildReviewProgress(item, "hard", nowMs, memoryFactor, { targetRetention });
+      return db.collection("vocabularyProgress").doc(item._id).update({
+        data: Object.assign({}, next, {
+          lastReviewedAt: db.serverDate(),
+          updatedAt: db.serverDate(),
+        }),
+      });
+    }));
+  }
+  return { success: true, studentId, resetCount: targets.length };
+};
+
 const setMistakeLearningSettings = async (event) => {
   await ensureTeacher();
   const data = event.data || {};
@@ -6437,6 +6464,8 @@ exports.main = async (event) => {
         return await updateStudentProgress(event);
       case "updateVocabularySettings":
         return await updateVocabularySettings(event);
+      case "resetVocabularyMastery":
+        return await resetVocabularyMastery(event);
       case "setMistakeLearningSettings":
         return await setMistakeLearningSettings(event);
       case "setEnglishCourseSettings":

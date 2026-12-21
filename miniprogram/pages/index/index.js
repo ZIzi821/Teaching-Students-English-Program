@@ -137,7 +137,7 @@ Page({
           homeTitle: isFrenchOnly ? "我的法语学习" : "朱老师英语课堂",
           studentHomeSubtitle: isFrenchOnly
             ? "今天从一句法语开始，沿着自己的路线继续学习。"
-            : "今天也来学一点吧。",
+            : "今日学习",
           currentStudent,
           showEnglishLearning,
           englishCourseEnabled,

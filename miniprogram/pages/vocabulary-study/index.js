@@ -10,9 +10,9 @@ const STUDY_MODE_STORAGE_KEY = "vocabStudyMode";
 const SPELL_HINT_STORAGE_KEY = "vocabSpellFirstHint";
 const SPELL_CONFETTI_STORAGE_KEY = "vocabSpellConfetti";
 const SPELL_SCOPES = [
-  { key: "smart", label: "智能", hint: "按今日学习安排优先复习到期词，再穿插新词一起练。" },
-  { key: "due", label: "待复习", hint: "只练词库里已经到期、需要复习的单词。" },
-  { key: "new", label: "新词", hint: "从没练过的词里挑新的练拼写。" },
+  { key: "smart", label: "智能", hint: "复习与新词约 3:1" },
+  { key: "due", label: "待复习", hint: "仅到期词" },
+  { key: "new", label: "新词", hint: "仅未学词" },
 ];
 const CONFETTI_PIECES = Array.from({ length: 24 }, (_, index) => ({
   left: 4 + ((index * 4) % 92),

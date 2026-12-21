@@ -1,7 +1,7 @@
 <view class="page lab-page">
   <view class="lab-header">
     <view class="lab-eyebrow">{{student ? student.name : ''}} · 短语语境训练</view>
-    <view class="lab-title">在句子里选出自然表达</view>
+    <view class="lab-title">短语训练</view>
     <view class="preview-badge" wx:if="{{readOnly}}">老师预览</view>
   </view>
 

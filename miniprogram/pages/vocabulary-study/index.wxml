@@ -15,7 +15,7 @@
         <view class="study-eyebrow">{{student ? student.name : ''}} · 单词拼写</view>
         <view class="preview-badge" wx:if="{{readOnly}}">老师预览</view>
       </view>
-      <view class="preview-tip" wx:if="{{readOnly}}">老师预览会走一遍完整拼写流程，作答选择以预览方式呈现。</view>
+      <view class="preview-tip" wx:if="{{readOnly}}">老师预览，记录不保存</view>
 
       <view class="spell-scope-row">
         <view
@@ -59,7 +59,7 @@
         <view class="completion-title">这个范围暂时没有单词</view>
         <view class="completion-hint">可以切到「智能」或换个范围再练，也可以去词库看看进度。</view>
       </block>
-      <view class="completion-primary" bindtap="goChallenge">② 去做单词小测</view>
+      <view class="completion-primary" bindtap="goChallenge">② 单词小测</view>
       <view class="completion-secondary" bindtap="goVocabularyHome">查看单词记录与词库</view>
     </view>
 
@@ -73,10 +73,10 @@
           </view>
           <view class="spell-audio-actions">
             <view class="spell-audio-btn {{playingWordKey === spellCurrent.key ? 'spell-audio-playing' : ''}}" bindtap="playSpellPronunciation">
-              {{audioLoadingWordKey === spellCurrent.key ? '加载中…' : (playingWordKey === spellCurrent.key ? '播放中' : '单词')}}
+              {{audioLoadingWordKey === spellCurrent.key ? '加载中…' : (playingWordKey === spellCurrent.key ? '播放中' : '▶ 单词')}}
             </view>
             <view wx:if="{{spellPhase !== 'input' && spellCurrent.examplePronunciationDurationMs}}" class="spell-audio-btn {{playingWordKey === spellCurrent.key + ':example' ? 'spell-audio-playing' : ''}}" bindtap="playSpellExample">
-              {{audioLoadingWordKey === spellCurrent.key + ':example' ? '加载中…' : (playingWordKey === spellCurrent.key + ':example' ? '播放中' : '例句')}}
+              {{audioLoadingWordKey === spellCurrent.key + ':example' ? '加载中…' : (playingWordKey === spellCurrent.key + ':example' ? '播放中' : '▶ 例句')}}
             </view>
           </view>
         </view>
@@ -190,7 +190,7 @@
         <view class="preview-badge" wx:if="{{readOnly}}">老师预览</view>
       </view>
 
-      <view class="preview-tip" wx:if="{{readOnly}}">这是孩子的完整背词流程；答案和切换操作以预览方式呈现。</view>
+      <view class="preview-tip" wx:if="{{readOnly}}">老师预览，记录不保存</view>
 
       <view class="session-progress" wx:if="{{!sessionDone}}">
         <view class="session-progress-meta">
@@ -255,7 +255,7 @@
           <view><text class="result-number">{{resultCounts.hard}}</text><text>有点难</text></view>
           <view><text class="result-number">{{resultCounts.known + resultCounts.easy}}</text><text>已记住</text></view>
         </view>
-        <view class="completion-primary" bindtap="goChallenge">② 去做单词小测</view>
+        <view class="completion-primary" bindtap="goChallenge">② 单词小测</view>
         <view class="completion-secondary" bindtap="goVocabularyHome">查看单词记录与词库</view>
       </view>
 

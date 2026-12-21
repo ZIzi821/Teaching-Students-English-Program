@@ -696,3 +696,31 @@
 .vocab-head .hero-bar .ui-bar-fill {
   background: var(--accent);
 }
+
+.page-back {
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 20rpx;
+  padding: 10rpx 20rpx 10rpx 0;
+  color: var(--accent);
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+.reset-btn {
+  margin-top: 18rpx;
+}
+
+.reset-card .section-hint {
+  margin-top: 8rpx;
+}
+
+.pronunciation-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6rpx;
+  border: 1rpx solid var(--accent-line);
+  border-radius: 999rpx;
+  background: var(--accent-soft);
+  font-weight: 600;
+}

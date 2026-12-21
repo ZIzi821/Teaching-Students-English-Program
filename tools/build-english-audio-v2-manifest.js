@@ -8,7 +8,6 @@ const articles = require("../cloudfunctions/quickstartFunctions/data/vocabulary-
 const root = path.resolve(__dirname, "..");
 const outputRoot = path.join(root, "output", "vocabulary-audio-v2");
 const runtimePath = path.join(root, "cloudfunctions", "quickstartFunctions", "data", "vocabulary-audio-v2.json");
-const legacyPath = path.join(root, "cloudfunctions", "quickstartFunctions", "data", "vocabulary-audio-sprites.json");
 const cloudRoot = "vocabulary-audio/v2";
 const voice = "Microsoft en-GB-SoniaNeural (build-time neural TTS)";
 const format = "24kHz mono MP3";
@@ -21,10 +20,12 @@ const slug = (value) => String(value || "")
   .replace(/^-+|-+$/g, "")
   .slice(0, 64) || "audio";
 
-const legacy = JSON.parse(fs.readFileSync(legacyPath, "utf8"));
-const reference = (legacy.items || []).find((item) => item.directFileId && item.directCloudPath);
+const previous = fs.existsSync(runtimePath)
+  ? JSON.parse(fs.readFileSync(runtimePath, "utf8"))
+  : { items: [] };
+const reference = (previous.items || []).find((item) => item.fileId && item.cloudPath);
 if (!reference) throw new Error("Cannot derive the CloudBase File ID prefix");
-const cloudPrefix = reference.directFileId.slice(0, -reference.directCloudPath.length);
+const cloudPrefix = reference.fileId.slice(0, -reference.cloudPath.length);
 const makeEntry = ({ audioKey, kind, ownerKey, text, fileName, cloudPath, rate }) => ({
   audioKey,
   kind,
@@ -50,13 +51,16 @@ const items = [];
 keys.forEach((key, index) => {
   const word = wordByKey.get(key);
   const answer = wordExamples.spellingAnswerForKey(key);
+  const spokenWord = key.startsWith("number-") || key.startsWith("letter-")
+    ? answer
+    : String(word.word || answer);
   const sequence = String(index + 1).padStart(4, "0");
   const base = `${sequence}-${slug(answer)}`;
   items.push(makeEntry({
     audioKey: `word:${key}`,
     kind: "word",
     ownerKey: key,
-    text: String(word.word || answer),
+    text: spokenWord,
     fileName: `${base}.mp3`,
     cloudPath: `${cloudRoot}/words/${base}.mp3`,
     rate: "-12%",
@@ -114,9 +118,6 @@ const sampleKeys = new Set([
   "phrase-sentence:pv-hurry-up",
   "article:beginner-school-day:p1",
 ]);
-const previous = fs.existsSync(runtimePath)
-  ? JSON.parse(fs.readFileSync(runtimePath, "utf8"))
-  : { items: [] };
 const previousByKey = new Map((previous.items || []).map((item) => [item.audioKey, item]));
 items.forEach((item) => {
   const old = previousByKey.get(item.audioKey);

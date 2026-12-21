@@ -11,7 +11,7 @@ const WORD_TABS = [
   { value: "mastered", label: "已掌握" },
 ];
 const DAILY_GOAL_OPTIONS = [5, 8, 10, 15, 20, 30];
-const PAGE_SIZE = 40;
+const PAGE_SIZE = 12;
 const VIEW_PREFERENCE_KEY = "vocabularyViewPreference";
 
 const getFirstCount = (values, fallback) => {
@@ -52,6 +52,7 @@ Page({
       hasStudentChoice: false,
     },
     dailyGoalSaving: false,
+    resettingMastery: false,
     levels: [],
     units: [],
     libraries: [],
@@ -80,8 +81,8 @@ Page({
     },
     activeTab: "all",
     wordTabs: WORD_TABS,
-    browsePanelOpen: true,
-    detailSection: "words",
+    browsePanelOpen: false,
+    detailSection: "stats",
     memoryEvaluationLabel: "",
     searchActive: false,
     isStudyMode: true,
@@ -648,6 +649,37 @@ Page({
     });
   },
 
+  goBack() {
+    wx.navigateBack({
+      delta: 1,
+      fail: () => wx.reLaunch({ url: "/pages/index/index" }),
+    });
+  },
+
+  resetMasteredWords() {
+    if (!this.data.isTeacherManager || this.data.resettingMastery) return;
+    wx.showModal({
+      title: "批量打回已掌握？",
+      content: "全部已掌握单词会重新排入复习。",
+      confirmText: "确认打回",
+      success: (modal) => {
+        if (!modal.confirm) return;
+        this.setData({ resettingMastery: true });
+        callCloud({
+          type: "resetVocabularyMastery",
+          data: { studentId: this.data.studentId },
+        }).then((res) => {
+          const result = res.result || {};
+          if (!result.success) throw new Error(result.message || "批量打回失败");
+          wx.showToast({ title: `已打回 ${result.resetCount} 个单词`, icon: "none" });
+          this.loadVocabularyData();
+        }).catch((err) => {
+          wx.showToast({ title: err.message || "批量打回失败，请重试", icon: "none" });
+        }).finally(() => this.setData({ resettingMastery: false }));
+      },
+    });
+  },
+
   goLearningDashboard() {
     if (!this.data.studentId) return;
     const query = [`studentId=${encodeURIComponent(this.data.studentId)}`];
@@ -668,7 +700,7 @@ Page({
     if (!WORD_TABS.some((item) => item.value === tab)) return;
     this.setData({
       activeTab: tab,
-      browsePanelOpen: true,
+      browsePanelOpen: false,
       isStudyMode: false,
     }, () => {
       this.saveViewPreference();

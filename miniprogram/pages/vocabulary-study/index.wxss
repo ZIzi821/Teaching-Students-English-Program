@@ -862,3 +862,12 @@
   display: flex;
   gap: 12rpx;
 }
+
+.spell-audio-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6rpx;
+  border: 1rpx solid var(--accent-line);
+  background: var(--accent-soft);
+  font-weight: 600;
+}

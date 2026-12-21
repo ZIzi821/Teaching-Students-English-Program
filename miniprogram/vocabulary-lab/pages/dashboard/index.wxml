@@ -1,7 +1,7 @@
 <view class="page dashboard-page">
   <view class="dashboard-header">
     <view class="dashboard-eyebrow">{{student ? student.name : ''}} · 学习看板</view>
-    <view class="dashboard-title">每一次练习，都有迹可循</view>
+    <view class="dashboard-title">学习看板</view>
     <view class="preview-badge" wx:if="{{readOnly}}">老师预览</view>
   </view>
 
@@ -20,21 +20,24 @@
     <view class="card heatmap-card">
       <view class="section-head">
         <view>
-          <view class="section-title">近 12 周学习热力图</view>
-          <view class="section-hint">颜色越深，当天的学习活动越多。点击方块查看明细。</view>
+          <view class="section-title">12 周活动</view>
+          <view class="section-hint">点击方块查看当天记录。</view>
         </view>
       </view>
-      <view class="heatmap" wx:if="{{heatmapWeeks.length}}">
-        <view class="heatmap-week" wx:for="{{heatmapWeeks}}" wx:key="id">
-          <view
-            wx:for="{{item.days}}"
-            wx:key="learningDay"
-            class="heatmap-day heatmap-level-{{day.activityLevel}} {{selectedDay.learningDay === day.learningDay ? 'heatmap-day-selected' : ''}}"
-            data-day="{{day}}"
-            bindtap="selectDay"
-          ></view>
+      <scroll-view scroll-x class="heatmap-scroll" wx:if="{{heatmapWeeks.length}}" enhanced show-scrollbar="{{false}}">
+        <view class="heatmap">
+          <view class="heatmap-column" wx:for="{{heatmapWeeks}}" wx:key="id">
+            <view class="heatmap-week-label">{{index + 1}}周</view>
+            <view
+              wx:for="{{item.days}}"
+              wx:key="learningDay"
+              class="heatmap-day heatmap-level-{{day.activityLevel}} {{selectedDay.learningDay === day.learningDay ? 'heatmap-day-selected' : ''}}"
+              data-day="{{day}}"
+              bindtap="selectDay"
+            ></view>
+          </view>
         </view>
-      </view>
+      </scroll-view>
       <view class="heatmap-legend"><text>少</text><view class="heatmap-day heatmap-level-1"></view><view class="heatmap-day heatmap-level-2"></view><view class="heatmap-day heatmap-level-3"></view><view class="heatmap-day heatmap-level-4"></view><text>多</text></view>
       <view class="day-detail" wx:if="{{selectedDay}}">
         <view class="day-detail-title">{{selectedDay.dateKey}} · {{selectedDay.activityCount ? selectedDay.activityCount + ' 项学习活动' : '没有学习记录'}}</view>

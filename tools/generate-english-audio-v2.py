@@ -73,12 +73,14 @@ async def generate_one(entry, semaphore, force):
 async def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--sample", action="store_true")
+    parser.add_argument("--keys-file")
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args()
     plan = json.loads(PLAN_PATH.read_text(encoding="utf-8"))
     sample_keys = set(plan.get("sampleKeys", []))
-    entries = [entry for entry in plan["items"] if not args.sample or entry["audioKey"] in sample_keys]
+    selected_keys = set(json.loads(Path(args.keys_file).read_text(encoding="utf-8")) if args.keys_file else sample_keys)
+    entries = [entry for entry in plan["items"] if (args.sample and entry["audioKey"] in sample_keys) or (args.keys_file and entry["audioKey"] in selected_keys) or (not args.sample and not args.keys_file)]
     if not entries:
         raise ValueError("No audio entries selected")
     semaphore = asyncio.Semaphore(max(1, min(8, args.workers)))

@@ -9,13 +9,13 @@
   <block wx:elif="{{student}}">
       <view class="challenge-head">
       <view>
-        <view class="challenge-eyebrow">{{student.name}} · {{scope === 'weak' ? '易错词小测' : '个性化单词小测'}}</view>
-        <view class="challenge-title">完成 {{totalQuestions}} 题，系统会按学习记录调整下一轮</view>
-        <view class="challenge-summary" wx:if="{{estimatedMinutes}}">预计 {{estimatedMinutes}} 分钟 · {{focusLabel}}</view>
+        <view class="challenge-eyebrow">{{student.name}}</view>
+        <view class="challenge-title">单词小测</view>
+        <view class="challenge-summary" wx:if="{{estimatedMinutes}}">共 {{totalQuestions}} 题</view>
       </view>
       <view class="preview-badge" wx:if="{{readOnly}}">老师预览</view>
     </view>
-    <view class="preview-tip" wx:if="{{readOnly}}">老师预览 · 答题结果在本页展示。</view>
+    <view class="preview-tip" wx:if="{{readOnly}}">老师预览，记录不保存</view>
 
     <block wx:if="{{!completed}}">
       <view class="progress-meta">
@@ -97,7 +97,7 @@
     </block>
 
     <view class="card result-card" wx:else>
-      <view class="result-eyebrow">完成啦</view>
+      <view class="result-eyebrow">本轮结果</view>
       <view class="result-title">答对 {{score}} / {{totalQuestions}} 题</view>
       <data-chart
         segments="{{resultSegments}}"

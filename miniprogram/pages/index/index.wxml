@@ -15,7 +15,6 @@
         <view>
           <view class="home-kicker">{{teacherName}} · 今日工作台</view>
           <view class="home-title">{{todoSummary.totalCount ? '还有 ' + todoSummary.totalCount + ' 项待办' : '待办已清空'}}</view>
-          <view class="home-hero-note">先处理最重要的一项，再安排接下来的教学。</view>
         </view>
         <view class="home-side-entry" hover-class="ui-pressed" bindtap="toggleStudentSwitcher">{{showStudentSwitcher ? '收起' : '学生端'}}</view>
       </view>

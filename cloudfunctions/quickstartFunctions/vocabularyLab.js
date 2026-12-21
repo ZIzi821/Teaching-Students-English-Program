@@ -197,11 +197,30 @@ const buildLearningDashboard = ({ dailyStats = [], quizSessions = [], nowMs = Da
       quizAccuracy: quizQuestionCount ? Math.round(quizCorrectCount / quizQuestionCount * 100) : null,
     };
   };
+  const allDailyItems = Array.from(statsByDay.values());
+  const activityDays = allDailyItems
+    .map((item) => Number(item.learningDay))
+    .filter((day) => {
+      const source = statsByDay.get(day) || {};
+      const reviewed = Math.max(0, asNumber(source.reviewedWordCount)
+        || (Array.isArray(source.reviewedWordKeys) ? source.reviewedWordKeys.length : 0));
+      const other = Math.max(0, asNumber(source.phraseActionCount) + asNumber(source.articleReadCount));
+      return reviewed + other > 0 || quizByDay.has(day);
+    })
+    .sort((a, b) => a - b);
+  let longestStreakDays = 0;
+  let runningStreak = 0;
+  let previousDay = 0;
+  activityDays.forEach((day) => {
+    runningStreak = day === previousDay + 1 ? runningStreak + 1 : 1;
+    longestStreakDays = Math.max(longestStreakDays, runningStreak);
+    previousDay = day;
+  });
   let streakDays = 0;
   const todaySource = days[days.length - 1];
   let cursor = todaySource.activityCount > 0 ? today : today - 1;
-  const dayByLearningDay = new Map(days.map((day) => [day.learningDay, day]));
-  while (dayByLearningDay.get(cursor) && dayByLearningDay.get(cursor).activityCount > 0) {
+  const activityDaySet = new Set(activityDays);
+  while (activityDaySet.has(cursor)) {
     streakDays += 1;
     cursor -= 1;
   }
@@ -212,6 +231,7 @@ const buildLearningDashboard = ({ dailyStats = [], quizSessions = [], nowMs = Da
     streakDays,
     streakPendingToday: todaySource.activityCount === 0 && streakDays > 0,
     totals: summarize(days),
+    allTime: Object.assign(summarize(allDailyItems), { activeDayCount: activityDays.length, longestStreakDays }),
     recent7: summarize(recentDays),
     previous7: summarize(previousDays),
   };

@@ -1,4 +1,5 @@
 <view class="page vocabulary-page">
+  <view class="page-back" bindtap="goBack">‹ 返回</view>
   <view class="card message-card" wx:if="{{message}}">
     <view>{{message}}</view>
     <view class="retry-action" bindtap="retryLoad">重新加载</view>
@@ -135,7 +136,7 @@
               class="pronunciation-btn {{playingWordKey === item.key ? 'pronunciation-playing' : ''}}"
               data-key="{{item.key}}"
               catchtap="playPronunciation"
-            >{{audioLoadingWordKey === item.key ? '加载读音…' : (playingWordKey === item.key ? '播放中' : '听发音')}}</view>
+            >{{audioLoadingWordKey === item.key ? '加载读音…' : (playingWordKey === item.key ? '播放中' : '▶ 发音')}}</view>
           </view>
         </view>
 
@@ -192,11 +193,11 @@
         </view>
         <view
           class="restore-word-btn"
-          wx:if="{{canReview && !searchActive && activeTab === 'mastered' && item.meaningShown && item.isEasy}}"
+          wx:if="{{canReview && !searchActive && activeTab === 'mastered' && item.meaningShown}}"
           data-key="{{item.key}}"
           data-result="hard"
           bindtap="reviewWord"
-        >重新学习</view>
+        >打回</view>
       </view>
 
       <view class="load-more-btn" wx:if="{{hasMoreWords}}" bindtap="loadMoreWords">
@@ -226,6 +227,12 @@
             bindtap="selectDailyGoal"
           >{{item.value}}</view>
         </view>
+      </view>
+
+      <view class="card reset-card" wx:if="{{isTeacherManager}}">
+        <view class="section-title">复习调整</view>
+        <view class="section-hint">把已掌握单词重新排入复习。</view>
+        <view class="ghost-btn reset-btn {{resettingMastery ? 'disabled-action' : ''}}" bindtap="resetMasteredWords">{{resettingMastery ? '正在打回…' : '批量打回已掌握'}}</view>
       </view>
 
       <view class="card teacher-daily-card" wx:if="{{isTeacherManager}}">

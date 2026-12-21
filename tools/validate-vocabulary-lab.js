@@ -40,6 +40,11 @@ const articleWxml = read("miniprogram", "vocabulary-lab", "pages", "article", "i
 assert(articleWxml.includes("article.focusWords") && articleWxml.includes("toggleParagraph") && articleWxml.includes("completeReading"));
 const dashboardWxml = read("miniprogram", "vocabulary-lab", "pages", "dashboard", "index.wxml");
 assert(dashboardWxml.includes("heatmapWeeks") && dashboardWxml.includes("selectedDay") && dashboardWxml.includes("本周与上周"));
+const dashboardJs = read("miniprogram", "vocabulary-lab", "pages", "dashboard", "index.js");
+assert(dashboardJs.includes("rangeWeeks: 12") && dashboardJs.includes("allTime.longestStreakDays"));
+const dashboardCss = read("miniprogram", "vocabulary-lab", "pages", "dashboard", "index.wxss");
+assert(dashboardCss.includes("visibility: hidden"), "Empty heatmap days must stay invisible");
+assert(dashboardCss.includes("background: transparent"), "Heatmap must use a clean white background");
 const studyWxml = read("miniprogram", "pages", "vocabulary-study", "index.wxml");
 assert(studyWxml.includes("短语速刷") && studyWxml.includes("今日文章") && studyWxml.includes("学习看板"));
 const studySource = read("miniprogram", "pages", "vocabulary-study", "index.js");
