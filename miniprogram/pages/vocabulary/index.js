@@ -111,6 +111,13 @@ Page({
       totalReviewActions: 0,
       fluentActions: 0,
       fluentRate: 0,
+      spellingActionCount: 0,
+      spellingCorrectCount: 0,
+      spellingAccuracy: null,
+      selfRatingActionCount: 0,
+      selfRatingFluentCount: 0,
+      selfRatedRetention: null,
+      hasLegacyCombinedStats: false,
       streakPendingToday: false,
     },
   },
@@ -499,6 +506,17 @@ Page({
       totalReviewActions: Math.max(0, Number(source.totalReviewActions) || 0),
       fluentActions: Math.max(0, Number(source.fluentActions) || 0),
       fluentRate: Math.max(0, Math.min(100, Number(source.fluentRate) || 0)),
+      spellingActionCount: Math.max(0, Number(source.spellingActionCount) || 0),
+      spellingCorrectCount: Math.max(0, Number(source.spellingCorrectCount) || 0),
+      spellingAccuracy: source.spellingAccuracy === null || source.spellingAccuracy === undefined
+        ? null
+        : Math.max(0, Math.min(100, Number(source.spellingAccuracy) || 0)),
+      selfRatingActionCount: Math.max(0, Number(source.selfRatingActionCount) || 0),
+      selfRatingFluentCount: Math.max(0, Number(source.selfRatingFluentCount) || 0),
+      selfRatedRetention: source.selfRatedRetention === null || source.selfRatedRetention === undefined
+        ? null
+        : Math.max(0, Math.min(100, Number(source.selfRatedRetention) || 0)),
+      hasLegacyCombinedStats: source.hasLegacyCombinedStats === true,
       streakPendingToday: source.streakPendingToday === true,
     };
   },

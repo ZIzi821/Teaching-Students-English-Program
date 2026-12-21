@@ -52,6 +52,9 @@ vm.runInNewContext(studyJs, {
       return require(path.join(root, "miniprogram", "utils", "cloudError"));
     }
     if (modulePath === "../../utils/cloud") return loadSandboxCloud(studyWx);
+    if (modulePath === "../../utils/vocabularySession") {
+      return require(path.join(root, "miniprogram", "utils", "vocabularySession"));
+    }
     throw new Error(`Unexpected page dependency: ${modulePath}`);
   },
   wx: studyWx,

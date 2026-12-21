@@ -125,6 +125,9 @@ const run = async () => {
         return require(path.join(root, "miniprogram", "utils", "cloudError"));
       }
       if (modulePath === "../../utils/cloud") return loadSandboxCloud(wxMock);
+      if (modulePath === "../../utils/vocabularySession") {
+        return require(path.join(root, "miniprogram", "utils", "vocabularySession"));
+      }
       throw new Error(`Unexpected page dependency: ${modulePath}`);
     },
     wx: wxMock,

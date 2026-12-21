@@ -3160,6 +3160,11 @@ const buildVocabularyWeeklyStats = (items, nowMs = Date.now()) => {
   let activeDays = 0;
   let totalReviewActions = 0;
   let fluentActions = 0;
+  let spellingActionCount = 0;
+  let spellingCorrectCount = 0;
+  let selfRatingActionCount = 0;
+  let selfRatingFluentCount = 0;
+  let hasLegacyCombinedStats = false;
   for (let learningDay = today - 6; learningDay <= today; learningDay += 1) {
     const source = byDay.get(learningDay) || {};
     const reviewedWordCount = Math.max(
@@ -3177,6 +3182,24 @@ const buildVocabularyWeeklyStats = (items, nowMs = Date.now()) => {
     const reviewActionCount = Math.max(0, Number(source.reviewActionCount) || 0, resultActionCount);
     const dailyFluentActions = Math.max(0, Number(resultCounts.known) || 0)
       + Math.max(0, Number(resultCounts.easy) || 0);
+    const spellingCounts = source.spellingCounts && typeof source.spellingCounts === "object"
+      ? source.spellingCounts
+      : null;
+    const selfRatingCounts = source.selfRatingCounts && typeof source.selfRatingCounts === "object"
+      ? source.selfRatingCounts
+      : null;
+    if (spellingCounts) {
+      spellingActionCount += Math.max(0, Number(spellingCounts.correct) || 0)
+        + Math.max(0, Number(spellingCounts.wrong) || 0);
+      spellingCorrectCount += Math.max(0, Number(spellingCounts.correct) || 0);
+    }
+    if (selfRatingCounts) {
+      selfRatingActionCount += Object.keys(selfRatingCounts)
+        .reduce((sum, key) => sum + Math.max(0, Number(selfRatingCounts[key]) || 0), 0);
+      selfRatingFluentCount += Math.max(0, Number(selfRatingCounts.known) || 0)
+        + Math.max(0, Number(selfRatingCounts.easy) || 0);
+    }
+    if (!spellingCounts && !selfRatingCounts && reviewActionCount > 0) hasLegacyCombinedStats = true;
     totalReviewed += reviewedWordCount;
     totalReviewActions += reviewActionCount;
     fluentActions += dailyFluentActions;
@@ -3213,6 +3236,13 @@ const buildVocabularyWeeklyStats = (items, nowMs = Date.now()) => {
     totalReviewActions,
     fluentActions,
     fluentRate: totalReviewActions > 0 ? Math.round(fluentActions / totalReviewActions * 100) : 0,
+    spellingActionCount,
+    spellingCorrectCount,
+    spellingAccuracy: spellingActionCount > 0 ? Math.round(spellingCorrectCount / spellingActionCount * 100) : null,
+    selfRatingActionCount,
+    selfRatingFluentCount,
+    selfRatedRetention: selfRatingActionCount > 0 ? Math.round(selfRatingFluentCount / selfRatingActionCount * 100) : null,
+    hasLegacyCombinedStats,
     streakPendingToday: todayReviewedCount === 0 && streakDays > 0,
   };
 };
@@ -3704,6 +3734,20 @@ const reviewVocabularyWord = async (event) => {
     );
     const countResult = isSpellingMode ? (data.correct === true ? "known" : "forgot") : data.result;
     resultCounts[countResult] = Number(resultCounts[countResult] || 0) + 1;
+    const spellingCounts = Object.assign(
+      { correct: 0, wrong: 0 },
+      (existingDailyStats && existingDailyStats.spellingCounts) || {}
+    );
+    const selfRatingCounts = Object.assign(
+      { forgot: 0, hard: 0, known: 0, easy: 0 },
+      (existingDailyStats && existingDailyStats.selfRatingCounts) || {}
+    );
+    if (isSpellingMode) {
+      const spellingResult = data.correct === true ? "correct" : "wrong";
+      spellingCounts[spellingResult] = Number(spellingCounts[spellingResult] || 0) + 1;
+    } else {
+      selfRatingCounts[data.result] = Number(selfRatingCounts[data.result] || 0) + 1;
+    }
     const dailyStatsData = {
       studentId,
       learningDay: dailyPlan.learningDay,
@@ -3712,6 +3756,8 @@ const reviewVocabularyWord = async (event) => {
       reviewedWordCount: reviewedWordKeys.length,
       reviewActionCount: Number(existingDailyStats && existingDailyStats.reviewActionCount || 0) + 1,
       resultCounts,
+      spellingCounts,
+      selfRatingCounts,
       updatedAt: db.serverDate(),
     };
     if (existingDailyStats) {

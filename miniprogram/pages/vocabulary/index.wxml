@@ -283,7 +283,9 @@
         ></data-chart>
         <view class="weekly-summary">
           7 天完成 {{weeklyStats.totalReviewed}} 个 · 学习 {{weeklyStats.activeDays}} 天
-          <text wx:if="{{weeklyStats.totalReviewActions}}"> · 记住率 {{weeklyStats.fluentRate}}%</text>
+          <text wx:if="{{weeklyStats.spellingAccuracy !== null}}"> · 拼写正确率 {{weeklyStats.spellingAccuracy}}%</text>
+          <text wx:if="{{weeklyStats.selfRatedRetention !== null}}"> · 自评记住率 {{weeklyStats.selfRatedRetention}}%</text>
+          <text wx:if="{{weeklyStats.hasLegacyCombinedStats && weeklyStats.spellingAccuracy === null && weeklyStats.selfRatedRetention === null}}"> · 综合记住率 {{weeklyStats.fluentRate}}%</text>
         </view>
       </view>
 

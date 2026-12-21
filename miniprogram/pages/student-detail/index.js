@@ -106,6 +106,9 @@ Page({
         streakDays: 0,
         totalReviewActions: 0,
         fluentRate: 0,
+        spellingAccuracy: null,
+        selfRatedRetention: null,
+        hasLegacyCombinedStats: false,
         streakPendingToday: false,
       },
     },
@@ -311,6 +314,13 @@ Page({
           streakDays: Math.max(0, Number(weeklyStats.streakDays) || 0),
           totalReviewActions: Math.max(0, Number(weeklyStats.totalReviewActions) || 0),
           fluentRate: Math.max(0, Math.min(100, Number(weeklyStats.fluentRate) || 0)),
+          spellingAccuracy: weeklyStats.spellingAccuracy === null || weeklyStats.spellingAccuracy === undefined
+            ? null
+            : Math.max(0, Math.min(100, Number(weeklyStats.spellingAccuracy) || 0)),
+          selfRatedRetention: weeklyStats.selfRatedRetention === null || weeklyStats.selfRatedRetention === undefined
+            ? null
+            : Math.max(0, Math.min(100, Number(weeklyStats.selfRatedRetention) || 0)),
+          hasLegacyCombinedStats: weeklyStats.hasLegacyCombinedStats === true,
           streakPendingToday: weeklyStats.streakPendingToday === true,
         },
       },

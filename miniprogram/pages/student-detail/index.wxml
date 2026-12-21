@@ -99,7 +99,7 @@
         <view class="ui-bar overview-bar"><view class="ui-bar-fill" style="width: {{vocabularyOverview.dailyPlan.dailyGoal ? vocabularyOverview.summary.todayReviewedCount * 100 / vocabularyOverview.dailyPlan.dailyGoal : 0}}%;"></view></view>
         <view class="overview-facts">
           <view>词库已掌握 {{vocabularyOverview.summary.masteredCount}} / {{vocabularyOverview.summary.totalCount}}</view>
-          <view>近 7 天完成 {{vocabularyOverview.weeklyStats.totalReviewed}} 个<text wx:if="{{vocabularyOverview.weeklyStats.totalReviewActions}}"> · 记住率 {{vocabularyOverview.weeklyStats.fluentRate}}%</text></view>
+          <view>近 7 天完成 {{vocabularyOverview.weeklyStats.totalReviewed}} 个<text wx:if="{{vocabularyOverview.weeklyStats.spellingAccuracy !== null}}"> · 拼写 {{vocabularyOverview.weeklyStats.spellingAccuracy}}%</text><text wx:if="{{vocabularyOverview.weeklyStats.selfRatedRetention !== null}}"> · 自评 {{vocabularyOverview.weeklyStats.selfRatedRetention}}%</text><text wx:if="{{vocabularyOverview.weeklyStats.hasLegacyCombinedStats && vocabularyOverview.weeklyStats.spellingAccuracy === null && vocabularyOverview.weeklyStats.selfRatedRetention === null}}"> · 综合 {{vocabularyOverview.weeklyStats.fluentRate}}%</text></view>
         </view>
         <view class="learning-order-hint">建议顺序：先背单词，再做小测</view>
         <view class="overview-actions">

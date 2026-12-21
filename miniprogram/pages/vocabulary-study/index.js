@@ -1,6 +1,7 @@
 const { createVocabularyAudioPlayer, prefetchVocabularyAudio } = require("../../utils/vocabularyAudio");
 const { getFriendlyCloudErrorMessage } = require("../../utils/cloudError");
 const { callCloud } = require("../../utils/cloud");
+const vocabularySession = require("../../utils/vocabularySession");
 
 const MAX_SESSION_WORDS = 30;
 const AUDIO_PREFETCH_AHEAD = 3;
@@ -126,8 +127,109 @@ Page({
       loading: studyMode === "audio",
       spellLoading: studyMode === "spelling",
     });
-    if (studyMode === "spelling") this.loadSpellSession();
-    else this.loadSession();
+    if (!this.restoreStudySession(studyMode)) {
+      if (studyMode === "spelling") this.loadSpellSession();
+      else this.loadSession();
+    }
+  },
+
+  getStudySessionScope(studyMode) {
+    const base = studyMode === "spelling" ? this.data.spellScope : "today";
+    return `${base}:${this.data.mode}:${this.data.previewStudentId}`;
+  },
+
+  restoreStudySession(studyMode) {
+    const scope = this.getStudySessionScope(studyMode);
+    const snapshot = vocabularySession.readSession(this.data.studentId, studyMode, scope);
+    if (!snapshot) return false;
+    if (studyMode === "spelling") {
+      const spellWords = snapshot.words.map((item, index) => this.prepareSpellWord(item, this.data.firstLetterHint, index));
+      this.spellRetryCounts = Object.assign({}, snapshot.retryCounts || {});
+      this.spellSkipCounts = Object.assign({}, snapshot.skipCounts || {});
+      this.setData({
+        student: snapshot.student || this.data.student,
+        readOnly: snapshot.readOnly === true,
+        canReview: snapshot.canReview === true,
+        spellLoading: false,
+        spellError: "",
+        spellWords,
+        spellCurrent: spellWords[snapshot.index],
+        spellIndex: snapshot.index,
+        spellDone: false,
+        spellPhase: "input",
+        spellCorrect: false,
+        spellReviewing: false,
+        spellFeedbackHint: "",
+        spellStats: Object.assign({ correct: 0, wrong: 0, easy: 0 }, snapshot.stats || {}),
+        spellSummaryInfo: Object.assign({ learningCount: 0, masteredCount: 0 }, snapshot.summaryInfo || {}),
+      }, () => {
+        this.syncSpellProgress();
+        this.refreshSpellInputState("", false);
+        this.prefetchAudioAhead(spellWords, snapshot.index);
+      });
+    } else {
+      const words = snapshot.words.map((item, index) => this.prepareWord(item, index));
+      this.retryCounts = Object.assign({}, snapshot.retryCounts || {});
+      this.audioSessionLoaded = true;
+      this.setData({
+        loading: false,
+        student: snapshot.student || this.data.student,
+        readOnly: snapshot.readOnly === true,
+        canReview: snapshot.canReview === true,
+        words,
+        currentIndex: snapshot.index,
+        currentWord: words[snapshot.index],
+        answerShown: false,
+        sessionDone: false,
+        resultCounts: Object.assign({ forgot: 0, hard: 0, known: 0, easy: 0 }, snapshot.stats || {}),
+        message: "",
+      }, () => {
+        this.syncProgress();
+        this.prefetchAudioAhead(words, snapshot.index);
+      });
+    }
+    wx.showToast({ title: "已继续上次练习", icon: "none" });
+    return true;
+  },
+
+  saveStudySession() {
+    const studentId = this.data.studentId;
+    if (!studentId) return;
+    if (this.data.studyMode === "spelling") {
+      const scope = this.getStudySessionScope("spelling");
+      if (!this.data.spellWords.length) return;
+      const index = this.data.spellIndex + (this.data.spellPhase === "result" ? 1 : 0);
+      if (this.data.spellDone || index >= this.data.spellWords.length) {
+        vocabularySession.clearSession(studentId, "spelling", scope);
+        return;
+      }
+      vocabularySession.writeSession(studentId, "spelling", scope, {
+        words: this.data.spellWords,
+        index,
+        stats: this.data.spellStats,
+        summaryInfo: this.data.spellSummaryInfo,
+        retryCounts: this.spellRetryCounts,
+        skipCounts: this.spellSkipCounts,
+        student: this.data.student,
+        readOnly: this.data.readOnly,
+        canReview: this.data.canReview,
+      });
+      return;
+    }
+    if (!this.data.words.length) return;
+    if (this.data.sessionDone || this.data.currentIndex >= this.data.words.length) {
+      vocabularySession.clearSession(studentId, "audio", this.getStudySessionScope("audio"));
+      return;
+    }
+    vocabularySession.writeSession(studentId, "audio", this.getStudySessionScope("audio"), {
+      words: this.data.words,
+      index: this.data.currentIndex,
+      stats: this.data.resultCounts,
+      retryCounts: this.retryCounts,
+      student: this.data.student,
+      readOnly: this.data.readOnly,
+      canReview: this.data.canReview,
+    });
   },
 
   onShow() {
@@ -148,11 +250,13 @@ Page({
 
   onHide() {
     this.pageActive = false;
+    this.saveStudySession();
     this.stopPronunciation();
   },
 
   onUnload() {
     this.pageActive = false;
+    this.saveStudySession();
     this.clearConfettiTimer();
     if (this.pronunciationPlayer) {
       this.pronunciationPlayer.destroy();
@@ -163,6 +267,7 @@ Page({
   switchStudyMode(e) {
     const studyMode = String(e.currentTarget.dataset.mode || "");
     if ((studyMode !== "spelling" && studyMode !== "audio") || studyMode === this.data.studyMode) return;
+    this.saveStudySession();
     this.stopPronunciation();
     writeStorage(STUDY_MODE_STORAGE_KEY, studyMode);
     this.setData({
@@ -172,11 +277,14 @@ Page({
       spellInputFocus: false,
     }, () => {
       if (studyMode === "spelling") {
-        if (!this.data.spellWords.length || this.data.spellDone) this.loadSpellSession();
-        else this.focusSpellInput();
+        if (!this.data.spellWords.length || this.data.spellDone) {
+          if (!this.restoreStudySession(studyMode)) this.loadSpellSession();
+        } else this.focusSpellInput();
         return;
       }
-      if (!this.audioSessionLoaded || this.data.sessionDone) this.loadSession();
+      if (!this.audioSessionLoaded || this.data.sessionDone) {
+        if (!this.restoreStudySession(studyMode)) this.loadSession();
+      }
     });
   },
 
@@ -282,6 +390,7 @@ Page({
         this.syncSpellProgress();
         this.refreshSpellInputState("", true);
         this.prefetchAudioAhead(spellWords, 0);
+        this.saveStudySession();
       });
     }).catch((err) => {
       if (requestId !== this.spellRequestId) return;
@@ -489,6 +598,7 @@ Page({
       } else if (typeof wx.vibrateShort === "function") {
         wx.vibrateShort({ type: "light" });
       }
+      this.saveStudySession();
     });
   },
 
@@ -552,6 +662,7 @@ Page({
       spellFeedbackHint: nextHint || (correct ? "已安排下次复习" : "本轮后面再练一次"),
       spellStats,
     });
+    this.saveStudySession();
     if (this.data.readOnly) {
       wx.showToast({ title: "预览作答，进度保持原状态", icon: "none" });
     }
@@ -699,6 +810,7 @@ Page({
       }, () => {
         this.syncProgress();
         this.prefetchAudioAhead(words, 0);
+        this.saveStudySession();
       });
     }).catch((err) => {
       console.error(err);
@@ -874,6 +986,7 @@ Page({
     }, () => {
       this.syncProgress();
       if (!sessionDone) this.prefetchAudioAhead(words, nextIndex);
+      this.saveStudySession();
     });
     if (saved && sessionDone && typeof wx.vibrateShort === "function") {
       wx.vibrateShort({ type: "light" });
