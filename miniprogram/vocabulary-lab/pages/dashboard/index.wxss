@@ -10,15 +10,15 @@
 .section-hint { margin-top: 8rpx; color: var(--ink-2); font-size: 24rpx; line-height: 1.5; }
 .heatmap { margin-top: 28rpx; }
 .heatmap-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10rpx; margin-bottom: 10rpx; }
-.heatmap-day { box-sizing: border-box; width: 100%; aspect-ratio: 1; border: 2rpx solid var(--line); border-radius: 12rpx; background: var(--surface-2); }
+.heatmap-day { box-sizing: border-box; width: 100%; height: 56rpx; border: 2rpx solid var(--line); border-radius: 12rpx; background: var(--surface-2); }
 .heatmap-level-0 { background: var(--surface-2); }
 .heatmap-level-1 { border-color: var(--heat-1); background: var(--heat-1); }
 .heatmap-level-2 { border-color: var(--heat-2); background: var(--heat-2); }
 .heatmap-level-3 { border-color: var(--heat-3); background: var(--heat-3); }
 .heatmap-level-4 { border-color: var(--heat-4); background: var(--heat-4); }
-.heatmap-day-selected { outline: 4rpx solid var(--warn-fill); outline-offset: 2rpx; }
+.heatmap-day-selected { border-color: var(--warn-fill); }
 .heatmap-legend { display: flex; align-items: center; justify-content: flex-end; gap: 8rpx; margin-top: 18rpx; color: var(--ink-2); font-size: 24rpx; }
-.heatmap-legend .heatmap-day { width: 22rpx; height: 22rpx; aspect-ratio: auto; }
+.heatmap-legend .heatmap-day { width: 22rpx; height: 22rpx; }
 .day-detail { margin-top: 26rpx; padding-top: 24rpx; border-top: 1rpx solid var(--line); }
 .day-detail-title { color: var(--ink); font-size: 30rpx; font-weight: 650; }
 .day-detail-grid { display: flex; flex-wrap: wrap; gap: 14rpx 26rpx; margin-top: 16rpx; color: var(--ink-2); font-size: 26rpx; }
