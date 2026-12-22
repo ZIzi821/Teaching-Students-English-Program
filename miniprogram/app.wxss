@@ -281,8 +281,7 @@ button::after { border: none; }
 .study-mode-tabs,
 .teacher-tabbar,
 .student-tabbar {
-  background: rgba(255, 255, 255, 0.76);
-  backdrop-filter: blur(24rpx);
+  background: rgba(255, 255, 255, 0.88);
 }
 
 .primary-btn,
