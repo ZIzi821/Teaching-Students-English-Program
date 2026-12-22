@@ -5,9 +5,9 @@ page {
   --surface-2: #eceff3;
   --line: #dfe4ea;
   --line-strong: #b8c2ce;
-  --ink: #202b38;
-  --ink-2: #5a6878;
-  --ink-3: #8290a0;
+  --ink: #111827;
+  --ink-2: #334155;
+  --ink-3: #64748b;
   --on-fill: #ffffff;
   --accent: #4b63d3;
   --accent-soft: #edf1fc;
@@ -34,6 +34,7 @@ page {
   background: var(--bg);
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
   font-size: 30rpx;
+  font-weight: 500;
   line-height: 1.5;
 }
 
@@ -281,7 +282,7 @@ button::after { border: none; }
 .study-mode-tabs,
 .teacher-tabbar,
 .student-tabbar {
-  background: rgba(255, 255, 255, 0.88);
+  background: var(--surface);
 }
 
 .primary-btn,
@@ -302,4 +303,17 @@ button::after { border: none; }
 .spell-submit-btn:active,
 .phrase-option:active {
   transform: scale(0.98);
+}
+
+.page,
+.page > .card,
+.page > .home-hero,
+.page > .home-next,
+.page > .home-todo-grid,
+.page > .home-quick-grid,
+.page > .ui-group,
+.page > .workbench-hero,
+.page > .vocab-head,
+.page > .profile-head {
+  animation: none;
 }
