@@ -1028,17 +1028,31 @@ const attachStudentNames = async (lessons, students) => {
   });
 };
 
+const getDailyStatsReviewedCount = (dailyStats) => {
+  if (!dailyStats) return 0;
+  if (Array.isArray(dailyStats.reviewedWordKeys)) return dailyStats.reviewedWordKeys.length;
+  return Math.max(0, Number(dailyStats.reviewedWordCount) || 0);
+};
+
+const getTodayStatsForPlan = (dailyStats, dailyPlan) => {
+  const day = Number(dailyPlan && dailyPlan.learningDay);
+  return (dailyStats || []).find((item) => Number(item && item.learningDay) === day) || null;
+};
+
+const applyDailyProgressToSummary = (summary, dailyStats, goal) => {
+  const todayReviewedCount = dailyStats ? getDailyStatsReviewedCount(dailyStats) : Math.max(0, Number(summary && summary.todayReviewedCount) || 0);
+  const safeGoal = Math.max(0, Number(goal) || 0);
+  return Object.assign({}, summary, {
+    todayReviewedCount,
+    todayRemainingCount: Math.max(0, safeGoal - todayReviewedCount),
+  });
+};
+
 const buildVocabularyTodayPulse = (student, dailyStats) => {
   const safeStudent = sanitizeStudent(student, false);
   const dailyPlan = safeStudent.vocabularyDailyPlan || {};
   const goal = Math.max(0, Number(dailyPlan.dailyGoal || 0));
-  const reviewedCount = Math.max(
-    0,
-    Number(dailyStats && dailyStats.reviewedWordCount)
-      || (Array.isArray(dailyStats && dailyStats.reviewedWordKeys)
-        ? dailyStats.reviewedWordKeys.length
-        : 0)
-  );
+  const reviewedCount = dailyStats ? getDailyStatsReviewedCount(dailyStats) : 0;
   const remainingCount = Math.max(0, goal - reviewedCount);
   const spellingCounts = (dailyStats && dailyStats.spellingCounts) || {};
   const selfRatingCounts = (dailyStats && dailyStats.selfRatingCounts) || {};
@@ -3343,11 +3357,9 @@ const buildVocabularyWeeklyStats = (items, nowMs = Date.now()) => {
   let hasLegacyCombinedStats = false;
   for (let learningDay = today - 6; learningDay <= today; learningDay += 1) {
     const source = byDay.get(learningDay) || {};
-    const reviewedWordCount = Math.max(
-      0,
-      Number(source.reviewedWordCount)
-        || (Array.isArray(source.reviewedWordKeys) ? source.reviewedWordKeys.length : 0)
-    );
+    const reviewedWordCount = source.reviewedWordKeys || source.reviewedWordCount
+      ? getDailyStatsReviewedCount(source)
+      : 0;
     const dailyGoal = Math.max(0, Number(source.dailyGoal) || 0);
     const resultCounts = Object.assign(
       { forgot: 0, hard: 0, known: 0, easy: 0 },
@@ -3391,16 +3403,12 @@ const buildVocabularyWeeklyStats = (items, nowMs = Date.now()) => {
     });
   }
   const todaySource = byDay.get(today);
-  const todayReviewedCount = todaySource
-    ? Math.max(0, Number(todaySource.reviewedWordCount) || (todaySource.reviewedWordKeys || []).length)
-    : 0;
+  const todayReviewedCount = todaySource ? getDailyStatsReviewedCount(todaySource) : 0;
   let streakDays = 0;
   const streakStartDay = todayReviewedCount > 0 ? today : today - 1;
   for (let learningDay = streakStartDay; learningDay >= today - 365; learningDay -= 1) {
     const source = byDay.get(learningDay);
-    const count = source
-      ? Math.max(0, Number(source.reviewedWordCount) || (source.reviewedWordKeys || []).length)
-      : 0;
+    const count = source ? getDailyStatsReviewedCount(source) : 0;
     if (!count) break;
     streakDays += 1;
   }
@@ -3452,6 +3460,7 @@ const buildStudentVocabularyOverview = async (student) => {
       : Promise.resolve([]),
     loadAllVocabularyDocuments("vocabularyProgress", { studentId: student._id }),
   ]);
+  const todayDailyStats = getTodayStatsForPlan(dailyStats, dailyPlan);
   const view = vocabulary.buildVocabularyView({
     library,
     settings,
@@ -3459,11 +3468,14 @@ const buildStudentVocabularyOverview = async (student) => {
     progressItems,
     isTeacher: false,
     student,
+    reviewedWordKeys: todayDailyStats && Array.isArray(todayDailyStats.reviewedWordKeys)
+      ? todayDailyStats.reviewedWordKeys
+      : undefined,
   });
   return {
     enabled,
     dailyPlan,
-    summary: view.summary,
+    summary: applyDailyProgressToSummary(view.summary, todayDailyStats, dailyPlan.dailyGoal),
     weeklyStats: buildVocabularyWeeklyStats(dailyStats),
   };
 };
@@ -3659,9 +3671,7 @@ const getVocabularyData = async (event) => {
     units: buildVocabularyUnits(library, settings.levelIds, settings).filter((unit) => unit.enabled),
   };
   const dailyStats = await loadAllVocabularyDocuments("vocabularyDailyStats", { studentId });
-  const todayDailyStats = (dailyStats || []).find((item) => (
-    Number(item && item.learningDay) === Number(dailyPlan.learningDay)
-  ));
+  const todayDailyStats = getTodayStatsForPlan(dailyStats, dailyPlan);
   const weeklyStats = buildVocabularyWeeklyStats(dailyStats);
   if (!enabled && identity.role === "student") {
     return Object.assign({}, baseResponse, {
@@ -3708,6 +3718,7 @@ const getVocabularyData = async (event) => {
     })
     : null;
   return attachVocabularyAudioUrls(Object.assign({}, baseResponse, view, browsePage, {
+    summary: applyDailyProgressToSummary(view.summary, todayDailyStats, dailyPlan.dailyGoal),
     weeklyStats,
     pendingWords: view.pendingWords.slice(0, 100),
     quizPlan,

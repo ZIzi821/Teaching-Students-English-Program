@@ -15,6 +15,12 @@ assert(resetHandler.includes("vocabulary.buildPushBackProgress(work.item || {}, 
 assert(!resetHandler.includes('buildReviewProgress(item, "hard"'), "Push-back must not record a fake review");
 assert(resetHandler.includes("data.wordKeys") && resetHandler.includes('identity.role === "student"'), "Selected-word push-back and student permission checks are required");
 assert(backend.includes("supportsPushBackSelection: true"), "Capability flag must be returned for safe frontend push-back");
+const overviewBuilder = backend.slice(
+  backend.indexOf("const buildStudentVocabularyOverview = async"),
+  backend.indexOf("const buildVocabularyUnits =")
+);
+assert(overviewBuilder.includes("getTodayStatsForPlan(dailyStats, dailyPlan)") && overviewBuilder.includes("reviewedWordKeys:") && overviewBuilder.includes("applyDailyProgressToSummary"), "Teacher student-detail vocabulary card must use daily stats progress just like home");
+assert(backend.includes("summary: applyDailyProgressToSummary(view.summary, todayDailyStats, dailyPlan.dailyGoal)"), "Vocabulary data API summary must share the same daily count as home and student detail");
 
 const now = Date.now();
 const pushed = vocabulary.buildPushBackProgress({
