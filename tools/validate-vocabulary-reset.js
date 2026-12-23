@@ -79,6 +79,44 @@ const viewWithEmptyKeys = vocabulary.buildVocabularyView({
 });
 assert.strictEqual(viewWithEmptyKeys.summary.todayReviewedCount, 0, "Pushed-back words with no daily completion credit must show 0 today");
 assert.strictEqual(viewWithEmptyKeys.todayReviewedWords.length, 0, "Pushed-back words must not appear as today's learned words");
+assert.strictEqual((backend.match(/reviewedWordKeys: todayDailyStats && Array\.isArray\(todayDailyStats\.reviewedWordKeys\)\s*\? todayDailyStats\.reviewedWordKeys\s*\: \[\]/g) || []).length, 2, "Both production vocabulary views must pass [] instead of undefined when today has no daily stats document");
+
+const letterOnlyLibrary = {
+  levels: [{ id: "0A", label: "启蒙", order: 0, isTextbook: false }],
+  words: "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map((ch, idx) => ({
+    key: `letter-${ch.toLowerCase()}`,
+    word: `${ch} ${ch.toLowerCase()}`,
+    meaning: `字母 ${ch}`,
+    levelId: "0A",
+    unitId: "letters",
+    unitLabel: "26 个英文字母",
+    order: idx + 1,
+  })),
+};
+const letterSettings = { levelIds: ["0A"], dailyGoal: 10, disabledUnitIds: [] };
+const letterProgress = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map((ch, idx) => ({
+  wordKey: `letter-${ch.toLowerCase()}`,
+  stage: 3,
+  reviewCount: 5,
+  lastReviewedAtMs: ch === "I" ? now - 7200000 : now - 600000,
+  nextReviewAtMs: ch === "I" ? now - 10000 : now - 60000,
+}));
+const letterQueueView = vocabulary.buildVocabularyView({
+  library: letterOnlyLibrary,
+  settings: letterSettings,
+  mistakes: [],
+  progressItems: letterProgress,
+  isTeacher: true,
+  student: { _id: "letter-queue-test", vocabularyEnabled: true, vocabularySettings: letterSettings },
+  nowMs: now,
+  reviewedWordKeys: [],
+});
+const expectedAlphabetKeys = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map((ch) => `letter-${ch.toLowerCase()}`);
+assert.deepStrictEqual(letterQueueView.letterWords.map((item) => item.key), expectedAlphabetKeys, "letterWords must contain all 26 letters in strict A-to-Z teaching order");
+assert.strictEqual(letterQueueView.letterWords[7].key, "letter-h");
+assert.strictEqual(letterQueueView.letterWords[8].key, "letter-i", "I must be the 9th letter between H and J");
+assert.strictEqual(letterQueueView.letterWords[9].key, "letter-j");
+assert.strictEqual(letterQueueView.summary.todayReviewedCount, 0, "Planned letters must not be counted as already learned");
 
 const pageJs = fs.readFileSync(path.join(root, "miniprogram", "pages", "vocabulary", "index.js"), "utf8");
 assert(pageJs.includes('detailSection: "stats"'), "Progress must be the default vocabulary detail section");
@@ -90,7 +128,7 @@ const pageWxml = fs.readFileSync(path.join(root, "miniprogram", "pages", "vocabu
 assert(pageWxml.includes("选择单词打回") && pageWxml.includes("全部打回已掌握") && pageWxml.includes("全选当前列表") && pageWxml.includes("‹ 返回"));
 assert(pageJs.includes('browseTab: "all"') && pageJs.includes("onPushBackSearchInput") && pageWxml.includes("visiblePushBackCandidates"), "Push-back picker must cover the whole vocabulary with search, not only mastered words");
 const studyJs = fs.readFileSync(path.join(root, "miniprogram", "pages", "vocabulary-study", "index.js"), "utf8");
-assert(studyJs.includes("const plannedWords = (result.todayWords || [])") && !studyJs.includes("item.isDue !== false"), "Audio recall queue must not drop non-due words such as letter-i");
+assert(studyJs.includes("const sourceWords = this.buildPlannedStudyQueue(result, MAX_SESSION_WORDS)") && !studyJs.includes("item.isDue !== false"), "Audio recall queue must include full alphabet and never drop non-due letters");
 assert(!pageWxml.includes("item.isEasy"), "All mastered words must allow selection");
 
 console.log("Vocabulary detail defaults, selectable push-back and non-counting push-back validation passed");

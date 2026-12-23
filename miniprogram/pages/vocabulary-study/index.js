@@ -344,6 +344,14 @@ Page({
     return queue;
   },
 
+  buildPlannedStudyQueue(result, maxCount) {
+    const letterWords = result && Array.isArray(result.letterWords) ? result.letterWords : [];
+    if (!letterWords.length) return null;
+    const letterKeys = new Set(letterWords.map((item) => item && item.key));
+    const otherTodayWords = (result.todayWords || []).filter((item) => item && item.key && !letterKeys.has(item.key));
+    return letterWords.concat(otherTodayWords).slice(0, maxCount);
+  },
+
   loadSpellSession() {
     if (!this.data.studentId) {
       this.setData({ spellLoading: false, spellError: "缺少学生信息" });
@@ -371,7 +379,8 @@ Page({
       const readOnly = Boolean(result.readOnly || role === "teacher");
       let queueSource = [];
       if (scope === "smart") {
-        queueSource = this.buildSmartSpellQueue(result.todayWords || [], MAX_SPELL_SESSION_WORDS);
+        queueSource = this.buildPlannedStudyQueue(result, MAX_SPELL_SESSION_WORDS)
+          || this.buildSmartSpellQueue(result.todayWords || [], MAX_SPELL_SESSION_WORDS);
         if (!queueSource.length && readOnly) {
           queueSource = (result.todayReviewedWords || []).slice(0, MAX_SPELL_SESSION_WORDS);
         }
@@ -827,7 +836,8 @@ Page({
       if (!result.success) throw new Error(result.message || "暂时无法准备今日单词");
       const role = String(result.role || "");
       const readOnly = Boolean(result.readOnly || role === "teacher");
-      const plannedWords = (result.todayWords || [])
+      const sourceWords = this.buildPlannedStudyQueue(result, MAX_SESSION_WORDS) || (result.todayWords || []);
+      const plannedWords = sourceWords
         .filter((item) => item && item.word)
         .slice(0, MAX_SESSION_WORDS)
         .map((item, index) => this.prepareWord(item, index));

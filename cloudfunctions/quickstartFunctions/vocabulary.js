@@ -741,6 +741,9 @@ const buildVocabularyView = ({
   const remainingSlots = Math.max(0, normalizedSettings.dailyGoal - retainedReviewedWords.length);
   const newDueWords = dueWords.filter((item) => !reviewedTodayKeys.has(item.key));
   const todayWords = retainedReviewedWords.concat(newDueWords.slice(0, remainingSlots));
+  const letterWords = confirmedWords
+    .filter((item) => item.unitId === "letters")
+    .sort((left, right) => left.sortOrder - right.sortOrder || left.word.localeCompare(right.word, "en"));
   const todayReviewedCount = retainedReviewedWords.length;
   const memoryOverview = englishMemoryScheduler.buildMemoryOverview(confirmedWords, nowMs, memoryFactor);
   const summary = {
@@ -783,6 +786,7 @@ const buildVocabularyView = ({
     settings: normalizedSettings,
     summary,
     todayWords,
+    letterWords,
     todayReviewedWords: reviewedTodayWords,
     words: confirmedWords,
     pendingWords: isTeacher ? pendingWords : [],

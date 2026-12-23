@@ -1040,7 +1040,7 @@ const getTodayStatsForPlan = (dailyStats, dailyPlan) => {
 };
 
 const applyDailyProgressToSummary = (summary, dailyStats, goal) => {
-  const todayReviewedCount = dailyStats ? getDailyStatsReviewedCount(dailyStats) : Math.max(0, Number(summary && summary.todayReviewedCount) || 0);
+  const todayReviewedCount = dailyStats ? getDailyStatsReviewedCount(dailyStats) : 0;
   const safeGoal = Math.max(0, Number(goal) || 0);
   return Object.assign({}, summary, {
     todayReviewedCount,
@@ -3490,7 +3490,7 @@ const buildStudentVocabularyOverview = async (student) => {
     student,
     reviewedWordKeys: todayDailyStats && Array.isArray(todayDailyStats.reviewedWordKeys)
       ? todayDailyStats.reviewedWordKeys
-      : undefined,
+      : [],
   });
   return {
     enabled,
@@ -3600,7 +3600,7 @@ const buildVocabularyBrowsePage = (view, data) => {
 
 const attachVocabularyAudioUrls = async (response) => {
   const result = response || {};
-  const listNames = ["todayWords", "todayReviewedWords", "words"];
+  const listNames = ["todayWords", "letterWords", "todayReviewedWords", "words"];
   listNames.forEach((name) => {
     if (Array.isArray(result[name])) {
       result[name] = wordExamples.attachExamples(result[name]);
@@ -3700,6 +3700,7 @@ const getVocabularyData = async (event) => {
       summary: getEmptyVocabularySummary(settings.dailyGoal),
       weeklyStats,
       todayWords: [],
+      letterWords: [],
       todayReviewedWords: [],
       words: [],
       pendingWords: [],
@@ -3726,7 +3727,7 @@ const getVocabularyData = async (event) => {
     student: studentRes.data,
     reviewedWordKeys: todayDailyStats && Array.isArray(todayDailyStats.reviewedWordKeys)
       ? todayDailyStats.reviewedWordKeys
-      : undefined,
+      : [],
   });
   const browsePage = buildVocabularyBrowsePage(view, data);
   const quizPlan = data.quizMode === true

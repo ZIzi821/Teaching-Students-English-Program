@@ -293,6 +293,20 @@ const run = async () => {
 
   assert(studyPageWxml.includes('auto-capitalize="{{spellAutoCapitalize}}"'));
   assert(!studyPageWxml.includes("study-feature-links") && !studyPageWxml.includes("spell-scope-chip"), "Study top feature buttons and scope chips must be simplified");
+  const alphabetItems = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map((ch, i) =>
+    serverWord("letter-" + ch.toLowerCase(), ch, "字母 " + ch, 2, "Example " + ch + " sentence ____. ", "")
+  );
+  const combinedQueue = letterPage.buildPlannedStudyQueue({ letterWords: alphabetItems, todayWords: [smartItems[0]] }, 30);
+  const expectedLetterKeys = "abcdefghijklmnopqrstuvwxyz".split("").map((c) => "letter-" + c);
+  assert.deepStrictEqual(
+    combinedQueue.slice(0, 26).map((item) => item.key),
+    expectedLetterKeys,
+    "Smart queue must place all 26 letters in strict A-to-Z order with none missing"
+  );
+  assert.strictEqual(combinedQueue[7].key, "letter-h");
+  assert.strictEqual(combinedQueue[8].key, "letter-i");
+  assert.strictEqual(combinedQueue[9].key, "letter-j");
+  assert.strictEqual(combinedQueue[26].key, "cat", "General daily words follow the complete alphabet block");
 
   // 5. student-detail 目标保留率表单初始化、选择与保存传参
   let detailDefinition = null;
