@@ -3,12 +3,6 @@
     <view class="study-mode-tab {{studyMode === 'spelling' ? 'study-mode-tab-active' : ''}}" data-mode="spelling" bindtap="switchStudyMode">拼写训练</view>
     <view class="study-mode-tab {{studyMode === 'audio' ? 'study-mode-tab-active' : ''}}" data-mode="audio" bindtap="switchStudyMode">听音回忆</view>
   </view>
-  <view class="study-feature-links" wx:if="{{studentId}}">
-    <view class="study-feature-link" bindtap="goPhrasePractice">短语速刷</view>
-    <view class="study-feature-link" bindtap="goDailyArticle">今日文章</view>
-    <view class="study-feature-link" bindtap="goLearningDashboard">学习看板</view>
-  </view>
-
   <block wx:if="{{studyMode === 'spelling'}}">
     <view class="spell-top-card">
       <view class="spell-top-bar">
@@ -17,16 +11,15 @@
       </view>
       <view class="preview-tip" wx:if="{{readOnly}}">老师预览，记录不保存</view>
 
-      <view class="spell-scope-row">
-        <view
-          wx:for="{{spellScopes}}"
-          wx:key="key"
-          class="spell-scope-chip {{spellScope === item.key ? 'spell-scope-chip-active' : ''}}"
-          data-scope="{{item.key}}"
-          bindtap="onSpellScopeTap"
-        >{{item.label}}</view>
+      <view class="spell-scope-bar">
+        <picker mode="selector" range="{{spellScopes}}" range-key="label" value="{{spellScopeIndex}}" bindchange="onSpellScopeChange">
+          <view class="spell-scope-picker">
+            <text class="spell-scope-caption">范围：{{spellScopeLabel}}</text>
+            <text class="spell-scope-arrow">▾</text>
+          </view>
+        </picker>
+        <text class="spell-scope-note">{{spellScopeHint}}</text>
       </view>
-      <view class="spell-scope-hint">{{spellScopeHint}}</view>
       <view class="spell-count-row">
         <text>学习中 {{spellSummaryInfo.learningCount}} · 已掌握 {{spellSummaryInfo.masteredCount}}</text>
         <text wx:if="{{!spellLoading && spellSessionTotal}}">第 {{spellPosition}} 个 · 共 {{spellSessionTotal}} 个</text>
@@ -48,7 +41,7 @@
         <view class="completion-mark">✓</view>
         <view class="completion-title">这一轮拼写练完了</view>
         <view class="completion-hint" wx:if="{{readOnly}}">老师预览已结束，学生记录保持原状态。</view>
-        <view class="completion-hint" wx:else>系统已按拼写结果更新复习安排，可以接着做一轮单词小测。</view>
+        <view class="completion-hint" wx:else>拼写部分完成了，下一步做听音回忆。</view>
         <view class="result-summary">
           <view><text class="result-number">{{spellStats.correct}}</text><text>拼写正确</text></view>
           <view><text class="result-number">{{spellStats.wrong}}</text><text>拼错次数</text></view>
@@ -57,9 +50,9 @@
       </block>
       <block wx:else>
         <view class="completion-title">这个范围暂时没有单词</view>
-        <view class="completion-hint">可以切到「智能」或换个范围再练，也可以去词库看看进度。</view>
+        <view class="completion-hint">可以在上方切换范围再练，也可以回首页进入下一步。</view>
       </block>
-      <view class="completion-primary" bindtap="goChallenge">② 单词小测</view>
+      <view class="completion-primary" bindtap="goAudioStudy">下一步：听音回忆</view>
       <view class="completion-secondary" bindtap="goVocabularyHome">查看单词记录与词库</view>
     </view>
 
@@ -68,7 +61,7 @@
         <view class="spell-tags-row">
           <view class="spell-tags-left">
             <text class="spell-tag spell-tag-pos" wx:if="{{spellCurrent.partOfSpeech}}">{{spellCurrent.partOfSpeech}}</text>
-            <text class="spell-tag" wx:if="{{spellCurrent.unitId === 'letters'}}">字母</text>
+            <text class="spell-tag" wx:if="{{spellCurrent.unitId === 'letters' && spellCurrent.partOfSpeech !== '字母'}}">字母</text>
             <text class="spell-tag" wx:if="{{spellCurrent.levelLabel}}">{{spellCurrent.levelLabel}}</text>
           </view>
           <view class="spell-audio-actions">
@@ -106,6 +99,7 @@
             wx:if="{{spellPhase === 'input'}}"
             class="spell-overlay-input"
             type="text"
+            auto-capitalize="{{spellAutoCapitalize}}"
             value="{{spellInputValue}}"
             maxlength="{{spellInputMaxlength}}"
             focus="{{spellInputFocus}}"
@@ -255,7 +249,7 @@
           <view><text class="result-number">{{resultCounts.hard}}</text><text>有点难</text></view>
           <view><text class="result-number">{{resultCounts.known + resultCounts.easy}}</text><text>已记住</text></view>
         </view>
-        <view class="completion-primary" bindtap="goChallenge">② 单词小测</view>
+        <view class="completion-primary" bindtap="goChallenge">③ 单词小测</view>
         <view class="completion-secondary" bindtap="goVocabularyHome">查看单词记录与词库</view>
       </view>
 

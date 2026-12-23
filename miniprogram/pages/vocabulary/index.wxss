@@ -711,6 +711,140 @@
   margin-top: 18rpx;
 }
 
+.reset-action-row {
+  display: flex;
+  gap: 16rpx;
+}
+
+.reset-action-row .reset-btn {
+  flex: 1;
+  min-height: 84rpx;
+  padding: 0 14rpx;
+  font-size: 26rpx;
+}
+
+.reset-all-btn {
+  color: var(--danger);
+  border-color: var(--danger-line);
+}
+
+.pushback-mask {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(17, 24, 39, 0.38);
+}
+
+.pushback-sheet {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 28rpx 28rpx 0;
+  padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
+  border-top: 1rpx solid var(--line-strong);
+  border-radius: 24rpx 24rpx 0 0;
+  background: var(--surface);
+}
+
+.pushback-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pushback-close {
+  padding: 8rpx 16rpx;
+  border-radius: 12rpx;
+  color: var(--ink-2);
+  background: var(--surface-2);
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+.pushback-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12rpx;
+}
+
+.pushback-select-all {
+  color: var(--accent);
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+.pushback-scroll {
+  height: 52vh;
+  margin-top: 16rpx;
+}
+
+.pushback-item {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-bottom: 12rpx;
+  padding: 18rpx 20rpx;
+  border: 1rpx solid var(--line);
+  border-radius: 16rpx;
+  background: var(--surface);
+}
+
+.pushback-item-selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.pushback-check {
+  display: flex;
+  width: 36rpx;
+  height: 36rpx;
+  flex: 0 0 36rpx;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  border: 2rpx solid var(--line-strong);
+  border-radius: 12rpx;
+  color: var(--on-fill);
+  font-size: 24rpx;
+  font-weight: 700;
+}
+
+.pushback-item-selected .pushback-check {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.pushback-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.pushback-word {
+  color: var(--ink);
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.pushback-meaning {
+  margin-top: 2rpx;
+  color: var(--ink-2);
+  font-size: 24rpx;
+}
+
+.pushback-footer {
+  padding-top: 18rpx;
+}
+
+.pushback-confirm {
+  min-height: 88rpx;
+  font-size: 30rpx;
+}
+
 .reset-card .section-hint {
   margin-top: 8rpx;
 }

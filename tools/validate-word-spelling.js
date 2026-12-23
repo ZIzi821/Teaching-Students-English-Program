@@ -244,6 +244,53 @@ const run = async () => {
   assert.strictEqual(previewPage.data.spellPhase, "result", "教师预览本地展示作答结果");
   assert.strictEqual(cloudCalls.length, callsBeforeSkip, "教师预览不调用写接口");
 
+  // 4.8 句首大写强校验：字母 A 与句首单词小写判错，首字母大写判对，输入不被强制转小写
+  const letterItem = Object.assign(
+    serverWord("letter-a", "A", "字母 A", 1, "____ is the first letter of the English alphabet.", ""),
+    { unitId: "letters", partOfSpeech: "字母" }
+  );
+  const letterPage = createInstance({
+    studentId: "s-1",
+    studyMode: "spelling",
+    readOnly: true,
+    canReview: false,
+    spellPhase: "input",
+  });
+  letterPage.spellRetryCounts = {};
+  const letterWord = letterPage.prepareSpellWord(letterItem, false, 0);
+  assert.strictEqual(letterWord.requiresCapital, true);
+  assert.strictEqual(letterWord.expectedCaseLetters, "A");
+  letterPage.setData({ spellCurrent: letterWord, spellWords: [letterWord], spellIndex: 0 });
+  letterPage.refreshSpellInputState("a");
+  assert.strictEqual(letterPage.data.spellTyped, "a", "Lowercase input must stay lowercase in cells");
+  assert.strictEqual(letterPage.data.spellCells[0].display, "a");
+  letterPage.submitSpelling();
+  assert.strictEqual(letterPage.data.spellCorrect, false, "Lowercase a must not pass a sentence-initial capital answer");
+  assert(letterPage.data.spellFeedbackHint.includes("大写"), "Lowercase feedback must explain capital requirement");
+  letterPage.setData({ spellPhase: "input" });
+  letterPage.refreshSpellInputState("A");
+  assert.strictEqual(letterPage.data.spellCells[0].display, "A", "Capital-lock uppercase A must stay uppercase");
+  letterPage.submitSpelling();
+  assert.strictEqual(letterPage.data.spellCorrect, true, "Uppercase A passes sentence-initial spelling");
+
+  const appleWord = letterPage.prepareSpellWord(
+    serverWord("apple", "apple", "苹果", 0, "____ is red.", ""),
+    false,
+    0
+  );
+  assert.strictEqual(appleWord.expectedCaseLetters, "Apple");
+  letterPage.setData({ spellCurrent: appleWord, spellWords: [appleWord], spellPhase: "input" });
+  letterPage.refreshSpellInputState("apple");
+  letterPage.submitSpelling();
+  assert.strictEqual(letterPage.data.spellCorrect, false, "Lowercase sentence-initial word must fail");
+  letterPage.setData({ spellPhase: "input" });
+  letterPage.refreshSpellInputState("Apple");
+  letterPage.submitSpelling();
+  assert.strictEqual(letterPage.data.spellCorrect, true, "Sentence-initial Apple passes");
+
+  assert(studyPageWxml.includes('auto-capitalize="{{spellAutoCapitalize}}"'));
+  assert(!studyPageWxml.includes("study-feature-links") && !studyPageWxml.includes("spell-scope-chip"), "Study top feature buttons and scope chips must be simplified");
+
   // 5. student-detail 目标保留率表单初始化、选择与保存传参
   let detailDefinition = null;
   const detailWx = {

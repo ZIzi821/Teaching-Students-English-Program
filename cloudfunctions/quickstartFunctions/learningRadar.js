@@ -57,12 +57,151 @@ const getPlanByTemplateKey = (templateKey) => (
   getPlans().find((plan) => plan.templateKey === asText(templateKey)) || null
 );
 
-const getPlanForStudent = (student = {}) => {
+const MAX_CUSTOM_STAGES = 12;
+const MAX_STAGE_TITLE_LENGTH = 40;
+const MAX_STAGE_GOAL_LENGTH = 200;
+const STAGE_ID_PATTERN = /^[A-Za-z0-9_-]{2,80}$/;
+
+const getBasePlanForStudent = (student = {}) => {
   const templatePlan = getPlanByTemplateKey(student.lessonTemplateKey);
   const savedPlan = getPlanByKey(student.learningPlan && student.learningPlan.planKey);
   if (templatePlan) return templatePlan;
   if (!asText(student.lessonTemplateKey) && savedPlan) return savedPlan;
   return null;
+};
+
+const copySkills = (skills = [], idSuffix = "") => skills.map((skill) => ({
+  skillId: idSuffix ? `${skill.skillId}__${idSuffix}` : String(skill.skillId || ""),
+  dimensionId: asText(skill.dimensionId),
+  label: asText(skill.label),
+  core: skill.core === true,
+  weight: Number(skill.weight) > 0 ? Number(skill.weight) : 1,
+  focusType: asText(skill.focusType),
+  evidenceModes: Array.isArray(skill.evidenceModes) ? skill.evidenceModes.map(asText).filter(Boolean) : [],
+}));
+
+const applySequentialStageLabels = (stages = []) => {
+  let formalIndex = 0;
+  return stages.map((stage) => {
+    const isPreparatory = stage.isPreparatory === true;
+    if (!isPreparatory) formalIndex += 1;
+    return Object.assign({}, stage, {
+      stageLabel: isPreparatory ? "阶段 0" : `第 ${formalIndex} 阶段`,
+    });
+  });
+};
+
+const sanitizeStoredCustomStages = (basePlan, rawStages) => {
+  if (!basePlan || !Array.isArray(rawStages) || !rawStages.length || rawStages.length > MAX_CUSTOM_STAGES) {
+    return null;
+  }
+  const stageIds = new Set();
+  const skillIds = new Set();
+  const dimensionIds = new Set((basePlan.dimensions || []).map((item) => item.dimensionId));
+  const stages = [];
+  for (const raw of rawStages) {
+    if (!raw || typeof raw !== "object") return null;
+    const stageId = asText(raw.stageId);
+    const stageTitle = asText(raw.stageTitle).slice(0, MAX_STAGE_TITLE_LENGTH);
+    if (!STAGE_ID_PATTERN.test(stageId) || stageIds.has(stageId) || !stageTitle) return null;
+    if (!Array.isArray(raw.skills) || !raw.skills.length) return null;
+    const skills = [];
+    for (const rawSkill of raw.skills) {
+      const skillId = asText(rawSkill && rawSkill.skillId);
+      const label = asText(rawSkill && rawSkill.label);
+      if (!skillId || skillIds.has(skillId) || !label) return null;
+      if (!dimensionIds.has(rawSkill.dimensionId) || !FOCUS_LABELS[rawSkill.focusType]) return null;
+      skillIds.add(skillId);
+      skills.push(copySkills([rawSkill])[0]);
+    }
+    stageIds.add(stageId);
+    stages.push({
+      stageId,
+      stageTitle,
+      goal: asText(raw.goal).slice(0, MAX_STAGE_GOAL_LENGTH),
+      skills,
+      isPreparatory: raw.isPreparatory === true,
+    });
+  }
+  return applySequentialStageLabels(stages);
+};
+
+const buildCustomStagesForSave = (basePlan, currentEffectivePlan, requestedItems) => {
+  if (!basePlan || !currentEffectivePlan || !Array.isArray(requestedItems)) {
+    const error = new Error("阶段设置格式不正确");
+    error.code = "INVALID_CUSTOM_STAGES";
+    throw error;
+  }
+  if (!requestedItems.length) return [];
+  if (requestedItems.length > MAX_CUSTOM_STAGES) {
+    const error = new Error(`阶段最多 ${MAX_CUSTOM_STAGES} 个`);
+    error.code = "INVALID_CUSTOM_STAGES";
+    throw error;
+  }
+  const existingById = new Map((currentEffectivePlan.stages || []).map((stage) => [stage.stageId, stage]));
+  const usedStageIds = new Set();
+  const usedSkillIds = new Set();
+  const stamp = Date.now().toString(36);
+  const result = [];
+
+  requestedItems.forEach((item, index) => {
+    const fail = (message) => {
+      const error = new Error(message);
+      error.code = "INVALID_CUSTOM_STAGES";
+      throw error;
+    };
+    if (!item || typeof item !== "object") fail("阶段信息不完整");
+    const requestedId = asText(item.stageId);
+    const stageTitle = asText(item.stageTitle).slice(0, MAX_STAGE_TITLE_LENGTH);
+    if (!stageTitle) fail(`第 ${index + 1} 个阶段请填写阶段名称`);
+    const goal = asText(item.goal).slice(0, MAX_STAGE_GOAL_LENGTH);
+    const existing = requestedId ? existingById.get(requestedId) : null;
+    if (requestedId && !existing) fail("阶段列表已变化，请刷新后重试");
+
+    let stageId;
+    let skills;
+    let isPreparatory = false;
+    if (existing) {
+      stageId = existing.stageId;
+      skills = copySkills(existing.skills || []);
+      isPreparatory = existing.isPreparatory === true || existing.stageLabel === "阶段 0";
+    } else {
+      const sourceStageId = asText(item.sourceStageId);
+      const sourceStage = (currentEffectivePlan.stages || []).find((stage) => stage.stageId === sourceStageId)
+        || currentEffectivePlan.stages[0];
+      if (!sourceStage || !(sourceStage.skills || []).length) fail("新增阶段需要复制一组现有能力目标");
+      stageId = `custom_${stamp}_${index + 1}`;
+      let stageIdCounter = 2;
+      while (usedStageIds.has(stageId)) {
+        stageId = `custom_${stamp}_${index + 1}_${stageIdCounter}`;
+        stageIdCounter += 1;
+      }
+      skills = sourceStage.skills.map((skill, skillIndex) => {
+        const candidateSuffix = `${stamp}_${index + 1}_${skillIndex + 1}`;
+        const cloned = copySkills([skill], candidateSuffix)[0];
+        cloned.skillId = cloned.skillId.slice(0, 120);
+        return cloned;
+      });
+    }
+
+    if (usedStageIds.has(stageId)) fail("阶段编号重复，请重试");
+    usedStageIds.add(stageId);
+    skills.forEach((skill) => {
+      if (usedSkillIds.has(skill.skillId)) fail("能力目标编号重复，请重试");
+      usedSkillIds.add(skill.skillId);
+    });
+    result.push({ stageId, stageTitle, goal, skills, isPreparatory });
+  });
+
+  return applySequentialStageLabels(result);
+};
+
+const getPlanForStudent = (student = {}) => {
+  const basePlan = getBasePlanForStudent(student);
+  if (!basePlan) return null;
+  const customStages = sanitizeStoredCustomStages(basePlan, student.learningPlan && student.learningPlan.customStages);
+  if (!customStages || !customStages.length) return basePlan;
+  return Object.assign({}, basePlan, { stages: customStages, hasCustomStages: true });
 };
 
 const getAllSkills = (plan) => (plan && plan.stages || []).reduce((result, stage) => (
@@ -94,7 +233,7 @@ const normalizeLearningPlan = (student = {}, plan = getPlanForStudent(student)) 
       changedAtMs: Math.max(0, Number(item && item.changedAtMs) || 0),
     }))
     .filter((item) => validStageIds.includes(item.toStageId));
-  return {
+  const normalized = {
     planKey: plan.planKey,
     planVersion: LEARNING_PLAN_CONFIG.version,
     currentStageId,
@@ -102,6 +241,9 @@ const normalizeLearningPlan = (student = {}, plan = getPlanForStudent(student)) 
     teacherPinnedSkillIds,
     stageHistory,
   };
+  const customStages = sanitizeStoredCustomStages(getBasePlanForStudent(student) || plan, source.customStages);
+  if (customStages && customStages.length) normalized.customStages = customStages;
+  return normalized;
 };
 
 const getDocumentTime = (document = {}) => {
@@ -589,11 +731,13 @@ const buildLearningRadar = (input = {}) => {
       stageTitle: context.stage.stageTitle,
       goal: context.stage.goal,
     },
+    hasCustomStages: context.plan.hasCustomStages === true,
     stageOptions: context.plan.stages.map((stage) => ({
       stageId: stage.stageId,
       stageLabel: stage.stageLabel,
       stageTitle: stage.stageTitle,
       goal: stage.goal,
+      isPreparatory: stage.isPreparatory === true || stage.stageLabel === "阶段 0",
     })),
     skillCatalog: getAllSkills(context.plan).map((skill) => ({
       skillId: skill.skillId,
@@ -665,12 +809,16 @@ module.exports = {
   LEARNING_PLAN_CONFIG,
   SOURCE_WEIGHTS,
   STATUS_DEFINITIONS,
+  MAX_CUSTOM_STAGES,
+  buildCustomStagesForSave,
   buildLearningRadar,
   getAllSkills,
+  getBasePlanForStudent,
   getPlanByKey,
   getPlanByTemplateKey,
   getPlanForStudent,
   normalizeLearningPlan,
   normalizeObservationStatus,
+  sanitizeStoredCustomStages,
   validatePlanConfiguration,
 };

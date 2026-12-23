@@ -60,21 +60,6 @@
 
   </view>
 
-  <view class="card learning-plan-card" wx:if="{{learningPlanAvailable}}">
-    <view class="learning-plan-kicker">当前学习计划</view>
-    <view class="learning-plan-stage">{{learningStageLabel}}</view>
-    <view class="field learning-focus-field">
-      <view class="label">本节课类型</view>
-      <picker mode="selector" range="{{learningFocusOptions}}" range-key="label" value="{{learningFocusIndex}}" bindchange="onLearningFocusChange">
-        <view class="picker-value">{{learningFocusOptions[learningFocusIndex].label}}</view>
-      </picker>
-    </view>
-    <view class="learning-plan-suggestion" wx:if="{{suggestedSkillLabel}}">
-      建议重点：{{suggestedSkillLabel}}
-    </view>
-    <view class="learning-plan-note">这里标记课程所在阶段，阶段依据能力达标情况推进。</view>
-  </view>
-
   <view class="card previous-reference-card" wx:if="{{previousLessonReference}}">
     <view class="previous-reference-head" bindtap="togglePreviousLessonReference">
       <view>
@@ -89,8 +74,7 @@
       <view class="previous-reference-empty" wx:if="{{!previousLessonReference.hasReferenceContent}}">上一节课没有填写课后整理内容。</view>
       <block wx:if="{{previousLessonReference.lessonTemplateKey === 'feng_beginner'}}">
         <view class="previous-reference-row" wx:if="{{previousLessonReference.reviewContent}}"><text>今日复习</text><view>{{previousLessonReference.reviewContent}}</view></view>
-        <view class="previous-reference-row" wx:if="{{previousLessonReference.taughtContent}}"><text>今日新内容</text><view>{{previousLessonReference.taughtContent}}</view></view>
-        <view class="previous-reference-row" wx:if="{{previousLessonReference.masterySummary}}"><text>掌握情况</text><view>{{previousLessonReference.masterySummary}}</view></view>
+        <view class="previous-reference-row" wx:if="{{previousLessonReference.contentMasteryText}}"><text>新内容与掌握情况</text><view>{{previousLessonReference.contentMasteryText}}</view></view>
       </block>
       <block wx:else>
         <view class="previous-reference-row" wx:if="{{previousLessonReference.taughtContent}}"><text>上节内容</text><view>{{previousLessonReference.taughtContent}}</view></view>

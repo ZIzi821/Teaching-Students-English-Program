@@ -195,8 +195,7 @@
           class="restore-word-btn"
           wx:if="{{canReview && !searchActive && activeTab === 'mastered' && item.meaningShown}}"
           data-key="{{item.key}}"
-          data-result="hard"
-          bindtap="reviewWord"
+          bindtap="pushBackSingleWord"
         >打回</view>
       </view>
 
@@ -231,8 +230,11 @@
 
       <view class="card reset-card" wx:if="{{isTeacherManager}}">
         <view class="section-title">复习调整</view>
-        <view class="section-hint">把已掌握单词重新排入复习。</view>
-        <view class="ghost-btn reset-btn {{resettingMastery ? 'disabled-action' : ''}}" bindtap="resetMasteredWords">{{resettingMastery ? '正在打回…' : '批量打回已掌握'}}</view>
+        <view class="section-hint">打回后重新进入待复习，不会算作今天的已学单词。</view>
+        <view class="reset-action-row">
+          <view class="ghost-btn reset-btn {{resettingMastery ? 'disabled-action' : ''}}" bindtap="openPushBackSheet">选择单词打回</view>
+          <view class="ghost-btn reset-btn reset-all-btn {{resettingMastery ? 'disabled-action' : ''}}" bindtap="resetMasteredWords">{{resettingMastery ? '正在打回…' : '全部打回已掌握'}}</view>
+        </view>
       </view>
 
       <view class="card teacher-daily-card" wx:if="{{isTeacherManager}}">
@@ -418,4 +420,31 @@
       </block>
     </block>
   </block>
+
+  <view class="pushback-mask" wx:if="{{showPushBackSheet}}" bindtap="closePushBackSheet" catchtouchmove="noop">
+    <view class="pushback-sheet" catchtap="noop">
+      <view class="pushback-head">
+        <view class="section-title">选择要打回的单词</view>
+        <view class="pushback-close" bindtap="closePushBackSheet">关闭</view>
+      </view>
+      <view class="pushback-toolbar">
+        <text class="section-hint">已选 {{pushBackSelectedCount}} / {{pushBackCandidates.length}} 个</text>
+        <view class="pushback-select-all" bindtap="toggleAllPushBack">{{pushBackAllSelected ? '取消全选' : '全选'}}</view>
+      </view>
+      <scroll-view scroll-y enhanced show-scrollbar="{{false}}" class="pushback-scroll">
+        <view class="loading-card" wx:if="{{pushBackLoading}}">正在读取已掌握单词…</view>
+        <view class="empty" wx:elif="{{!pushBackCandidates.length}}">当前没有可打回的已掌握单词。</view>
+        <view class="pushback-item {{item.selected ? 'pushback-item-selected' : ''}}" wx:for="{{pushBackCandidates}}" wx:key="key" data-key="{{item.key}}" bindtap="togglePushBackItem" hover-class="ui-pressed">
+          <view class="pushback-check">{{item.selected ? '✓' : ''}}</view>
+          <view class="pushback-copy">
+            <view class="pushback-word">{{item.word}}</view>
+            <view class="pushback-meaning" wx:if="{{item.meaning}}">{{item.meaning}}</view>
+          </view>
+        </view>
+      </scroll-view>
+      <view class="pushback-footer">
+        <view class="primary-btn pushback-confirm {{(!pushBackSelectedCount || resettingMastery) ? 'disabled-action' : ''}}" bindtap="confirmSelectedPushBack">打回选中的 {{pushBackSelectedCount}} 个</view>
+      </view>
+    </view>
+  </view>
 </view>

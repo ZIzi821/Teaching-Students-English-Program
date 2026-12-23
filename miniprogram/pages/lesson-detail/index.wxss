@@ -329,8 +329,7 @@
 }
 
 .previous-lesson-reference,
-.follow-reading-box,
-.learning-plan-lesson-box {
+.follow-reading-box {
   margin-bottom: 28rpx;
   padding: 24rpx;
   border-radius: 16rpx;
@@ -344,14 +343,12 @@
   gap: 16rpx;
 }
 
-.previous-lesson-reference-kicker,
-.learning-plan-lesson-kicker {
+.previous-lesson-reference-kicker {
   color: var(--ink-3);
   font-size: 24rpx;
 }
 
-.previous-lesson-reference-title,
-.learning-plan-lesson-stage {
+.previous-lesson-reference-title {
   color: var(--ink);
   font-weight: 500;
 }
@@ -387,6 +384,10 @@
   color: var(--ink-3);
 }
 
+.previous-lesson-reference-row text.previous-lesson-reference-wide-label {
+  flex-basis: 170rpx;
+}
+
 .previous-lesson-reference-row view {
   min-width: 0;
   flex: 1;
@@ -411,10 +412,6 @@
   margin-top: 12rpx;
   color: var(--warn);
   font-size: 26rpx;
-}
-
-.learning-focus-field {
-  margin: 16rpx 0 0;
 }
 
 .observation-editor-head {

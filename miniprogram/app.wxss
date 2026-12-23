@@ -77,7 +77,7 @@ button::after { border: none; }
 .primary-btn { color: var(--on-fill); background: var(--accent); }
 .ghost-btn { border: 1rpx solid var(--line); color: var(--accent); background: var(--surface); }
 .muted { color: var(--ink-3); }
-.ui-pressed { opacity: 0.62; }
+.ui-pressed { opacity: 0.86; transform: scale(0.98); transition-duration: 0.08s; }
 
 .ui-section {
   margin: 42rpx 0 18rpx 6rpx;
@@ -247,32 +247,6 @@ button::after { border: none; }
   .page { padding-right: 40rpx; padding-left: 40rpx; }
 }
 
-@keyframes pageEnter {
-  from { opacity: 0; transform: translateY(12rpx); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes cardEnter {
-  from { opacity: 0; transform: translateY(16rpx); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.page {
-  animation: pageEnter 0.24s ease-out both;
-}
-
-.page > .card,
-.page > .home-hero,
-.page > .home-next,
-.page > .home-todo-grid,
-.page > .home-quick-grid,
-.page > .ui-group,
-.page > .workbench-hero,
-.page > .vocab-head,
-.page > .profile-head {
-  animation: cardEnter 0.28s ease-out both;
-}
-
 .home-hero,
 .home-next,
 .workbench-hero,
@@ -285,35 +259,83 @@ button::after { border: none; }
   background: var(--surface);
 }
 
+button,
 .primary-btn,
+.ghost-btn,
+.ui-row,
+.ui-tab,
+.study-mode-tab,
 .home-next-btn,
 .home-quick-card,
 .home-plan-card,
 .home-todo-cell,
+.home-todo-grid,
+.home-student,
+.switcher-card,
+.preview-banner-action,
 .spell-submit-btn,
-.phrase-option {
-  transition: transform 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
+.spell-secondary-btn,
+.spell-audio-btn,
+.spell-scope-chip,
+.rating-button,
+.rating-btn,
+.phrase-option,
+.completion-primary,
+.completion-secondary,
+.study-feature-link,
+.level-tab,
+.action-btn,
+.quick-card,
+.module-card,
+.status-action,
+.retry-action,
+.small-action,
+.result-primary,
+.result-secondary,
+.modal-cancel,
+.modal-confirm,
+.nav-btn,
+.mini-btn,
+.listen-btn,
+.audio-btn {
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.18s ease, background-color 0.2s ease, border-color 0.2s ease;
 }
 
+button.button-hover,
 .primary-btn:active,
+.ghost-btn:active,
+.ui-tab:active,
+.study-mode-tab:active,
 .home-next-btn:active,
 .home-quick-card:active,
 .home-plan-card:active,
 .home-todo-cell:active,
 .spell-submit-btn:active,
-.phrase-option:active {
-  transform: scale(0.98);
+.spell-secondary-btn:active,
+.spell-audio-btn:active,
+.spell-scope-chip:active,
+.rating-button:active,
+.rating-btn:active,
+.phrase-option:active,
+.completion-primary:active,
+.completion-secondary:active,
+.study-feature-link:active,
+.level-tab:active,
+.action-btn:active,
+.quick-card:active,
+.module-card:active,
+.result-primary:active,
+.result-secondary:active {
+  opacity: 0.88;
+  transform: scale(0.97);
+  transition-duration: 0.08s;
 }
 
-.page,
-.page > .card,
-.page > .home-hero,
-.page > .home-next,
-.page > .home-todo-grid,
-.page > .home-quick-grid,
-.page > .ui-group,
-.page > .workbench-hero,
-.page > .vocab-head,
-.page > .profile-head {
-  animation: none;
+.ui-tab,
+.study-mode-tab {
+  transition: color 0.2s ease, background-color 0.2s ease, transform 0.18s ease;
+}
+
+.spell-cell {
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
 }

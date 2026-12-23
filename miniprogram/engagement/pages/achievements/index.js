@@ -2,6 +2,7 @@ const { callCloud } = require("../../../utils/cloud");
 Page({
   data: {
     loading: true,
+    studentTabReady: false,
     message: "",
     mode: "",
     previewStudentId: "",
@@ -11,14 +12,19 @@ Page({
   },
 
   onLoad(options) {
+    const mode = String(options.mode || "");
+    const previewStudentId = String(options.previewStudentId || "");
+    const app = getApp();
+    const surface = app && app.globalData && app.globalData.homeTabSurface;
     this.setData({
-      mode: String(options.mode || ""),
-      previewStudentId: String(options.previewStudentId || ""),
+      mode,
+      previewStudentId,
+      studentTabReady: Boolean(surface && surface.isStudent && surface.mode === mode && surface.previewStudentId === previewStudentId),
     });
   },
 
   onShow() {
-    this.loadEngagement();
+    this.loadEngagement({ silent: this.hasLoadedEngagement === true });
   },
 
   onPullDownRefresh() {
@@ -26,7 +32,8 @@ Page({
   },
 
   loadEngagement(options = {}) {
-    this.setData({ loading: true, message: "" });
+    const silent = options.silent === true;
+    if (!silent) this.setData({ loading: true, message: "" });
     callCloud({
       type: "getStudentEngagement",
       data: {
@@ -36,6 +43,7 @@ Page({
     }).then((res) => {
       const result = res.result || {};
       if (!result.success) throw new Error(result.message || "成就数据暂时无法加载");
+      this.hasLoadedEngagement = true;
       const dashboard = result.dashboard || {};
       this.setData({
         loading: false,
@@ -49,6 +57,10 @@ Page({
         }),
       });
     }).catch((err) => {
+      if (silent) {
+        console.warn("silent achievement refresh failed", err);
+        return;
+      }
       console.error(err);
       this.setData({
         loading: false,

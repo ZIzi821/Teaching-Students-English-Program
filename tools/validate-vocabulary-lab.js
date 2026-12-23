@@ -46,7 +46,9 @@ const dashboardCss = read("miniprogram", "vocabulary-lab", "pages", "dashboard",
 assert(dashboardCss.includes("visibility: hidden"), "Empty heatmap days must stay invisible");
 assert(dashboardCss.includes("background: transparent"), "Heatmap must use a clean white background");
 const studyWxml = read("miniprogram", "pages", "vocabulary-study", "index.wxml");
-assert(studyWxml.includes("短语速刷") && studyWxml.includes("今日文章") && studyWxml.includes("学习看板"));
+const homeWxml = read("miniprogram", "pages", "index", "index.wxml");
+assert(!studyWxml.includes("study-feature-links"), "Study page must stay focused on required training");
+assert(homeWxml.includes("短语训练") && homeWxml.includes("今日文章") && homeWxml.includes("学习看板"), "Optional lab tools stay accessible on student home");
 const studySource = read("miniprogram", "pages", "vocabulary-study", "index.js");
 assert(studySource.includes("playSpellExample") && studySource.includes("examplePronunciationFileId"), "Example audio playback is missing");
 const wordExamplesSource = read("cloudfunctions", "quickstartFunctions", "wordExamples.js");

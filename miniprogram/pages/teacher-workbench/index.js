@@ -14,18 +14,26 @@ Page({
     calibrationRows: [],
   },
 
-  onShow() {
-    this.loadStudents();
+  onLoad() {
+    const app = getApp();
+    const surface = app && app.globalData && app.globalData.homeTabSurface;
+    if (surface && surface.isTeacher) this.setData({ isTeacher: true });
   },
 
-  loadStudents() {
-    this.setData({ loading: true, message: "" });
+  onShow() {
+    this.loadStudents({ silent: this.hasLoadedStudents === true });
+  },
+
+  loadStudents(options = {}) {
+    const silent = options.silent === true;
+    if (!silent) this.setData({ loading: true, message: "" });
     callCloud({
       type: "listStudents",
       data: { includeHidden: true },
     }).then((res) => {
       const result = res.result || {};
       if (!result.success) {
+        if (silent) return;
         this.setData({
           loading: false,
           isTeacher: false,
@@ -34,6 +42,11 @@ Page({
           hiddenStudents: [],
         });
         return;
+      }
+      this.hasLoadedStudents = true;
+      const app = getApp();
+      if (app && app.globalData) {
+        app.globalData.homeTabSurface = { mode: "", previewStudentId: "", isTeacher: true, isStudent: false };
       }
       const hiddenStudents = (result.data || [])
         .filter((student) => student.teacherHidden === true)
@@ -59,6 +72,10 @@ Page({
         student.teacherHidden !== true && student.vocabularyEnabled === true
       )));
     }).catch((err) => {
+      if (silent) {
+        console.warn("silent workbench refresh failed", err);
+        return;
+      }
       console.error(err);
       this.setData({
         loading: false,
@@ -126,7 +143,7 @@ Page({
       const result = res.result || {};
       if (!result.success) throw new Error(result.message || "恢复失败");
       wx.showToast({ title: `${studentName}已恢复`, icon: "success" });
-      this.loadStudents();
+      this.loadStudents({ silent: true });
     }).catch((err) => {
       console.error(err);
       wx.showToast({ title: err.message || "恢复失败", icon: "none" });

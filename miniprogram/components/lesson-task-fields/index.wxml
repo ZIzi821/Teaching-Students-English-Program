@@ -5,12 +5,8 @@
     <textarea class="textarea" placeholder="先写旧内容，例如：A–I 和数字 1–3" value="{{form.reviewContent}}" data-field="reviewContent" bindinput="onInput"></textarea>
   </view>
   <view class="field">
-    <view class="label">今日新内容（少量）</view>
-    <textarea class="textarea" placeholder="一次只加入少量新内容" value="{{form.taughtContent}}" data-field="taughtContent" bindinput="onInput"></textarea>
-  </view>
-  <view class="field">
-    <view class="label">掌握情况</view>
-    <textarea class="textarea" placeholder="能否独立完成、需要什么提示" value="{{form.masterySummary}}" data-field="masterySummary" bindinput="onInput"></textarea>
+    <view class="label">新内容与掌握情况</view>
+    <textarea class="textarea textarea-content-mastery" maxlength="1200" placeholder="写本节新学的内容，以及学生能否独立完成、需要什么提示" value="{{combinedContentMastery}}" bindinput="onCombinedContentInput"></textarea>
   </view>
 </block>
 

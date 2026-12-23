@@ -1,63 +1,83 @@
 <view class="plan" wx:if="{{plan}}">
   <view class="plan-card">
     <view class="plan-stage-head">
-      <view class="plan-stage-count">{{plan.positionText}}</view>
-      <picker mode="selector" range="{{plan.stageOptions}}" range-key="displayLabel" value="{{plan.stageIndex}}" disabled="{{saving}}" bindchange="onStageChange">
-        <view class="plan-adjust">调整阶段</view>
-      </picker>
+      <view class="plan-stage-meta">
+        <text class="plan-stage-count">{{plan.positionText}}</text>
+        <text class="plan-custom-tag" wx:if="{{plan.hasCustomStages}}">已自定义</text>
+      </view>
+      <view class="plan-adjust" bindtap="openStageSheet" hover-class="plan-adjust-pressed">调整阶段</view>
     </view>
     <view class="plan-steps">
       <view class="plan-step plan-step-{{item.state}}" wx:for="{{plan.steps}}" wx:key="stageId"></view>
     </view>
     <view class="plan-stage-title">{{plan.stageTitle}}</view>
-    <view class="plan-stage-goal">{{plan.stageGoal}}</view>
+    <view class="plan-stage-goal" wx:if="{{plan.stageGoal}}">{{plan.stageGoal}}</view>
   </view>
 
-  <view class="plan-section-head">
-    <view class="plan-section-title">本阶段目标</view>
-    <view class="plan-section-value">已达标 {{plan.passedSkillCount}} / {{plan.skillCount}}</view>
-  </view>
-  <view class="plan-card plan-goals">
-    <view class="plan-group" wx:for="{{plan.groups}}" wx:key="key" wx:for-item="group">
-      <view class="plan-group-label plan-group-{{group.key}}">{{group.label}} · {{group.skills.length}}</view>
-      <view class="plan-skill" wx:for="{{group.skills}}" wx:key="skillId">
-        <view class="plan-check plan-check-{{group.key}}">{{group.key === 'passed' ? '✓' : ''}}</view>
-        <view class="plan-skill-label">{{item.label}}</view>
-        <view class="plan-core" wx:if="{{item.core}}">核心</view>
+  <view class="stage-sheet-mask" wx:if="{{showStageSheet}}" bindtap="closeStageSheet" catchtouchmove="noop">
+    <view class="stage-sheet" catchtap="noop">
+      <view class="stage-sheet-head">
+        <view class="stage-sheet-title">{{sheetMode === 'edit' ? '自定义学习阶段' : '选择学习阶段'}}</view>
+        <view class="stage-sheet-close" bindtap="closeStageSheet">关闭</view>
       </view>
-    </view>
-    <view class="plan-empty" wx:if="{{!plan.groups.length}}">本阶段还没有能力目标。</view>
-  </view>
 
-  <view class="plan-section-head">
-    <view class="plan-section-title">下节课建议</view>
-    <view class="plan-section-value">{{plan.prep.durationMinutes}} 分钟</view>
-  </view>
-  <view class="plan-card">
-    <view class="plan-prep-title">{{plan.prep.title}}</view>
-    <view class="plan-prep-reason" wx:if="{{plan.prep.reason}}">{{plan.prep.reason}}</view>
-    <view class="plan-block" wx:for="{{plan.prep.blocks}}" wx:key="index">
-      <view class="plan-block-minutes">{{item.minutes}} 分钟</view>
-      <view class="plan-block-copy">
-        <view class="plan-block-title">{{item.title}}</view>
-        <view class="plan-block-detail">{{item.detail}}</view>
-      </view>
-    </view>
-    <view class="plan-evidence" wx:if="{{plan.prep.evidencePrompt}}">{{plan.prep.evidencePrompt}}</view>
-  </view>
+      <block wx:if="{{sheetMode === 'select'}}">
+        <view class="stage-sheet-subtitle">按孩子的实际上课情况选择当前阶段。历史课堂记录都会保留。</view>
+        <scroll-view scroll-y enhanced show-scrollbar="{{false}}" class="stage-sheet-scroll">
+          <view class="stage-option {{selectedStageId === item.stageId ? 'stage-option-active' : ''}}" wx:for="{{plan.stageOptions}}" wx:key="stageId" data-id="{{item.stageId}}" bindtap="selectStageOption" hover-class="stage-row-pressed">
+            <view class="stage-option-main">
+              <view class="stage-option-label-row">
+                <text class="stage-option-label">{{item.stageLabel}}</text>
+                <text class="stage-option-current" wx:if="{{item.stageId === plan.currentStageId}}">当前阶段</text>
+              </view>
+              <view class="stage-option-title">{{item.stageTitle}}</view>
+              <view class="stage-option-goal" wx:if="{{item.goal}}">{{item.goal}}</view>
+            </view>
+            <view class="stage-radio {{selectedStageId === item.stageId ? 'stage-radio-on' : ''}}">{{selectedStageId === item.stageId ? '✓' : ''}}</view>
+          </view>
+        </scroll-view>
+        <view class="stage-sheet-tools">
+          <view class="stage-sheet-tool-link" bindtap="openCustomStageEditor">自定义阶段名称、顺序</view>
+          <view class="stage-sheet-reset-link" wx:if="{{plan.hasCustomStages}}" bindtap="resetCustomStages">恢复默认</view>
+        </view>
+        <view class="stage-sheet-footer">
+          <view class="primary-btn stage-sheet-primary {{saving ? 'plan-disabled' : ''}}" bindtap="confirmSelectedStage">{{selectedStageId === plan.currentStageId ? '当前阶段' : '确认切换到此阶段'}}</view>
+        </view>
+      </block>
 
-  <view class="plan-section-head">
-    <view class="plan-section-title">进入下一阶段</view>
-    <view class="plan-section-value" wx:if="{{plan.remainingCriteriaCount}}">还差 {{plan.remainingCriteriaCount}} 项</view>
-    <view class="plan-section-value plan-ready" wx:else>条件已满足</view>
-  </view>
-  <view class="plan-card">
-    <view class="plan-criteria" wx:for="{{plan.criteria}}" wx:key="key">
-      <view class="plan-check {{item.passed ? 'plan-check-passed' : 'plan-check-waiting'}}">{{item.passed ? '✓' : ''}}</view>
-      <view class="plan-skill-label">{{item.label}}</view>
+      <block wx:else>
+        <view class="stage-sheet-subtitle">可修改阶段名称和说明，调整顺序或增删阶段；只作用于当前学生，保存后生效。</view>
+        <scroll-view scroll-y enhanced show-scrollbar="{{false}}" class="stage-sheet-scroll">
+          <view class="draft-card" wx:for="{{draftStages}}" wx:key="draftKey" wx:for-index="draftIndex">
+            <view class="draft-head">
+              <view class="draft-label">{{item.labelText}}</view>
+              <view class="draft-tools">
+                <view class="draft-tool {{draftIndex === 0 ? 'draft-tool-off' : ''}}" data-index="{{draftIndex}}" data-direction="up" bindtap="moveDraftStage">上移</view>
+                <view class="draft-tool {{draftIndex === draftStages.length - 1 ? 'draft-tool-off' : ''}}" data-index="{{draftIndex}}" data-direction="down" bindtap="moveDraftStage">下移</view>
+                <view class="draft-tool draft-tool-danger" data-index="{{draftIndex}}" bindtap="removeDraftStage">删除</view>
+              </view>
+            </view>
+            <view class="draft-field-label">阶段名称</view>
+            <input class="draft-input" maxlength="40" value="{{item.stageTitle}}" data-index="{{draftIndex}}" bindinput="onDraftTitleInput" placeholder="输入阶段名称" />
+            <view class="draft-field-label">阶段说明</view>
+            <textarea class="draft-textarea" auto-height maxlength="200" value="{{item.goal}}" data-index="{{draftIndex}}" bindinput="onDraftGoalInput" placeholder="简单写一下这个阶段要练什么（可不填）"></textarea>
+          </view>
+
+          <view class="draft-add-btn" bindtap="toggleAddSource">+ 新增阶段</view>
+          <view class="draft-source-panel" wx:if="{{showAddSource}}">
+            <view class="draft-source-title">选择新阶段参考的现有阶段：</view>
+            <view class="draft-source-item" wx:for="{{draftStages}}" wx:key="draftKey" wx:for-index="srcIndex" data-index="{{srcIndex}}" bindtap="addDraftStage" hover-class="stage-row-pressed">
+              <view class="draft-source-name">{{item.labelText}} · {{item.stageTitle}}</view>
+              <view class="draft-source-action">选择</view>
+            </view>
+          </view>
+          <view class="draft-fallback-note" wx:if="{{draftFallbackNotice}}">{{draftFallbackNotice}}</view>
+        </scroll-view>
+        <view class="stage-sheet-footer draft-footer">
+          <view class="draft-back-btn" bindtap="backToStageSelect">返回</view>
+          <view class="primary-btn draft-save-btn {{saving ? 'plan-disabled' : ''}}" bindtap="saveDraftStages">保存阶段设置</view>
+        </view>
+      </block>
     </view>
-    <view class="primary-btn plan-advance {{saving ? 'plan-disabled' : ''}}" wx:if="{{plan.canAdvance}}" bindtap="confirmNextStage">进入{{plan.nextStageLabel}}</view>
-    <view class="plan-note" wx:elif="{{plan.isFinalStage && !plan.remainingCriteriaCount}}">已经是最后一个阶段。</view>
-    <view class="plan-note">阶段切换由老师结合达标建议确认。</view>
   </view>
 </view>

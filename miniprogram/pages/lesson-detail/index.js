@@ -11,6 +11,7 @@ const {
 const { buildNextLessonTitleSuggestion } = require("../../utils/lessonTitle");
 const { usesLessonDurationMinutes } = require("../../utils/lessonDuration");
 const { callCloud } = require("../../utils/cloud");
+const { combineContentAndMastery } = require("../../utils/lessonContent");
 
 const HOMEWORK_REMINDER_TEMPLATE_ID = "Ih535VWa2FCNlCCvZUYFJOt8fOA3EY3l7Pxoa9rszYA";
 const MATERIAL_PREFERENCES_KEY = "lessonMaterialPreferencesV2";
@@ -290,6 +291,10 @@ Page({
           durationMinutes: usesLessonDurationMinutes(student, result.previousLesson.lessonTemplateKey)
             ? Math.max(0, Number(result.previousLesson.durationMinutes) || 0)
             : 0,
+          contentMasteryText: combineContentAndMastery(
+            result.previousLesson.taughtContent,
+            result.previousLesson.masterySummary
+          ),
         })
         : null;
       const mistakeLearningEnabled = result.mistakeLearningEnabled !== false;
@@ -516,6 +521,8 @@ Page({
       || (lesson.learningObservations && lesson.learningObservations.length)
     );
     const lessonTemplate = findTemplate(lesson.lessonTemplateKey);
+    const taughtContent = lesson.taughtContent || "";
+    const masterySummary = lesson.masterySummary || (!hasStructuredRecord ? lesson.summary || "" : "");
     return Object.assign({}, lesson, {
       lessonTemplateKey: lessonTemplate.key,
       lessonTemplateLabel: lessonTemplate.label,
@@ -524,8 +531,9 @@ Page({
         ? Math.max(0, Number(lesson.durationMinutes) || 0)
         : 0,
       reviewContent: lesson.reviewContent || "",
-      taughtContent: lesson.taughtContent || "",
-      masterySummary: lesson.masterySummary || (!hasStructuredRecord ? lesson.summary || "" : ""),
+      taughtContent,
+      masterySummary,
+      contentMasteryText: combineContentAndMastery(taughtContent, masterySummary),
       oralTopic: lesson.oralTopic || "",
       targetExpression: lesson.targetExpression || "",
       independentOutput: lesson.independentOutput || "",
@@ -799,15 +807,6 @@ Page({
     this.setData(data);
   },
 
-  onLessonFocusChange(e) {
-    const index = Number(e.detail.value);
-    const option = this.data.learningFocusOptions[index] || this.data.learningFocusOptions[0];
-    this.setData({
-      lessonFocusIndex: index,
-      "workspaceForm.lessonFocusType": option.value || "",
-    });
-  },
-
   getDefaultEvidenceMode(focusType) {
     const mapping = {
       speaking: "speaking",
@@ -824,13 +823,10 @@ Page({
 
   addObservation() {
     const observations = this.data.workspaceForm.learningObservations.slice();
-    const suggestedIndex = Math.max(0, this.data.learningSkillOptions.findIndex((option) => (
-      option.skillId === this.data.suggestedSkillId
-    )));
-    const suggested = this.data.learningSkillOptions[suggestedIndex] || this.data.learningSkillOptions[0] || {};
+    const suggested = this.data.learningSkillOptions[0] || {};
     observations.push(this.decorateLearningObservation({
-      skillId: suggested.skillId || "",
-      content: suggested.skillId ? suggested.label : "",
+      skillId: "",
+      content: "",
       status: OBSERVATION_STATUSES[0],
       evidenceMode: this.getDefaultEvidenceMode(suggested.focusType),
       promptType: "none",

@@ -126,14 +126,14 @@ assert(homeWxml.includes('catchtap="dismissLearningActivities"'), "Teacher learn
 assert(homeJs.includes("markLearningActivitiesViewed"), "Teacher learning activity read state is not persisted");
 assert(backend.includes('activityText: "提交了录音"'), "Recording submissions are missing from teacher homework activities");
 assert(backend.includes("createdAtMs: submittedAtMs"), "New recording submissions do not keep a stable numeric activity time");
-assert(homeWxml.includes("今天怎么学？"), "Student home does not show the numbered daily plan");
+assert(homeWxml.includes("今日学习流程"), "Student home does not show the merged daily flow card");
 assert(!homeWxml.includes(">英语课程与作业<"), "Removed student course-and-homework shortcut is still visible");
 assert(homeWxml.includes('bindtap="goHomeworkTasks"') && homeWxml.includes("全部课后任务"), "Student homework shortcut does not open the dedicated list");
 assert(homeWxml.includes('bindtap="goMistakeReview"') && homeWxml.includes("错题复习"), "Student mistake shortcut does not open the dedicated review page");
 assert(homeJs.includes("/pages/review-dashboard/index?studentId="), "Student mistake shortcut does not route directly to review");
 assert(studentJs.includes('result.role === "student" || isTeacherPreview'), "Legacy student-detail route does not leave the removed student interface");
 assert(
-  homeJs.includes("buildHomeworkPlanStep") && studentLearningFlowJs.includes('title: "查看课后任务"'),
+  homeJs.includes("buildDailyStudyFlow") && studentLearningFlowJs.includes('title: "查看课后任务"'),
   "Student home does not include homework as a learning step"
 );
 assert(homeJs.includes("prefetchTodayVocabularyAudio"), "Student home does not start today's audio prefetch");

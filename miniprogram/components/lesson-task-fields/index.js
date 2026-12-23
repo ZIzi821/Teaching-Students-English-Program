@@ -13,6 +13,7 @@ const {
   parsePromptReadingLines,
 } = require("../../utils/lessonTaskOptions");
 const { uploadPromptReadingImage } = require("../../utils/promptReadingImage");
+const { combineContentAndMastery } = require("../../utils/lessonContent");
 
 const indexOrZero = (index) => Math.max(0, index);
 
@@ -57,6 +58,7 @@ Component({
     showPromptBulkPaste: false,
     promptBulkText: "",
     uploadingPromptKey: "",
+    combinedContentMastery: "",
   },
 
   observers: {
@@ -65,6 +67,7 @@ Component({
       const recordingTaskTypeOptions = getRecordingTaskTypeOptions(source.lessonTemplateKey);
       this.setData({
         recordingTaskTypeOptions,
+        combinedContentMastery: combineContentAndMastery(source.taughtContent, source.masterySummary),
         recordingTaskTypeIndex: indexOrZero(recordingTaskTypeOptions.findIndex((item) => item.value === source.recordingTaskType)),
         homeworkDueIndex: indexOrZero(HOMEWORK_DUE_OPTIONS.findIndex((item) => item.value === Number(source.homeworkDueDays))),
         followReadingModeIndex: indexOrZero(FOLLOW_READING_MODE_OPTIONS.findIndex((item) => item.value === source.followReadingMode)),
@@ -85,6 +88,10 @@ Component({
 
     onInput(e) {
       this.emit({ [e.currentTarget.dataset.field]: e.detail.value });
+    },
+
+    onCombinedContentInput(e) {
+      this.emit({ taughtContent: e.detail.value, masterySummary: "" });
     },
 
     onRecordingTaskChange(e) {

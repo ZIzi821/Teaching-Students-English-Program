@@ -263,12 +263,9 @@ Page({
 
   buildPlanSummary(radar) {
     const position = describeStagePosition(radar.stageOptions, radar.currentStage.stageId);
-    const criteria = (radar.stageReadiness && radar.stageReadiness.criteria) || [];
     return {
       positionText: position.positionText,
       stageTitle: radar.currentStage.stageTitle,
-      remainingCount: criteria.filter((item) => !item.passed).length,
-      nextLessonTitle: (radar.prepSuggestion && radar.prepSuggestion.title) || "按当前阶段目标继续",
     };
   },
 

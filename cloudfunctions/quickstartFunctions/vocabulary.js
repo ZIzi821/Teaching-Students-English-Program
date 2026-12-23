@@ -525,7 +525,11 @@ const buildVocabularyView = ({
   isTeacher,
   nowMs = Date.now(),
   student,
+  reviewedWordKeys,
 }) => {
+  const reviewedTodayKeySet = Array.isArray(reviewedWordKeys)
+    ? new Set(reviewedWordKeys.map(normalizeWordKey).filter(Boolean))
+    : null;
   const normalizedSettings = normalizeVocabularySettings(settings, library, student);
   const memoryFactor = englishMemoryScheduler.getStudentMemoryFactor(student);
   const currentLearningDay = getLearningDay(nowMs);
@@ -680,8 +684,10 @@ const buildVocabularyView = ({
       wrongCount: Number(progress.wrongCount || 0),
       isEasy: progress.isEasy === true,
       isDue,
-      reviewedToday: lastReviewedAtMs > 0
-        && Math.floor((lastReviewedAtMs + LEARNING_DAY_OFFSET_MS) / DAY_MS) === currentLearningDay,
+      reviewedToday: reviewedTodayKeySet
+        ? reviewedTodayKeySet.has(key)
+        : lastReviewedAtMs > 0
+          && Math.floor((lastReviewedAtMs + LEARNING_DAY_OFFSET_MS) / DAY_MS) === currentLearningDay,
       algorithmVersion: memorySnapshot.algorithmVersion,
       memoryState: memorySnapshot.state,
       estimatedRetentionPercent: memorySnapshot.estimatedRetentionPercent,
@@ -808,6 +814,26 @@ const buildReviewProgress = (existing, result, nowMs = Date.now(), memoryFactor 
   });
 };
 
+const buildPushBackProgress = (existing, nowMs = Date.now()) => {
+  const current = existing || {};
+  const normalized = englishMemoryScheduler.normalizeProgress(current, nowMs);
+  const nextStage = Math.min(clampStage(current.stage), 2);
+  return Object.assign({}, normalized, {
+    state: "learning",
+    stage: nextStage,
+    status: getProgressLabel(nextStage),
+    isEasy: false,
+    stabilityDays: Math.min(Number(normalized.stabilityDays) || 0.05, 0.05),
+    currentIntervalDays: 0,
+    nextReviewAtMs: Math.max(1, nowMs - 60000),
+    reviewCount: Math.max(0, Number(current.reviewCount) || 0),
+    correctCount: Math.max(0, Number(current.correctCount) || 0),
+    wrongCount: Math.max(0, Number(current.wrongCount) || 0),
+    lastReviewedAtMs: Math.max(0, Number(current.lastReviewedAtMs) || Number(normalized.lastReviewedAtMs) || 0),
+    lastPushedBackAtMs: nowMs,
+  });
+};
+
 const normalizeQuizAnswerMode = (questionType, answerMode) => {
   const normalized = asText(answerMode);
   if (normalized === "choice" || normalized === "input") return normalized;
@@ -892,6 +918,7 @@ module.exports = {
   getStoredVocabularyCandidates,
   buildVocabularyView,
   buildReviewProgress,
+  buildPushBackProgress,
   buildQuizProgress,
   getProgressLabel,
   isVocabularyWeakWord,

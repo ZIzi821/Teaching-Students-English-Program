@@ -123,7 +123,7 @@
   </block>
 
   <student-tabbar
-    wx:if="{{student}}"
+    wx:if="{{student || studentTabReady}}"
     current="achievements"
     mode="{{mode}}"
     preview-student-id="{{previewStudentId}}"

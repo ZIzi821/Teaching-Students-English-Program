@@ -46,13 +46,9 @@
             <view class="record-label">今日复习</view>
             <view class="record-value">{{lesson.reviewContent}}</view>
           </view>
-          <view class="record-item" wx:if="{{lesson.taughtContent}}">
-            <view class="record-label">今日新内容</view>
-            <view class="record-value">{{lesson.taughtContent}}</view>
-          </view>
-          <view class="record-item" wx:if="{{lesson.masterySummary}}">
-            <view class="record-label">掌握情况</view>
-            <view class="record-value">{{lesson.masterySummary}}</view>
+          <view class="record-item" wx:if="{{lesson.contentMasteryText}}">
+            <view class="record-label">新内容与掌握情况</view>
+            <view class="record-value">{{lesson.contentMasteryText}}</view>
           </view>
         </block>
         <block wx:else>
@@ -144,11 +140,16 @@
         <view class="previous-lesson-reference-body" wx:if="{{showPreviousLessonReference}}">
           <view class="previous-lesson-reference-empty" wx:if="{{!previousLessonReference.hasReferenceContent}}">上一节课没有填写课后整理内容。</view>
           <view class="previous-lesson-reference-row" wx:if="{{previousLessonReference.reviewContent}}"><text>复习</text><view>{{previousLessonReference.reviewContent}}</view></view>
-          <view class="previous-lesson-reference-row" wx:if="{{previousLessonReference.taughtContent}}"><text>新内容</text><view>{{previousLessonReference.taughtContent}}</view></view>
+          <block wx:if="{{previousLessonReference.lessonTemplateKey === 'feng_beginner'}}">
+            <view class="previous-lesson-reference-row" wx:if="{{previousLessonReference.contentMasteryText}}"><text class="previous-lesson-reference-wide-label">新内容与掌握</text><view>{{previousLessonReference.contentMasteryText}}</view></view>
+          </block>
+          <block wx:else>
+            <view class="previous-lesson-reference-row" wx:if="{{previousLessonReference.taughtContent}}"><text>新内容</text><view>{{previousLessonReference.taughtContent}}</view></view>
+          </block>
           <view class="previous-lesson-reference-row" wx:if="{{previousLessonReference.oralTopic}}"><text>口语主题</text><view>{{previousLessonReference.oralTopic}}</view></view>
           <view class="previous-lesson-reference-row" wx:if="{{previousLessonReference.targetExpression}}"><text>目标表达</text><view>{{previousLessonReference.targetExpression}}</view></view>
           <view class="previous-lesson-reference-row" wx:if="{{previousLessonReference.independentOutput}}"><text>独立输出</text><view>{{previousLessonReference.independentOutput}}</view></view>
-          <view class="previous-lesson-reference-row" wx:if="{{previousLessonReference.masterySummary}}"><text>掌握情况</text><view>{{previousLessonReference.masterySummary}}</view></view>
+          <view class="previous-lesson-reference-row" wx:if="{{previousLessonReference.lessonTemplateKey !== 'feng_beginner' && previousLessonReference.masterySummary}}"><text>掌握情况</text><view>{{previousLessonReference.masterySummary}}</view></view>
           <view class="previous-lesson-reference-row" wx:if="{{previousLessonReference.correctionNotes}}"><text>需要纠正</text><view>{{previousLessonReference.correctionNotes}}</view></view>
           <view class="previous-lesson-reference-row" wx:if="{{previousLessonReference.nextReview}}"><text>下节复习</text><view>{{previousLessonReference.nextReview}}</view></view>
           <view class="previous-lesson-reference-row" wx:if="{{previousLessonReference.homeworkTask}}"><text>课后任务</text><view>{{previousLessonReference.homeworkTask}}</view></view>
@@ -160,18 +161,6 @@
       <view class="field-hint" wx:if="{{workspaceForm.lessonTemplateKey === 'vocabulary_coaching'}}">单词陪练记录名称和实际时长，课程编号与课后整理保持简洁。</view>
       <block wx:else>
       <lesson-task-fields form="{{workspaceForm}}" mode="edit" recording-placeholder="{{lessonTemplate.recordingPlaceholder}}" bindchange="onTaskFieldsChange"></lesson-task-fields>
-
-      <view class="learning-plan-lesson-box" wx:if="{{learningPlanAvailable}}">
-        <view class="learning-plan-lesson-kicker">当前学习计划</view>
-        <view class="learning-plan-lesson-stage">{{learningStageLabel}}</view>
-        <view class="field learning-focus-field">
-          <view class="label">本节课类型</view>
-          <picker mode="selector" range="{{learningFocusOptions}}" range-key="label" value="{{lessonFocusIndex}}" bindchange="onLessonFocusChange">
-            <view class="picker-value">{{learningFocusOptions[lessonFocusIndex].label}}</view>
-          </picker>
-          <view class="field-hint">用于标记本节课重点，评分依据课堂目标和观察证据。</view>
-        </view>
-      </view>
 
       <view class="observation-editor-head">
         <view>

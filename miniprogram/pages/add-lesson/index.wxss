@@ -95,47 +95,6 @@
   line-height: 1.55;
 }
 
-.learning-plan-card {
-  border-color: var(--accent-line);
-  background: var(--surface);
-}
-
-.learning-plan-kicker {
-  color: var(--ink-3);
-  font-size: 24rpx;
-  font-weight: 600;
-}
-
-.learning-plan-stage {
-  margin-top: 8rpx;
-  color: var(--accent);
-  font-size: 30rpx;
-  font-weight: 600;
-  line-height: 1.45;
-}
-
-.learning-focus-field {
-  margin-top: 20rpx;
-}
-
-.learning-plan-suggestion {
-  margin-top: 14rpx;
-  padding: 15rpx 17rpx;
-  border-radius: 16rpx;
-  color: var(--warn);
-  background: var(--warn-soft);
-  font-size: 24rpx;
-  font-weight: 600;
-  line-height: 1.5;
-}
-
-.learning-plan-note {
-  margin-top: 12rpx;
-  color: var(--ink-2);
-  font-size: 24rpx;
-  line-height: 1.5;
-}
-
 .action-disabled {
   opacity: 0.55;
 }

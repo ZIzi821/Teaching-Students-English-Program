@@ -6,12 +6,19 @@
   background: var(--surface);
 }
 
-.plan-stage-head,
-.plan-section-head {
+.plan-stage-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16rpx;
+}
+
+.plan-stage-meta {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10rpx;
 }
 
 .plan-stage-count {
@@ -20,12 +27,30 @@
   font-weight: 600;
 }
 
+.plan-custom-tag {
+  padding: 2rpx 12rpx;
+  border-radius: 999rpx;
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
 .plan-adjust {
-  padding: 8rpx 20rpx;
-  border: 1rpx solid var(--line-strong);
+  flex-shrink: 0;
+  padding: 10rpx 22rpx;
+  border: 1rpx solid var(--accent-line);
   border-radius: 12rpx;
-  color: var(--ink-2);
+  color: var(--accent);
+  background: var(--surface);
   font-size: 26rpx;
+  font-weight: 600;
+  transition: background-color 0.18s ease, transform 0.16s ease;
+}
+
+.plan-adjust-pressed {
+  background: var(--accent-soft);
+  transform: scale(0.97);
 }
 
 .plan-steps {
@@ -61,72 +86,137 @@
   margin-top: 8rpx;
   color: var(--ink-2);
   font-size: 26rpx;
+  line-height: 1.5;
 }
 
-.plan-section-head {
-  margin: 40rpx 4rpx 16rpx;
+.plan-disabled {
+  opacity: 0.5;
 }
 
-.plan-section-title {
+.stage-sheet-mask {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(17, 24, 39, 0.38);
+}
+
+.stage-sheet {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 28rpx 28rpx 0;
+  padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
+  border-top: 1rpx solid var(--line-strong);
+  border-radius: 24rpx 24rpx 0 0;
+  background: var(--surface);
+}
+
+.stage-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.stage-sheet-title {
   color: var(--ink);
-  font-size: 30rpx;
-  font-weight: 600;
+  font-size: 34rpx;
+  font-weight: 700;
 }
 
-.plan-section-value {
+.stage-sheet-close {
   flex-shrink: 0;
-  color: var(--ink-3);
+  padding: 8rpx 16rpx;
+  border-radius: 12rpx;
+  color: var(--ink-2);
+  background: var(--surface-2);
   font-size: 26rpx;
-}
-
-.plan-ready {
-  color: var(--accent);
   font-weight: 600;
 }
 
-.plan-goals {
-  padding-top: 8rpx;
+.stage-sheet-subtitle {
+  margin-top: 10rpx;
+  color: var(--ink-2);
+  font-size: 24rpx;
+  line-height: 1.5;
 }
 
-.plan-group {
-  padding-top: 20rpx;
+.stage-sheet-scroll {
+  height: 52vh;
+  margin-top: 20rpx;
+  box-sizing: border-box;
 }
 
-.plan-group + .plan-group {
-  margin-top: 12rpx;
-  border-top: 1rpx solid var(--line);
+.stage-option {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  margin-bottom: 16rpx;
+  padding: 22rpx 24rpx;
+  border: 1rpx solid var(--line);
+  border-radius: 16rpx;
+  background: var(--surface);
 }
 
-.plan-group-label {
-  margin-bottom: 4rpx;
+.stage-option-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.stage-row-pressed {
+  background: var(--surface-2);
+}
+
+.stage-option-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.stage-option-label-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.stage-option-label {
+  color: var(--accent);
   font-size: 24rpx;
   font-weight: 600;
 }
 
-.plan-group-practicing {
-  color: var(--warn);
-}
-
-.plan-group-waiting {
-  color: var(--ink-3);
-}
-
-.plan-group-passed {
+.stage-option-current {
+  padding: 2rpx 10rpx;
+  border-radius: 999rpx;
   color: var(--accent);
+  background: var(--surface);
+  font-size: 24rpx;
 }
 
-.plan-skill,
-.plan-criteria {
-  display: flex;
-  align-items: center;
-  gap: 16rpx;
-  padding: 12rpx 0;
+.stage-option-title {
+  margin-top: 6rpx;
+  color: var(--ink);
+  font-size: 30rpx;
+  font-weight: 600;
+  line-height: 1.4;
 }
 
-.plan-check {
+.stage-option-goal {
+  margin-top: 6rpx;
+  color: var(--ink-2);
+  font-size: 24rpx;
+  line-height: 1.5;
+}
+
+.stage-radio {
   display: flex;
-  flex: 0 0 36rpx;
-  height: 36rpx;
+  width: 40rpx;
+  height: 40rpx;
+  flex-shrink: 0;
   box-sizing: border-box;
   align-items: center;
   justify-content: center;
@@ -134,103 +224,195 @@
   border-radius: 50%;
   color: var(--on-fill);
   font-size: 24rpx;
-  font-weight: 600;
+  font-weight: 700;
 }
 
-.plan-check-passed {
+.stage-radio-on {
   border-color: var(--accent);
   background: var(--accent);
 }
 
-.plan-check-practicing {
-  border-color: var(--warn-fill);
+.stage-sheet-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  padding-top: 4rpx;
 }
 
-.plan-check-waiting {
-  border-style: dashed;
+.stage-sheet-tool-link {
+  color: var(--accent);
+  font-size: 26rpx;
+  font-weight: 600;
 }
 
-.plan-skill-label {
-  min-width: 0;
-  flex: 1;
-  color: var(--ink);
+.stage-sheet-reset-link {
+  color: var(--ink-2);
+  font-size: 26rpx;
+}
+
+.stage-sheet-footer {
+  padding-top: 20rpx;
+}
+
+.stage-sheet-primary {
+  min-height: 88rpx;
   font-size: 30rpx;
 }
 
-.plan-core {
-  flex-shrink: 0;
-  padding: 2rpx 12rpx;
+.draft-card {
+  margin-bottom: 18rpx;
+  padding: 22rpx;
+  border: 1rpx solid var(--line);
+  border-radius: 16rpx;
+  background: var(--surface);
+}
+
+.draft-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  margin-bottom: 14rpx;
+}
+
+.draft-label {
+  color: var(--accent);
+  font-size: 26rpx;
+  font-weight: 700;
+}
+
+.draft-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+}
+
+.draft-tool {
+  padding: 6rpx 14rpx;
+  border: 1rpx solid var(--line-strong);
   border-radius: 999rpx;
   color: var(--accent);
-  background: var(--accent-soft);
+  background: var(--surface);
   font-size: 24rpx;
 }
 
-.plan-empty,
-.plan-note {
-  margin-top: 16rpx;
+.draft-tool-off {
   color: var(--ink-3);
-  font-size: 26rpx;
+  border-color: var(--line);
 }
 
-.plan-prep-title {
-  color: var(--ink);
-  font-size: 34rpx;
-  font-weight: 600;
-  line-height: 1.4;
+.draft-tool-danger {
+  color: var(--danger);
+  border-color: var(--danger-line);
 }
 
-.plan-prep-reason {
-  margin-top: 8rpx;
+.draft-field-label {
+  margin: 10rpx 0 8rpx;
   color: var(--ink-2);
-  font-size: 26rpx;
+  font-size: 24rpx;
+  font-weight: 600;
 }
 
-.plan-block {
+.draft-input,
+.draft-textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 16rpx 20rpx;
+  border: 1rpx solid var(--line-strong);
+  border-radius: 16rpx;
+  color: var(--ink);
+  background: var(--surface);
+  font-size: 26rpx;
+  line-height: 1.5;
+}
+
+.draft-input {
+  height: 80rpx;
+}
+
+.draft-textarea {
+  min-height: 110rpx;
+  height: auto;
+}
+
+.draft-add-btn {
+  margin: 6rpx 0 20rpx;
+  padding: 20rpx;
+  border: 1rpx dashed var(--accent-line);
+  border-radius: 16rpx;
+  color: var(--accent);
+  background: var(--surface);
+  font-size: 26rpx;
+  font-weight: 600;
+  text-align: center;
+}
+
+.draft-source-panel {
+  margin-bottom: 20rpx;
+  padding: 18rpx;
+  border: 1rpx solid var(--line);
+  border-radius: 16rpx;
+  background: var(--surface-2);
+}
+
+.draft-source-title {
+  margin-bottom: 10rpx;
+  color: var(--ink-2);
+  font-size: 24rpx;
+}
+
+.draft-source-item {
   display: flex;
-  gap: 20rpx;
-  margin-top: 20rpx;
-  padding-top: 20rpx;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14rpx;
+  padding: 14rpx 0;
   border-top: 1rpx solid var(--line);
 }
 
-.plan-block-minutes {
-  flex: 0 0 96rpx;
-  color: var(--accent);
+.draft-source-name {
+  min-width: 0;
+  flex: 1;
+  color: var(--ink);
   font-size: 26rpx;
+}
+
+.draft-source-action {
+  flex-shrink: 0;
+  color: var(--accent);
+  font-size: 24rpx;
   font-weight: 600;
 }
 
-.plan-block-copy {
-  min-width: 0;
-  flex: 1;
+.draft-fallback-note {
+  margin-bottom: 16rpx;
+  color: var(--warn);
+  font-size: 24rpx;
+  line-height: 1.5;
 }
 
-.plan-block-title {
-  color: var(--ink);
+.draft-footer {
+  display: flex;
+  gap: 16rpx;
+}
+
+.draft-back-btn {
+  display: flex;
+  min-height: 88rpx;
+  flex: 0 0 180rpx;
+  align-items: center;
+  justify-content: center;
+  border: 1rpx solid var(--line);
+  border-radius: 999rpx;
+  color: var(--ink-2);
+  background: var(--surface);
   font-size: 30rpx;
-  font-weight: 500;
+  font-weight: 600;
 }
 
-.plan-block-detail {
-  margin-top: 4rpx;
-  color: var(--ink-2);
-  font-size: 26rpx;
-}
-
-.plan-evidence {
-  margin-top: 20rpx;
-  padding: 16rpx 20rpx;
-  border-radius: 12rpx;
-  color: var(--ink-2);
-  background: var(--surface-2);
-  font-size: 26rpx;
-}
-
-.plan-advance {
-  margin-top: 24rpx;
-}
-
-.plan-disabled {
-  opacity: 0.5;
+.draft-save-btn {
+  min-height: 88rpx;
+  flex: 1;
+  font-size: 30rpx;
 }

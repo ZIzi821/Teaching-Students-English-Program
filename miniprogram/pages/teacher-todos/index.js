@@ -47,15 +47,23 @@ Page({
     },
   },
 
-  onShow() {
-    this.loadTodos();
+  onLoad() {
+    const app = getApp();
+    const surface = app && app.globalData && app.globalData.homeTabSurface;
+    if (surface && surface.isTeacher) this.setData({ isTeacher: true });
   },
 
-  loadTodos() {
-    this.setData({ loading: true, message: "" });
+  onShow() {
+    this.loadTodos({ silent: this.hasLoadedTodos === true });
+  },
+
+  loadTodos(options = {}) {
+    const silent = options.silent === true;
+    if (!silent) this.setData({ loading: true, message: "" });
     callCloud({ type: "getTeacherTodos" }).then((res) => {
       const result = res.result || {};
       if (!result.success) {
+        if (silent) return;
         this.allTodos = [];
         this.setData({
           loading: false,
@@ -65,6 +73,11 @@ Page({
           visibleTodos: [],
         });
         return;
+      }
+      this.hasLoadedTodos = true;
+      const app = getApp();
+      if (app && app.globalData) {
+        app.globalData.homeTabSurface = { mode: "", previewStudentId: "", isTeacher: true, isStudent: false };
       }
       this.allTodos = (result.items || []).map((item) => Object.assign({}, item, {
         categoryLabel: CATEGORY_LABELS[item.category] || "待办",
@@ -79,6 +92,10 @@ Page({
       });
       this.applyFilter(this.data.activeFilter);
     }).catch((err) => {
+      if (silent) {
+        console.warn("silent todo refresh failed", err);
+        return;
+      }
       console.error(err);
       this.allTodos = [];
       this.setData({

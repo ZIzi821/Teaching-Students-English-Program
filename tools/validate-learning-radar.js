@@ -29,13 +29,13 @@ assert(cloudIndex.includes("confirmStageChange !== true"), "teacher stage confir
 
 const detailPage = read("miniprogram/pages/student-detail/index.wxml");
 assert(detailPage.includes("<learning-plan"), "student detail plan tab is missing");
-assert(detailPage.includes("下节课建议"), "student detail prep summary is missing");
+assert(!detailPage.includes("下节课建议"), "lesson prep suggestion must stay out of student overview");
 
 const radarPage = read("miniprogram/insights/pages/learning-radar/index.wxml");
 assert(radarPage.includes("<learning-plan"), "legacy radar route must render the shared learning plan");
 const planMarkup = read("miniprogram/components/learning-plan/index.wxml");
-assert(read("miniprogram/components/learning-plan/index.js").includes("还没观察"), "unobserved skills must be shown without a score");
-assert(planMarkup.includes("阶段切换由老师结合达标建议确认"), "teacher confirmation notice is missing");
+assert(planMarkup.includes("调整阶段") && planMarkup.includes("自定义学习阶段"), "manual stage switching and customization are required");
+assert(!planMarkup.includes("本阶段目标") && !planMarkup.includes("下节课建议") && !planMarkup.includes("进入下一阶段"), "stage skill goals, prep advice and readiness criteria are hidden from stage plan");
 assert(!planMarkup.includes("总周数"), "fixed total weeks must not be displayed");
 assert(!/priorityScore|coveragePercent|confidenceLabel/.test(planMarkup), "internal radar scores must stay out of the teacher view");
 

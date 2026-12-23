@@ -1040,10 +1040,25 @@ const buildVocabularyTodayPulse = (student, dailyStats) => {
         : 0)
   );
   const remainingCount = Math.max(0, goal - reviewedCount);
+  const spellingCounts = (dailyStats && dailyStats.spellingCounts) || {};
+  const selfRatingCounts = (dailyStats && dailyStats.selfRatingCounts) || {};
+  const spellingWordCount = Array.isArray(dailyStats && dailyStats.spellingWordKeys)
+    ? dailyStats.spellingWordKeys.length
+    : Math.min(goal, Math.max(0, Number(spellingCounts.correct) + Number(spellingCounts.wrong) || 0));
+  const selfRatingWordCount = Array.isArray(dailyStats && dailyStats.selfRatingWordKeys)
+    ? dailyStats.selfRatingWordKeys.length
+    : Math.min(goal, Math.max(0, Number(selfRatingCounts.forgot) + Number(selfRatingCounts.hard)
+      + Number(selfRatingCounts.known) + Number(selfRatingCounts.easy) || 0));
+  const audioWordCount = Array.isArray(dailyStats && dailyStats.audioRecallWordKeys)
+    ? dailyStats.audioRecallWordKeys.length
+    : selfRatingWordCount;
   return {
     enabled: safeStudent.vocabularyEnabled === true,
     goal,
     reviewedCount,
+    spellingWordCount,
+    audioWordCount,
+    selfRatingWordCount,
     remainingCount,
     progressPercent: goal > 0 ? Math.min(100, Math.round(reviewedCount / goal * 100)) : 0,
     completed: goal > 0 && reviewedCount >= goal,
@@ -2743,30 +2758,98 @@ const updateVocabularySettings = async (event) => {
 };
 
 const resetVocabularyMastery = async (event) => {
-  await ensureTeacher();
+  const identity = await getIdentity();
+  if (identity.role !== "teacher" && identity.role !== "student") {
+    throw createError("PERMISSION_DENIED", "请使用教师账号操作打回");
+  }
   const data = event.data || {};
   const studentId = String(data.studentId || "").trim();
   if (!studentId) throw createError("INVALID_STUDENT", "学生信息不完整，请返回后重试");
+  const hasSelectedKeys = data.wordKeys !== undefined;
+  if (hasSelectedKeys && !Array.isArray(data.wordKeys)) {
+    throw createError("INVALID_VOCABULARY_WORD", "请选择要打回的单词");
+  }
+  const selectedKeys = hasSelectedKeys
+    ? Array.from(new Set(data.wordKeys.map((key) => assertVocabularyWordKey(key)))).slice(0, 1000)
+    : [];
+  if (identity.role === "student") {
+    if (!identity.student || identity.student._id !== studentId || !hasSelectedKeys || !selectedKeys.length || selectedKeys.length > 20) {
+      throw createError("PERMISSION_DENIED", "学生只能打回自己选中的少量单词");
+    }
+  }
+  if (hasSelectedKeys && !selectedKeys.length) {
+    return { success: true, studentId, resetCount: 0, resetWordKeys: [], supportsPushBackSelection: true };
+  }
+
   const studentRes = await db.collection("students").doc(studentId).get();
   if (!studentRes.data) throw createError("INVALID_STUDENT", "学生不存在或已删除");
   await createOneCollection("vocabularyProgress");
   const progressItems = await loadAllStudentDocuments("vocabularyProgress", studentId);
-  const targets = progressItems.filter((item) => item.isEasy === true || Number(item.stage) >= 5);
+  const selectedKeySet = new Set(selectedKeys);
+  const targets = progressItems.filter((item) => (
+    hasSelectedKeys
+      ? selectedKeySet.has(vocabulary.normalizeWordKey(item.wordKey)) && item.excluded !== true
+      : item.isEasy === true || Number(item.stage) >= 5
+  ));
+  if (identity.role === "student") {
+    const library = getVocabularyLibrary();
+    const settings = vocabulary.normalizeVocabularySettings(studentRes.data.vocabularySettings, library, studentRes.data);
+    for (const item of targets) {
+      const wordKey = vocabulary.normalizeWordKey(item.wordKey);
+      await assertVocabularyWordBelongsToStudent({
+        studentId,
+        student: studentRes.data,
+        wordKey,
+        library,
+        settings,
+        progressId: item._id,
+      });
+    }
+  }
+
   const nowMs = Date.now();
-  const memoryFactor = englishMemoryScheduler.getStudentMemoryFactor(studentRes.data);
-  const targetRetention = englishMemoryScheduler.getStudentTargetRetention(studentRes.data);
   for (let offset = 0; offset < targets.length; offset += 20) {
     await Promise.all(targets.slice(offset, offset + 20).map((item) => {
-      const next = vocabulary.buildReviewProgress(item, "hard", nowMs, memoryFactor, { targetRetention });
+      const next = vocabulary.buildPushBackProgress(item, nowMs);
       return db.collection("vocabularyProgress").doc(item._id).update({
         data: Object.assign({}, next, {
-          lastReviewedAt: db.serverDate(),
           updatedAt: db.serverDate(),
         }),
       });
     }));
   }
-  return { success: true, studentId, resetCount: targets.length };
+
+  const targetWordKeys = targets.map((item) => vocabulary.normalizeWordKey(item.wordKey)).filter(Boolean);
+  const targetKeySet = new Set(targetWordKeys);
+  const learningDay = vocabulary.getLearningDay(nowMs);
+  const dailyStatsId = getVocabularyDailyStatsId(studentId, learningDay);
+  if (targetKeySet.size) {
+    await runTransaction(async (transaction) => {
+      const dailyStatsRef = transaction.collection("vocabularyDailyStats").doc(dailyStatsId);
+      const existingDailyStats = await getOptionalTransactionDocument(dailyStatsRef);
+      if (!existingDailyStats) return null;
+      const currentKeys = Array.isArray(existingDailyStats.reviewedWordKeys) ? existingDailyStats.reviewedWordKeys : [];
+      const nextKeys = currentKeys.filter((key) => !targetKeySet.has(key));
+      if (nextKeys.length !== currentKeys.length || Number(existingDailyStats.reviewedWordCount) !== nextKeys.length) {
+        await dailyStatsRef.update({
+          data: {
+            reviewedWordKeys: nextKeys,
+            reviewedWordCount: nextKeys.length,
+            updatedAt: db.serverDate(),
+          },
+        });
+      }
+      return null;
+    }, `pushback:${studentId}:${learningDay}`);
+  }
+
+  return {
+    success: true,
+    studentId,
+    resetCount: targetWordKeys.length,
+    resetWordKeys: targetWordKeys,
+    supportsPushBackSelection: true,
+  };
 };
 
 const setMistakeLearningSettings = async (event) => {
@@ -2887,24 +2970,51 @@ const updateStudentLearningPlan = async (event) => {
   const student = Object.assign({}, studentRes.data, {
     lessonTemplateKey: getStudentLessonTemplateKey(studentRes.data),
   });
-  const plan = learningRadar.getPlanForStudent(student);
-  if (!plan) throw createError("LEARNING_PLAN_UNAVAILABLE", "请先选择嘉文的课程记录模板");
-  const current = learningRadar.normalizeLearningPlan(student, plan);
-  const validStageIds = (plan.stages || []).map((stage) => stage.stageId);
-  const requestedStageId = String(data.currentStageId || current.currentStageId).trim();
+  const basePlan = learningRadar.getBasePlanForStudent(student);
+  if (!basePlan) throw createError("LEARNING_PLAN_UNAVAILABLE", "请先选择嘉文的课程记录模板");
+  const currentPlan = learningRadar.getPlanForStudent(student);
+  const current = learningRadar.normalizeLearningPlan(student, currentPlan);
+  const hasCustomStagePayload = data.customStages !== undefined;
+  if (hasCustomStagePayload && !Array.isArray(data.customStages)) {
+    throw createError("INVALID_CUSTOM_STAGES", "阶段列表格式不正确");
+  }
+
+  let customStages = Array.isArray(current.customStages) ? current.customStages : [];
+  let effectiveStages = currentPlan.stages || basePlan.stages || [];
+  if (hasCustomStagePayload) {
+    try {
+      customStages = learningRadar.buildCustomStagesForSave(basePlan, currentPlan, data.customStages);
+    } catch (err) {
+      throw createError(err.code || "INVALID_CUSTOM_STAGES", err.message || "阶段设置不正确");
+    }
+    effectiveStages = customStages.length ? customStages : basePlan.stages;
+    await assertContentSafe({
+      texts: customStages.reduce((all, stage) => all.concat([stage.stageTitle, stage.goal]), []),
+      contextLabel: "custom-learning-stages",
+    });
+  }
+
+  const validStageIds = effectiveStages.map((stage) => stage.stageId);
+  let requestedStageId = data.currentStageId !== undefined
+    ? String(data.currentStageId || "").trim()
+    : current.currentStageId;
   if (!validStageIds.includes(requestedStageId)) {
-    throw createError("INVALID_LEARNING_STAGE", "请选择有效的学习阶段");
+    if (!hasCustomStagePayload) {
+      throw createError("INVALID_LEARNING_STAGE", "请选择有效的学习阶段");
+    }
+    const firstFormalStage = effectiveStages.find((stage) => stage.isPreparatory !== true) || effectiveStages[0];
+    requestedStageId = firstFormalStage.stageId;
   }
   const stageChanged = requestedStageId !== current.currentStageId;
   if (stageChanged && data.confirmStageChange !== true) {
     throw createError("STAGE_CONFIRMATION_REQUIRED", "切换阶段前需要老师再次确认");
   }
-  const targetStage = plan.stages.find((stage) => stage.stageId === requestedStageId);
+  const targetStage = effectiveStages.find((stage) => stage.stageId === requestedStageId);
   const validTargetSkillIds = new Set((targetStage.skills || []).map((skill) => skill.skillId));
   const requestedPins = Array.isArray(data.teacherPinnedSkillIds)
     ? data.teacherPinnedSkillIds
     : current.teacherPinnedSkillIds;
-  const teacherPinnedSkillIds = Array.from(new Set(requestedPins
+  const teacherPinnedSkillIds = Array.from(new Set((Array.isArray(requestedPins) ? requestedPins : [])
     .map((skillId) => String(skillId || "").trim())
     .filter((skillId) => validTargetSkillIds.has(skillId))))
     .slice(0, 12);
@@ -2918,7 +3028,7 @@ const updateStudentLearningPlan = async (event) => {
     });
   }
   const nextLearningPlan = {
-    planKey: plan.planKey,
+    planKey: basePlan.planKey,
     planVersion: learningRadar.LEARNING_PLAN_CONFIG.version,
     currentStageId: requestedStageId,
     stageStartedAtMs: stageChanged
@@ -2926,6 +3036,7 @@ const updateStudentLearningPlan = async (event) => {
       : current.stageStartedAtMs || changedAtMs,
     teacherPinnedSkillIds,
     stageHistory: stageHistory.slice(-20),
+    customStages,
   };
   await db.collection("students").doc(studentId).update({
     data: {
@@ -2938,6 +3049,7 @@ const updateStudentLearningPlan = async (event) => {
     success: true,
     studentId,
     stageChanged,
+    hasCustomStages: customStages.length > 0,
     learningPlan: nextLearningPlan,
     currentStage: {
       stageId: targetStage.stageId,
@@ -3499,6 +3611,7 @@ const getVocabularyData = async (event) => {
   );
   const baseResponse = {
     success: true,
+    supportsPushBackSelection: true,
     role: identity.role,
     readOnly: identity.role !== "student",
     student,
@@ -3510,6 +3623,9 @@ const getVocabularyData = async (event) => {
     units: buildVocabularyUnits(library, settings.levelIds, settings).filter((unit) => unit.enabled),
   };
   const dailyStats = await loadAllVocabularyDocuments("vocabularyDailyStats", { studentId });
+  const todayDailyStats = (dailyStats || []).find((item) => (
+    Number(item && item.learningDay) === Number(dailyPlan.learningDay)
+  ));
   const weeklyStats = buildVocabularyWeeklyStats(dailyStats);
   if (!enabled && identity.role === "student") {
     return Object.assign({}, baseResponse, {
@@ -3540,6 +3656,9 @@ const getVocabularyData = async (event) => {
     progressItems,
     isTeacher: identity.role === "teacher",
     student: studentRes.data,
+    reviewedWordKeys: todayDailyStats && Array.isArray(todayDailyStats.reviewedWordKeys)
+      ? todayDailyStats.reviewedWordKeys
+      : undefined,
   });
   const browsePage = buildVocabularyBrowsePage(view, data);
   const quizPlan = data.quizMode === true
@@ -3777,12 +3896,27 @@ const reviewVocabularyWord = async (event) => {
     } else {
       selfRatingCounts[data.result] = Number(selfRatingCounts[data.result] || 0) + 1;
     }
+    const spellingWordKeys = Array.isArray(existingDailyStats && existingDailyStats.spellingWordKeys)
+      ? existingDailyStats.spellingWordKeys.slice()
+      : [];
+    const selfRatingWordKeys = Array.isArray(existingDailyStats && existingDailyStats.selfRatingWordKeys)
+      ? existingDailyStats.selfRatingWordKeys.slice()
+      : [];
+    const audioRecallWordKeys = Array.isArray(existingDailyStats && existingDailyStats.audioRecallWordKeys)
+      ? existingDailyStats.audioRecallWordKeys.slice()
+      : [];
+    if (isSpellingMode && spellingWordKeys.indexOf(wordKey) < 0) spellingWordKeys.push(wordKey);
+    if (!isSpellingMode && selfRatingWordKeys.indexOf(wordKey) < 0) selfRatingWordKeys.push(wordKey);
+    if (data.mode === "audio" && audioRecallWordKeys.indexOf(wordKey) < 0) audioRecallWordKeys.push(wordKey);
     const dailyStatsData = {
       studentId,
       learningDay: dailyPlan.learningDay,
       dailyGoal: currentDailyPlan.dailyGoal,
       reviewedWordKeys,
       reviewedWordCount: reviewedWordKeys.length,
+      spellingWordKeys,
+      selfRatingWordKeys,
+      audioRecallWordKeys,
       reviewActionCount: Number(existingDailyStats && existingDailyStats.reviewActionCount || 0) + 1,
       resultCounts,
       spellingCounts,

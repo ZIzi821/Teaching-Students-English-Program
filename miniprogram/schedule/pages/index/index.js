@@ -109,9 +109,16 @@ Page({
         topRpx: (hour * 60 - TIMELINE_START_MINUTE) * PIXELS_PER_MINUTE,
       });
     }
+    const app = getApp();
+    const surface = app && app.globalData && app.globalData.homeTabSurface;
+    const cachedRole = surface
+      && surface.mode === this.mode
+      && surface.previewStudentId === this.previewStudentId;
     this.setData({
       mode: this.mode,
       previewStudentId: this.previewStudentId,
+      isTeacher: cachedRole ? surface.isTeacher : this.data.isTeacher,
+      isStudent: cachedRole ? surface.isStudent : this.data.isStudent,
       days,
       selectedWeekday: today.weekday,
       selectedDayLabel: today.fullLabel,
@@ -121,11 +128,12 @@ Page({
   },
 
   onShow() {
-    this.loadSchedule();
+    this.loadSchedule({ silent: this.hasLoadedSchedule === true });
   },
 
-  loadSchedule() {
-    this.setData({ loading: true, message: "" });
+  loadSchedule(options = {}) {
+    const silent = options.silent === true;
+    if (!silent) this.setData({ loading: true, message: "" });
     callCloud({
       type: "getWeeklySchedule",
       data: {
@@ -135,6 +143,7 @@ Page({
     }).then((res) => {
       const result = res.result || {};
       if (!result.success) throw new Error(result.message || "日程暂时无法加载");
+      this.hasLoadedSchedule = true;
       this.events = result.events || [];
       const availabilityByWeekday = new Map((result.dayAvailability || []).map((item) => [Number(item.weekday), item]));
       const days = buildScheduleDays(new Date()).map((day) => {
@@ -175,6 +184,10 @@ Page({
         this.refreshBookingEndTime();
       });
     }).catch((err) => {
+      if (silent) {
+        console.warn("silent schedule refresh failed", err);
+        return;
+      }
       console.error(err);
       this.events = [];
       this.setData({
@@ -390,7 +403,7 @@ Page({
       this.scheduleRequestId = "";
       this.setData({ showForm: false, editingId: "", editingVersion: 0 });
       wx.showToast({ title: isEditing ? "日程已更新" : isTeacherBlock ? "已加入日程" : "预约成功", icon: "success" });
-      this.loadSchedule();
+      this.loadSchedule({ silent: true });
     }).catch((err) => {
       console.error(err);
       wx.showToast({ title: err.message || "保存失败", icon: "none", duration: 2600 });
@@ -444,7 +457,7 @@ Page({
       const result = res.result || {};
       if (!result.success) throw new Error(result.message || "取消失败");
       wx.showToast({ title: "已取消", icon: "success" });
-      this.loadSchedule();
+      this.loadSchedule({ silent: true });
     }).catch((err) => {
       console.error(err);
       wx.showToast({ title: err.message || "取消失败", icon: "none" });
@@ -560,7 +573,7 @@ Page({
         fixedScheduleDraft: [],
       });
       wx.showToast({ title: "固定课表已更新", icon: "success" });
-      this.loadSchedule();
+      this.loadSchedule({ silent: true });
     }).catch((err) => {
       console.error(err);
       wx.showToast({ title: err.message || "固定课表保存失败", icon: "none", duration: 2800 });
@@ -596,7 +609,7 @@ Page({
           const result = res.result || {};
           if (!result.success) throw new Error(result.message || "预约状态保存失败");
           wx.showToast({ title: nextBookingOpen ? "已开放预约" : "已暂停预约", icon: "success" });
-          this.loadSchedule();
+          this.loadSchedule({ silent: true });
         }).catch((err) => {
           console.error(err);
           wx.showToast({ title: err.message || "预约状态保存失败", icon: "none" });

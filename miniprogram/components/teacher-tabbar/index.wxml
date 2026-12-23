@@ -1,18 +1,18 @@
 <view class="teacher-tabbar" role="navigation" aria-label="教师端底部导航">
   <view class="teacher-tabbar-inner">
-    <view class="tab-item {{current === 'home' ? 'tab-active' : ''}}" data-key="home" bindtap="switchTab">
+    <view class="tab-item {{current === 'home' ? 'tab-active' : ''}} {{pressedKey === 'home' ? 'tab-pressing' : ''}}" data-key="home" bindtap="switchTab">
       <image class="tab-icon" src="/images/icons/tab/home{{current === 'home' ? '-active' : ''}}.svg" mode="aspectFit"></image>
       <view class="tab-label">首页</view>
     </view>
-    <view class="tab-item {{current === 'todos' ? 'tab-active' : ''}}" data-key="todos" bindtap="switchTab">
+    <view class="tab-item {{current === 'todos' ? 'tab-active' : ''}} {{pressedKey === 'todos' ? 'tab-pressing' : ''}}" data-key="todos" bindtap="switchTab">
       <image class="tab-icon" src="/images/icons/tab/todos{{current === 'todos' ? '-active' : ''}}.svg" mode="aspectFit"></image>
       <view class="tab-label">待办</view>
     </view>
-    <view class="tab-item {{current === 'workbench' ? 'tab-active' : ''}}" data-key="workbench" bindtap="switchTab">
+    <view class="tab-item {{current === 'workbench' ? 'tab-active' : ''}} {{pressedKey === 'workbench' ? 'tab-pressing' : ''}}" data-key="workbench" bindtap="switchTab">
       <image class="tab-icon" src="/images/icons/tab/workbench{{current === 'workbench' ? '-active' : ''}}.svg" mode="aspectFit"></image>
       <view class="tab-label">管理</view>
     </view>
-    <view class="tab-item {{current === 'schedule' ? 'tab-active' : ''}}" data-key="schedule" bindtap="switchTab">
+    <view class="tab-item {{current === 'schedule' ? 'tab-active' : ''}} {{pressedKey === 'schedule' ? 'tab-pressing' : ''}}" data-key="schedule" bindtap="switchTab">
       <image class="tab-icon" src="/images/icons/tab/schedule{{current === 'schedule' ? '-active' : ''}}.svg" mode="aspectFit"></image>
       <view class="tab-label">日程</view>
     </view>

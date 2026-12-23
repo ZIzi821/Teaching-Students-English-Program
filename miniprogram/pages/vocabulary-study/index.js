@@ -38,6 +38,7 @@ const writeStorage = (key, value) => {
 };
 
 const normalizeSpellingLetters = (value) => String(value || "").toLowerCase().replace(/[^a-z]/g, "");
+const normalizeSpellingInput = (value) => String(value || "").replace(/[^a-zA-Z]/g, "");
 
 const fallbackSpellingAnswer = (key) => {
   const cleanKey = String(key || "").trim();
@@ -78,6 +79,8 @@ Page({
     // 拼写训练
     spellScope: "smart",
     spellScopes: SPELL_SCOPES,
+    spellScopeIndex: 0,
+    spellScopeLabel: SPELL_SCOPES[0].label,
     spellScopeHint: SPELL_SCOPES[0].hint,
     spellLoading: true,
     spellError: "",
@@ -96,6 +99,7 @@ Page({
     spellInputValue: "",
     spellInputMaxlength: 20,
     spellInputFocus: false,
+    spellAutoCapitalize: "off",
     spellCells: [],
     spellFilledCount: 0,
     spellSummaryInfo: { learningCount: 0, masteredCount: 0 },
@@ -114,7 +118,10 @@ Page({
     this.spellSkipCounts = {};
     this.audioSessionLoaded = false;
     const storedStudyMode = readStorage(STUDY_MODE_STORAGE_KEY, "spelling");
-    const studyMode = storedStudyMode === "audio" ? "audio" : "spelling";
+    const optionStudyMode = String(options.studyMode || "");
+    const studyMode = optionStudyMode === "audio" || optionStudyMode === "spelling"
+      ? optionStudyMode
+      : storedStudyMode === "audio" ? "audio" : "spelling";
     const firstLetterHint = readStorage(SPELL_HINT_STORAGE_KEY, true) !== false;
     const confettiEnabled = readStorage(SPELL_CONFETTI_STORAGE_KEY, true) !== false;
     this.setData({
@@ -289,13 +296,25 @@ Page({
   },
 
   onSpellScopeTap(e) {
-    const spellScope = String(e.currentTarget.dataset.scope || "");
-    if (!SPELL_SCOPES.some((item) => item.key === spellScope) || this.data.spellLoading) return;
+    this.applySpellScope(String(e.currentTarget.dataset.scope || ""));
+  },
+
+  onSpellScopeChange(e) {
+    const index = Number(e.detail.value);
+    const option = SPELL_SCOPES[index] || SPELL_SCOPES[0];
+    this.applySpellScope(option.key);
+  },
+
+  applySpellScope(spellScope) {
+    const index = SPELL_SCOPES.findIndex((item) => item.key === spellScope);
+    if (index < 0 || this.data.spellLoading) return;
     if (spellScope === this.data.spellScope && this.data.spellWords.length) return;
-    const scopeMeta = SPELL_SCOPES.find((item) => item.key === spellScope) || SPELL_SCOPES[0];
+    const scopeMeta = SPELL_SCOPES[index];
     this.stopPronunciation();
     this.setData({
       spellScope,
+      spellScopeIndex: index,
+      spellScopeLabel: scopeMeta.label,
       spellScopeHint: scopeMeta.hint,
       spellDone: false,
       spellInputFocus: false,
@@ -413,13 +432,26 @@ Page({
     const splitIndex = exampleSentence.indexOf("____");
     const hasExample = splitIndex >= 0;
     const rawPos = String(source.partOfSpeech || "").trim();
+    const exampleBefore = hasExample ? exampleSentence.slice(0, splitIndex) : "";
+    const requiresCapital = hasExample && exampleBefore.trim() === "";
+    const baseAnswer = String(source.spellingAnswer || fallbackSpellingAnswer(key));
+    const displayAnswer = requiresCapital && baseAnswer
+      ? baseAnswer[0].toUpperCase() + baseAnswer.slice(1)
+      : baseAnswer;
+    const rawCaseLetters = displayAnswer.replace(/[^a-zA-Z]/g, "");
+    const baseCaseLetters = rawCaseLetters.length === letterCount ? rawCaseLetters : spellingLetters;
+    const expectedCaseLetters = requiresCapital && baseCaseLetters
+      ? baseCaseLetters[0].toUpperCase() + baseCaseLetters.slice(1).toLowerCase()
+      : baseCaseLetters;
     return {
       key,
       word: String(source.word || key),
-      spellingAnswer,
+      spellingAnswer: displayAnswer,
       spellingLetters,
+      expectedCaseLetters,
+      requiresCapital,
       letterCount,
-      spellHintLetter: firstLetterHint && letterCount >= 2 ? spellingLetters[0] : "",
+      spellHintLetter: firstLetterHint && letterCount >= 2 ? expectedCaseLetters[0] : "",
       meaning: String(source.meaning || "释义待确认"),
       partOfSpeech: rawPos.length > 0 && rawPos.length <= 20 ? rawPos : "",
       levelLabel: String(source.levelLabel || ""),
@@ -427,7 +459,7 @@ Page({
       unitId: String(source.unitId || ""),
       sourceLabel: String(source.sourceLabel || "基础词库"),
       exampleSentence: hasExample ? exampleSentence : "",
-      exampleBefore: hasExample ? exampleSentence.slice(0, splitIndex) : "",
+      exampleBefore,
       exampleAfter: hasExample ? exampleSentence.slice(splitIndex + 4) : "",
       exampleTranslation: String(source.exampleTranslation || ""),
       examplePronunciationFileId: String(source.examplePronunciationFileId || ""),
@@ -447,9 +479,9 @@ Page({
 
   buildSpellCells(word, fullLetters) {
     if (!word) return [];
-    const answer = word.spellingAnswer || "";
+    const answer = word.spellingAnswer || word.expectedCaseLetters || "";
     const chars = Array.from(String(answer || ""));
-    const letters = String(fullLetters || "").toLowerCase().slice(0, word.letterCount);
+    const letters = normalizeSpellingInput(fullLetters).slice(0, word.letterCount);
     let letterCursor = 0;
     const cells = [];
     chars.forEach((ch, index) => {
@@ -482,13 +514,14 @@ Page({
     const word = this.data.spellCurrent;
     if (!word) return;
     const maxUserLetters = Math.max(0, word.letterCount - (word.spellHintLetter ? 1 : 0));
-    const cleanTyped = normalizeSpellingLetters(typed).slice(0, maxUserLetters);
+    const cleanTyped = normalizeSpellingInput(typed).slice(0, maxUserLetters);
     const fullLetters = (word.spellHintLetter || "") + cleanTyped;
     const patch = {
       spellTyped: fullLetters,
       spellFilledCount: fullLetters.length,
       spellInputValue: cleanTyped,
       spellInputMaxlength: maxUserLetters,
+      spellAutoCapitalize: word.requiresCapital ? (word.letterCount === 1 ? "characters" : "sentences") : "off",
       spellCells: this.buildSpellCells(word, fullLetters),
     };
     if (typeof focus === "boolean") patch.spellInputFocus = focus;
@@ -522,14 +555,14 @@ Page({
         : this.data.spellTyped;
       const word = Object.assign({}, this.data.spellCurrent, {
         spellHintLetter: firstLetterHint && this.data.spellCurrent.letterCount >= 2
-          ? this.data.spellCurrent.spellingLetters[0]
+          ? (word.expectedCaseLetters || word.spellingLetters)[0]
           : "",
       });
       const words = this.data.spellWords.map((item, index) => (
         index === this.data.spellIndex ? word : item
       ));
       const maxUserLetters = Math.max(0, word.letterCount - (word.spellHintLetter ? 1 : 0));
-      const cleanTyped = normalizeSpellingLetters(typedAfterOldHint).slice(0, maxUserLetters);
+      const cleanTyped = normalizeSpellingInput(typedAfterOldHint).slice(0, maxUserLetters);
       const fullLetters = (word.spellHintLetter || "") + cleanTyped;
       Object.assign(patch, {
         spellWords: words,
@@ -612,9 +645,11 @@ Page({
       wx.showToast({ title: "先补全字母格再提交", icon: "none" });
       return;
     }
-    const correct = this.data.spellTyped === word.spellingLetters;
+    const typedLetters = String(this.data.spellTyped || "");
+    const caseMismatch = word.requiresCapital && !/^[A-Z]/.test(typedLetters);
+    const correct = typedLetters.toLowerCase() === word.spellingLetters && !caseMismatch;
     if (!this.data.canReview || this.data.readOnly) {
-      this.completeSpellSubmit(correct, false, null);
+      this.completeSpellSubmit(correct, false, null, caseMismatch);
       return;
     }
     this.setData({ spellReviewing: true, spellInputFocus: false });
@@ -629,7 +664,7 @@ Page({
     }).then((res) => {
       const response = res.result || {};
       if (!response.success) throw new Error(response.message || "暂时无法保存学习结果");
-      this.completeSpellSubmit(correct, true, response);
+      this.completeSpellSubmit(correct, true, response, caseMismatch);
     }).catch((err) => {
       console.error(err);
       wx.showToast({ title: getFriendlyCloudErrorMessage(err, "保存失败，请重试"), icon: "none" });
@@ -638,7 +673,7 @@ Page({
     });
   },
 
-  completeSpellSubmit(correct, saved, schedule) {
+  completeSpellSubmit(correct, saved, schedule, caseMismatch = false) {
     const word = this.data.spellCurrent;
     if (!word) return;
     const words = this.data.spellWords.slice();
@@ -655,14 +690,16 @@ Page({
       wrong: Number(this.data.spellStats.wrong || 0) + (correct ? 0 : 1),
       easy: Number(this.data.spellStats.easy || 0),
     };
-    const fullCells = this.buildSpellCells(word, word.spellingLetters);
+    const fullCells = this.buildSpellCells(word, word.expectedCaseLetters || word.spellingLetters);
     this.setData({
       spellWords: words,
       spellCells: fullCells,
       spellPhase: "result",
       spellCorrect: correct,
       spellInputFocus: false,
-      spellFeedbackHint: nextHint || (correct ? "已安排下次复习" : "本轮后面再练一次"),
+      spellFeedbackHint: caseMismatch
+        ? "句首字母需要大写，请对照正确拼写后再练一次"
+        : nextHint || (correct ? "已安排下次复习" : "本轮后面再练一次"),
       spellStats,
     });
     this.saveStudySession();
@@ -679,10 +716,11 @@ Page({
   revealSpellAnswer() {
     const word = this.data.spellCurrent;
     if (!word || this.data.spellPhase !== "input" || this.data.spellReviewing) return;
-    const fullCells = this.buildSpellCells(word, word.spellingLetters);
+    const expectedLetters = word.expectedCaseLetters || word.spellingLetters;
+    const fullCells = this.buildSpellCells(word, expectedLetters);
     this.setData({
       spellPhase: "revealed",
-      spellTyped: word.spellingLetters,
+      spellTyped: expectedLetters,
       spellFilledCount: word.letterCount,
       spellCells: fullCells,
       spellInputFocus: false,
@@ -951,6 +989,7 @@ Page({
       data: {
         studentId: this.data.studentId,
         wordKey: word.key,
+        mode: "audio",
         result,
       },
     }).then((res) => {
@@ -1100,24 +1139,10 @@ Page({
     });
   },
 
-  goVocabularyLab(page) {
-    const query = [];
-    if (this.data.studentId) query.push(`studentId=${encodeURIComponent(this.data.studentId)}`);
-    if (this.data.previewStudentId) query.push(`previewStudentId=${encodeURIComponent(this.data.previewStudentId)}`);
-    if (this.data.mode) query.push(`mode=${encodeURIComponent(this.data.mode)}`);
-    wx.navigateTo({ url: `/vocabulary-lab/pages/${page}/index?${query.join("&")}` });
-  },
-
-  goPhrasePractice() {
-    this.goVocabularyLab("phrases");
-  },
-
-  goDailyArticle() {
-    this.goVocabularyLab("article");
-  },
-
-  goLearningDashboard() {
-    this.goVocabularyLab("dashboard");
+  goAudioStudy() {
+    if (this.data.studyMode !== "audio") {
+      this.switchStudyMode({ currentTarget: { dataset: { mode: "audio" } } });
+    }
   },
 
   goChallenge() {

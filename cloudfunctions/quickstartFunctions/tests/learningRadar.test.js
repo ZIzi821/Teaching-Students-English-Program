@@ -181,4 +181,81 @@ const previousStageEvidence = learningRadar.buildLearningRadar({
 assert.strictEqual(previousStageEvidence.evidenceSummary.assessedSkillCount, 0);
 assert.strictEqual(previousStageEvidence.evidenceSummary.unlinkedObservationCount, 0);
 
+const baseFengPlan = learningRadar.getBasePlanForStudent({ lessonTemplateKey: "feng_beginner" });
+const baseItems = baseFengPlan.stages.map((stage) => ({
+  stageId: stage.stageId,
+  stageTitle: stage.stageTitle,
+  goal: stage.goal,
+}));
+const customOnce = learningRadar.buildCustomStagesForSave(baseFengPlan, baseFengPlan, [
+  Object.assign({}, baseItems[0], { stageTitle: "我的复课诊断" }),
+  baseItems[1],
+  baseItems[2],
+  baseItems[3],
+  baseItems[4],
+  Object.assign({}, baseItems[5], { stageTitle: "短句理解与运用" }),
+  baseItems[6],
+]);
+assert.strictEqual(customOnce[0].stageTitle, "我的复课诊断");
+assert.strictEqual(customOnce[0].stageLabel, "阶段 0");
+assert.strictEqual(customOnce[5].stageTitle, "短句理解与运用");
+assert.strictEqual(customOnce[5].stageLabel, "第 5 阶段");
+assert.strictEqual(customOnce[5].skills[0].skillId, baseFengPlan.stages[5].skills[0].skillId);
+
+const addedStage = learningRadar.buildCustomStagesForSave(
+  baseFengPlan,
+  Object.assign({}, baseFengPlan, { stages: customOnce }),
+  customOnce.map((stage) => ({
+    stageId: stage.stageId,
+    stageTitle: stage.stageTitle,
+    goal: stage.goal,
+  })).concat([{ stageId: "", stageTitle: "口语闯关加练", goal: "自由表达三句话", sourceStageId: "feng_stage_4" }])
+);
+assert.strictEqual(addedStage.length, 8);
+const newStage = addedStage[addedStage.length - 1];
+assert(newStage.stageId.startsWith("custom_"));
+assert.strictEqual(newStage.stageLabel, "第 7 阶段");
+assert(newStage.skills.every((skill, index) => skill.skillId !== baseFengPlan.stages[4].skills[index].skillId));
+
+const renamedNewList = addedStage.map((stage, index) => index === addedStage.length - 1
+  ? { stageId: stage.stageId, stageTitle: "改名的加练阶段", goal: stage.goal }
+  : { stageId: stage.stageId, stageTitle: stage.stageTitle, goal: stage.goal });
+const reorderedStage = learningRadar.buildCustomStagesForSave(
+  baseFengPlan,
+  Object.assign({}, baseFengPlan, { stages: addedStage }),
+  [renamedNewList[1], renamedNewList[0]].concat(renamedNewList.slice(2))
+);
+assert.strictEqual(reorderedStage[0].stageId, "feng_stage_1");
+assert.strictEqual(reorderedStage[0].stageLabel, "第 1 阶段");
+assert.strictEqual(reorderedStage[1].stageId, "feng_stage_0");
+assert.strictEqual(reorderedStage[1].stageLabel, "阶段 0");
+const savedNewAgain = reorderedStage.find((stage) => stage.stageId === newStage.stageId);
+assert.strictEqual(savedNewAgain.stageTitle, "改名的加练阶段");
+assert.strictEqual(savedNewAgain.skills[0].skillId, newStage.skills[0].skillId);
+
+const customStudent = {
+  lessonTemplateKey: "feng_beginner",
+  learningPlan: {
+    planKey: "feng_beginner",
+    currentStageId: "feng_stage_5",
+    customStages: reorderedStage.filter((stage) => stage.stageId !== "feng_stage_2"),
+  },
+};
+const customRadar = learningRadar.buildLearningRadar({ student: customStudent });
+assert.strictEqual(customRadar.available, true);
+assert.strictEqual(customRadar.hasCustomStages, true);
+assert.strictEqual(customRadar.currentStage.stageTitle, "短句理解与运用");
+assert.strictEqual(customRadar.stageOptions.length, 7);
+assert.strictEqual(learningRadar.normalizeLearningPlan(customStudent).customStages.length, 7);
+
+const resetStages = learningRadar.buildCustomStagesForSave(baseFengPlan, baseFengPlan, []);
+assert.deepStrictEqual(resetStages, []);
+const resetStudent = { lessonTemplateKey: "feng_beginner", learningPlan: { planKey: "feng_beginner", currentStageId: "feng_stage_5", customStages: [] } };
+assert.strictEqual(learningRadar.getPlanForStudent(resetStudent).stages.length, 7);
+assert.strictEqual(learningRadar.buildLearningRadar({ student: resetStudent }).hasCustomStages, false);
+
+assert.throws(() => learningRadar.buildCustomStagesForSave(baseFengPlan, baseFengPlan, [
+  { stageId: "feng_stage_1", stageTitle: "   ", goal: "" },
+]), /阶段名称/);
+
 console.log("learningRadar.test.js: passed");

@@ -53,6 +53,12 @@ Page({
     },
     dailyGoalSaving: false,
     resettingMastery: false,
+    supportsPushBackSelection: false,
+    showPushBackSheet: false,
+    pushBackLoading: false,
+    pushBackCandidates: [],
+    pushBackSelectedCount: 0,
+    pushBackAllSelected: false,
     levels: [],
     units: [],
     libraries: [],
@@ -315,6 +321,7 @@ Page({
           {
             role,
             readOnly: Boolean(result.readOnly || role === "teacher"),
+            supportsPushBackSelection: result.supportsPushBackSelection === true,
             isTeacherManager,
             canSetDailyGoal: isTeacherManager,
             canReview: role === "student" && result.readOnly !== true,
@@ -656,28 +663,151 @@ Page({
     });
   },
 
-  resetMasteredWords() {
-    if (!this.data.isTeacherManager || this.data.resettingMastery) return;
+  requirePushBackSupport() {
+    if (this.data.supportsPushBackSelection) return true;
     wx.showModal({
-      title: "批量打回已掌握？",
-      content: "全部已掌握单词会重新排入复习。",
+      title: "请先上传最新云函数",
+      content: "新版打回功能需要先在开发者工具上传 quickstartFunctions 云函数，上传后再操作。",
+      showCancel: false,
+      confirmText: "知道了",
+    });
+    return false;
+  },
+
+  openPushBackSheet() {
+    if (!this.data.isTeacherManager || this.data.resettingMastery) return;
+    if (!this.requirePushBackSupport()) return;
+    this.setData({ showPushBackSheet: true, pushBackCandidates: [], pushBackSelectedCount: 0, pushBackAllSelected: false });
+    this.loadPushBackCandidates();
+  },
+
+  closePushBackSheet() {
+    if (this.data.resettingMastery) return;
+    this.setData({ showPushBackSheet: false });
+  },
+
+  noop() {},
+
+  syncPushBackSelection(candidates) {
+    const pushBackSelectedCount = candidates.filter((item) => item.selected).length;
+    this.setData({
+      pushBackCandidates: candidates,
+      pushBackSelectedCount,
+      pushBackAllSelected: candidates.length > 0 && pushBackSelectedCount === candidates.length,
+    });
+  },
+
+  loadPushBackCandidates() {
+    if (!this.data.studentId) return Promise.resolve();
+    this.setData({ pushBackLoading: true });
+    const fetchAll = (offset, collected) => callCloud({
+      type: "getVocabularyData",
+      data: {
+        studentId: this.data.studentId,
+        browseTab: "mastered",
+        masteryFilter: "all",
+        offset,
+        limit: 60,
+      },
+    }).then((res) => {
+      const result = res.result || {};
+      if (!result.success) throw new Error(result.message || "读取已掌握单词失败");
+      const pageItems = Array.isArray(result.words) ? result.words : [];
+      const merged = collected.concat(pageItems);
+      if (result.browseHasMore && pageItems.length && merged.length < 1200) {
+        return fetchAll(offset + pageItems.length, merged);
+      }
+      return merged;
+    });
+    return fetchAll(0, []).then((items) => {
+      const uniqueMap = new Map();
+      items.forEach((item) => {
+        if (item && item.key) uniqueMap.set(item.key, {
+          key: item.key,
+          word: item.word || item.key,
+          meaning: item.meaning || "",
+          selected: false,
+        });
+      });
+      this.syncPushBackSelection(Array.from(uniqueMap.values()));
+    }).catch((err) => {
+      wx.showToast({ title: err.message || "已掌握单词加载失败", icon: "none" });
+    }).finally(() => this.setData({ pushBackLoading: false }));
+  },
+
+  togglePushBackItem(e) {
+    const key = String(e.currentTarget.dataset.key || "");
+    if (!key) return;
+    const candidates = this.data.pushBackCandidates.map((item) => (
+      item.key === key ? Object.assign({}, item, { selected: !item.selected }) : item
+    ));
+    this.syncPushBackSelection(candidates);
+  },
+
+  toggleAllPushBack() {
+    const nextSelected = !this.data.pushBackAllSelected;
+    const candidates = this.data.pushBackCandidates.map((item) => Object.assign({}, item, { selected: nextSelected }));
+    this.syncPushBackSelection(candidates);
+  },
+
+  confirmSelectedPushBack() {
+    if (this.data.resettingMastery) return;
+    if (!this.requirePushBackSupport()) return;
+    const keys = this.data.pushBackCandidates.filter((item) => item.selected).map((item) => item.key);
+    if (!keys.length) {
+      wx.showToast({ title: "请先勾选要打回的单词", icon: "none" });
+      return;
+    }
+    wx.showModal({
+      title: `打回选中的 ${keys.length} 个单词？`,
+      content: "这些单词会重新进入待复习，并从今天的已完成列表中移除。",
       confirmText: "确认打回",
       success: (modal) => {
-        if (!modal.confirm) return;
-        this.setData({ resettingMastery: true });
-        callCloud({
-          type: "resetVocabularyMastery",
-          data: { studentId: this.data.studentId },
-        }).then((res) => {
-          const result = res.result || {};
-          if (!result.success) throw new Error(result.message || "批量打回失败");
-          wx.showToast({ title: `已打回 ${result.resetCount} 个单词`, icon: "none" });
-          this.loadVocabularyData();
-        }).catch((err) => {
-          wx.showToast({ title: err.message || "批量打回失败，请重试", icon: "none" });
-        }).finally(() => this.setData({ resettingMastery: false }));
+        if (modal.confirm) this.runPushBack(keys);
       },
     });
+  },
+
+  pushBackSingleWord(e) {
+    if (!this.data.canReview || this.data.resettingMastery) return;
+    if (!this.requirePushBackSupport()) return;
+    const key = String(e.currentTarget.dataset.key || "");
+    if (!key) return;
+    this.runPushBack([key]);
+  },
+
+  resetMasteredWords() {
+    if (!this.data.isTeacherManager || this.data.resettingMastery) return;
+    if (!this.requirePushBackSupport()) return;
+    wx.showModal({
+      title: "全部打回已掌握？",
+      content: "全部已掌握单词会重新排入待复习，不会计入今天的已学数量。",
+      confirmText: "全部打回",
+      success: (modal) => {
+        if (modal.confirm) this.runPushBack(null);
+      },
+    });
+  },
+
+  runPushBack(wordKeys) {
+    if (this.data.resettingMastery) return;
+    this.setData({ resettingMastery: true });
+    const data = { studentId: this.data.studentId };
+    if (Array.isArray(wordKeys)) data.wordKeys = wordKeys;
+    callCloud({
+      type: "resetVocabularyMastery",
+      data,
+    }).then((res) => {
+      const result = res.result || {};
+      if (!result.success || result.supportsPushBackSelection !== true) {
+        throw new Error(result.message || "云函数尚未更新，请先上传 quickstartFunctions");
+      }
+      wx.showToast({ title: `已打回 ${result.resetCount} 个单词`, icon: "none" });
+      this.setData({ showPushBackSheet: false, pushBackCandidates: [] });
+      this.loadVocabularyData();
+    }).catch((err) => {
+      wx.showToast({ title: getFriendlyCloudErrorMessage(err, "打回失败，请重试"), icon: "none" });
+    }).finally(() => this.setData({ resettingMastery: false }));
   },
 
   goLearningDashboard() {

@@ -53,6 +53,10 @@
   height: 280rpx;
 }
 
+.textarea-content-mastery {
+  height: 210rpx;
+}
+
 .textarea-locked {
   color: var(--ink-2);
   background: var(--surface-2);

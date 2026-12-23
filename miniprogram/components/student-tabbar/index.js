@@ -1,3 +1,5 @@
+const { switchTabPage } = require("../../utils/tabNavigation");
+
 const ROUTES = {
   learning: "/pages/index/index",
   achievements: "/engagement/pages/achievements/index",
@@ -20,22 +22,35 @@ Component({
     },
   },
 
+  data: {
+    pressedKey: "",
+  },
+
   methods: {
     switchTab(event) {
       const key = String(event.currentTarget.dataset.key || "");
-      if (!ROUTES[key] || key === this.properties.current) return;
+      if (!ROUTES[key] || key === this.properties.current || this.navigating) return;
+      this.navigating = true;
+      this.setData({ pressedKey: key });
+      const mode = String(this.properties.mode || "");
+      const previewStudentId = String(this.properties.previewStudentId || "");
       const params = [];
-      if (this.properties.mode === "teacherPreview" && this.properties.previewStudentId) {
+      if (mode === "teacherPreview" && previewStudentId) {
         params.push("mode=teacherPreview");
-        params.push(`previewStudentId=${encodeURIComponent(this.properties.previewStudentId)}`);
+        params.push(`previewStudentId=${encodeURIComponent(previewStudentId)}`);
       }
       const url = ROUTES[key] + (params.length ? `?${params.join("&")}` : "");
-      wx.redirectTo({
+      switchTabPage({
         url,
-        fail() {
-          wx.reLaunch({ url });
+        expectedOptions: {
+          mode: mode === "teacherPreview" && previewStudentId ? "teacherPreview" : "",
+          previewStudentId: mode === "teacherPreview" ? previewStudentId : "",
         },
       });
+      setTimeout(() => {
+        this.navigating = false;
+        this.setData({ pressedKey: "" });
+      }, 320);
     },
   },
 });

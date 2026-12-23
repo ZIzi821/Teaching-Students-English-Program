@@ -1,5 +1,5 @@
 const { prefetchVocabularyAudio } = require("../../utils/vocabularyAudio");
-const { buildHomeworkPlanStep, buildPrimaryLearningAction } = require("../../utils/studentLearningFlow");
+const { buildDailyStudyFlow } = require("../../utils/studentLearningFlow");
 const { callCloud } = require("../../utils/cloud");
 
 const formatHomeworkActivityTime = (timestamp) => {
@@ -110,6 +110,15 @@ Page({
         const role = result.role || "guest";
         const isTeacherPreview = result.isTeacherPreview === true;
         const isStudentSurface = role === "student" || isTeacherPreview;
+        const app = getApp();
+        if (app && app.globalData) {
+          app.globalData.homeTabSurface = {
+            mode: String(this.data.mode || ""),
+            previewStudentId: String(this.data.previewStudentId || ""),
+            isTeacher: role === "teacher" && !isTeacherPreview,
+            isStudent: isStudentSurface,
+          };
+        }
         const currentStudent = result.currentStudent || null;
         const mistakeLearningEnabled = currentStudent
           ? currentStudent.mistakeLearningEnabled !== false
@@ -126,6 +135,15 @@ Page({
           && currentStudent
           && currentStudent.frenchLearningEnabled === true
           && !showEnglishLearning;
+        const dailyFlow = buildDailyStudyFlow({
+          student: currentStudent || {},
+          vocabularyPulse: result.vocabularyPulse || {},
+          vocabularyQuizPulse: result.vocabularyQuizPulse || {},
+          pendingHomework: result.pendingHomework || null,
+          homeworkSummary: result.homeworkSummary || {},
+          englishCourseEnabled,
+          mistakeLearningEnabled,
+        });
         this.setData({
           role,
           isTeacher: role === "teacher" && !isTeacherPreview,
@@ -156,13 +174,7 @@ Page({
           })),
           pendingHomework: result.pendingHomework || null,
           homeworkSummary: result.homeworkSummary || { pendingCount: 0, completedCount: 0, totalCount: 0 },
-          studentPlanSteps: this.buildStudentPlanSteps(
-            currentStudent,
-            result.vocabularyPulse,
-            result.vocabularyQuizPulse,
-            result.pendingHomework,
-            result.homeworkSummary
-          ),
+          studentPlanSteps: dailyFlow.steps,
           studentsProgress: (result.studentsProgress || []).map((item) => Object.assign({}, item, {
             initial: String(item && item.name || "学").slice(0, 1),
           })),
@@ -181,14 +193,7 @@ Page({
             bestCorrectCount: 0,
             bestTotalQuestions: 0,
           },
-          studentPrimaryAction: buildPrimaryLearningAction({
-            student: currentStudent || {},
-            vocabularyPulse: result.vocabularyPulse || {},
-            vocabularyQuizPulse: result.vocabularyQuizPulse || {},
-            homeworkSummary: result.homeworkSummary || {},
-            englishCourseEnabled,
-            mistakeLearningEnabled,
-          }),
+          studentPrimaryAction: dailyFlow.primaryAction,
           showStudentSwitcher: role === "teacher" && !isTeacherPreview ? this.data.showStudentSwitcher : false,
           errorMessage: "",
         });
@@ -303,54 +308,31 @@ Page({
 
   buildStudentPlanSteps(student, vocabularyPulse, vocabularyQuizPulse, pendingHomework, homeworkSummary) {
     if (!student) return [];
-    const steps = [];
-    const pulse = vocabularyPulse || {};
-    const quizPulse = vocabularyQuizPulse || {};
-    if (student.vocabularyEnabled === true) {
-      steps.push({
-        action: "study",
-        tone: "green",
-        completed: pulse.completed === true,
-        title: pulse.completed ? "今天的单词已完成" : "先背今天的单词",
-        hint: pulse.completed
-          ? "今天已经完成，可以重新查看背词流程"
-          : `一次一个：先回忆，再看答案；还差 ${Number(pulse.remainingCount) || 0} 个`,
-        actionLabel: pulse.completed ? "查看 →" : "去背词 →",
-      });
-      steps.push({
-        action: "quiz",
-        tone: "sand",
-        completed: quizPulse.completed === true,
-        title: quizPulse.completed ? "今天的单词小测已完成" : "背完后做单词小测",
-        hint: quizPulse.completed
-          ? `今天已完成 ${Number(quizPulse.attemptCount) || 1} 轮，最好成绩 ${Number(quizPulse.bestAccuracy) || 0}%`
-          : "系统会按今日接触、薄弱词和复习时间安排选择、补缺与默写题",
-        actionLabel: quizPulse.completed ? "再练 →" : "去小测 →",
-      });
-    }
-    const courseEnabled = typeof student.englishCourseEnabled === "boolean"
-      ? student.englishCourseEnabled
-      : student.mistakeLearningEnabled !== false;
-    if (courseEnabled) {
-      const summary = homeworkSummary || {};
-      steps.push(Object.assign({
-        action: "homework",
-        tone: "gold",
-      }, buildHomeworkPlanStep({ pendingHomework, homeworkSummary: summary })));
-    }
-    return steps.map((item, index) => Object.assign({}, item, { number: index + 1 }));
+    return buildDailyStudyFlow({
+      student,
+      vocabularyPulse,
+      vocabularyQuizPulse,
+      pendingHomework,
+      homeworkSummary,
+      englishCourseEnabled: student.englishCourseEnabled === true,
+      mistakeLearningEnabled: student.mistakeLearningEnabled !== false,
+    }).steps;
   },
 
   handlePlanStep(e) {
     const action = String(e.currentTarget.dataset.action || "");
-    if (action === "study") this.goVocabularyStudy();
+    if (action === "spell" || action === "study") this.goVocabularyStudy("spelling");
+    else if (action === "audio") this.goVocabularyStudy("audio");
     else if (action === "quiz") this.goVocabularyChallenge();
     else if (action === "homework") this.goHomeworkTasks();
   },
 
   handlePrimaryLearningAction() {
-    const action = this.data.studentPrimaryAction && this.data.studentPrimaryAction.action;
-    if (action === "study") this.goVocabularyStudy();
+    const primary = this.data.studentPrimaryAction || {};
+    const action = String(primary.action || "");
+    if (action === "spell") this.goVocabularyStudy("spelling");
+    else if (action === "audio") this.goVocabularyStudy("audio");
+    else if (action === "study") this.goVocabularyStudy("spelling");
     else if (action === "quiz") this.goVocabularyChallenge();
     else if (action === "homework") this.goHomeworkTasks();
     else if (action === "mistakes") this.goMistakeReview();
@@ -533,11 +515,12 @@ Page({
     });
   },
 
-  goVocabularyStudy() {
+  goVocabularyStudy(studyMode) {
     const student = this.data.currentStudent;
     if (!student || !student._id || !student.vocabularyEnabled) return;
+    const mode = studyMode === "audio" || studyMode === "spelling" ? `&studyMode=${studyMode}` : "";
     wx.navigateTo({
-      url: this.withPreviewParams("/pages/vocabulary-study/index?studentId=" + encodeURIComponent(student._id)),
+      url: this.withPreviewParams("/pages/vocabulary-study/index?studentId=" + encodeURIComponent(student._id) + mode),
     });
   },
 

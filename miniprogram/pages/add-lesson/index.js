@@ -11,17 +11,7 @@ const {
 const { buildNextLessonTitleSuggestion } = require("../../utils/lessonTitle");
 const { usesLessonDurationMinutes } = require("../../utils/lessonDuration");
 const { callCloud } = require("../../utils/cloud");
-
-const LESSON_FOCUS_LABELS = {
-  speaking: "口语表达",
-  grammar: "语法运用",
-  input: "听读与表达",
-  foundation: "字母、数字与书写",
-  vocabulary: "主题词汇与听辨",
-  phonics: "拼读与认词",
-  oral: "句型口语",
-  reading: "短阅读与衔接",
-};
+const { combineContentAndMastery } = require("../../utils/lessonContent");
 
 function formatDate(date) {
   const year = date.getFullYear();
@@ -49,11 +39,6 @@ Page({
     message: "",
     saving: false,
     showLessonRecord: false,
-    learningPlanAvailable: false,
-    learningStageLabel: "",
-    learningFocusOptions: [{ value: "", label: "以后标记课程类型" }],
-    learningFocusIndex: 0,
-    suggestedSkillLabel: "",
     form: {
       title: "",
       subject: "英语",
@@ -132,7 +117,6 @@ Page({
     }, () => {
       this.applyLessonTemplate(students[studentIndex], "", () => {
         this.updateLessonNoSuggestion();
-        this.loadLearningPlanSuggestion();
       });
     });
   },
@@ -148,7 +132,6 @@ Page({
     }, () => {
       this.applyLessonTemplate(student, "", () => {
         this.updateLessonNoSuggestion();
-        this.loadLearningPlanSuggestion();
       });
     });
   },
@@ -188,7 +171,6 @@ Page({
     const student = this.data.students[this.data.studentIndex];
     this.applyLessonTemplate(student, option.key, () => {
       this.updateLessonNoSuggestion();
-      this.loadLearningPlanSuggestion();
     });
   },
 
@@ -199,63 +181,6 @@ Page({
     }
     this.setData({
       ["form." + field]: e.detail.value,
-    });
-  },
-
-  loadLearningPlanSuggestion() {
-    const student = this.data.students[this.data.studentIndex];
-    const requestId = (this.learningPlanRequestId || 0) + 1;
-    this.learningPlanRequestId = requestId;
-    if (!student || inferLessonTemplateKey(student) !== this.data.form.lessonTemplateKey) {
-      this.setData({
-        learningPlanAvailable: false,
-        learningStageLabel: "",
-        learningFocusOptions: [{ value: "", label: "以后标记课程类型" }],
-        learningFocusIndex: 0,
-        suggestedSkillLabel: "",
-        "form.lessonFocusType": "",
-        "form.skillTargetIds": [],
-      });
-      return;
-    }
-    callCloud({
-      type: "getStudentLearningRadar",
-      data: { studentId: student._id },
-    }).then((res) => {
-      if (requestId !== this.learningPlanRequestId) return;
-      const result = res.result || {};
-      const radar = result.radar || {};
-      if (!result.success || !radar.available) {
-        this.setData({ learningPlanAvailable: false });
-        return;
-      }
-      const focusValues = Array.from(new Set((radar.skills || []).map((skill) => skill.focusType).filter(Boolean)));
-      const learningFocusOptions = [{ value: "", label: "以后标记课程类型" }]
-        .concat(focusValues.map((value) => ({ value, label: LESSON_FOCUS_LABELS[value] || value })));
-      const suggestedFocus = radar.prepSuggestion && radar.prepSuggestion.focusType || "";
-      const learningFocusIndex = Math.max(0, learningFocusOptions.findIndex((item) => item.value === suggestedFocus));
-      const suggestedSkillId = radar.prepSuggestion && radar.prepSuggestion.targetSkillId || "";
-      this.setData({
-        learningPlanAvailable: true,
-        learningStageLabel: `${radar.currentStage.stageLabel} · ${radar.currentStage.stageTitle}`,
-        learningFocusOptions,
-        learningFocusIndex,
-        suggestedSkillLabel: radar.prepSuggestion && radar.prepSuggestion.targetSkillLabel || "",
-        "form.lessonFocusType": (learningFocusOptions[learningFocusIndex] || {}).value || "",
-        "form.skillTargetIds": suggestedSkillId ? [suggestedSkillId] : [],
-      });
-    }).catch((err) => {
-      console.error(err);
-      if (requestId === this.learningPlanRequestId) this.setData({ learningPlanAvailable: false });
-    });
-  },
-
-  onLearningFocusChange(e) {
-    const index = Number(e.detail.value);
-    const option = this.data.learningFocusOptions[index] || this.data.learningFocusOptions[0];
-    this.setData({
-      learningFocusIndex: index,
-      "form.lessonFocusType": option.value || "",
     });
   },
 
@@ -299,7 +224,14 @@ Page({
           : result.insertsBeforeLaterLessons
             ? `按上课日期是第 ${nextLessonNo} 节，保存后之后的课次自动顺延`
             : `上次是第 ${result.maxLessonNo} 节，本次是第 ${nextLessonNo} 节`;
-        const previousLessonReference = result.previousLesson || null;
+        const previousLessonReference = result.previousLesson
+          ? Object.assign({}, result.previousLesson, {
+            contentMasteryText: combineContentAndMastery(
+              result.previousLesson.taughtContent,
+              result.previousLesson.masterySummary
+            ),
+          })
+          : null;
         const updates = {
           lessonNoTip,
           lessonTitleSuggestion: buildNextLessonTitleSuggestion(

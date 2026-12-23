@@ -20,7 +20,16 @@
   flex-direction: column;
   border-radius: 999rpx;
   color: var(--ink-3);
+  transition: background-color 0.2s ease;
 }
+.tab-item:active,
+.tab-pressing { background: var(--surface-2); }
 .tab-active { color: var(--accent); background: var(--accent-soft); }
-.tab-icon { width: 40rpx; height: 40rpx; }
+.tab-pressing .tab-icon { transform: scale(0.86); transition-duration: 0.1s; }
+.tab-icon {
+  width: 40rpx;
+  height: 40rpx;
+  transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.tab-active .tab-icon { transform: translateY(-3rpx); }
 .tab-label { margin-top: 2rpx; font-size: 24rpx; font-weight: 600; }

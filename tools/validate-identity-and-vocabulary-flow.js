@@ -20,7 +20,7 @@ const studyWxml = read("miniprogram", "pages", "vocabulary-study", "index.wxml")
 assert(app.pages.includes("pages/vocabulary-study/index"), "focused vocabulary study page is not registered");
 assert(homeJs.includes("/pages/vocabulary-study/index?studentId="), "student home does not open focused study first");
 assert(
-  homeWxml.includes("studentPrimaryAction.label") && studentLearningFlow.includes("① 开始背单词"),
+  homeWxml.includes("studentPrimaryAction.label") && studentLearningFlow.includes('title: "拼写训练"') && studentLearningFlow.includes('title: "听音回忆"'),
   "student home is missing the first-step learning label"
 );
 assert(homeWxml.includes("退出绑定"), "home is missing the identity exit entry");

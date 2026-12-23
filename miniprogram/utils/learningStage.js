@@ -1,5 +1,7 @@
 // “阶段 0”是复课回顾与诊断，不计入正式阶段编号；正式阶段按配置里的“第 N 阶段”显示。
-const isPreparatoryStage = (stage) => /^阶段\s*0$/.test(String(stage && stage.stageLabel || "").trim());
+const isPreparatoryStage = (stage) => stage && (
+  stage.isPreparatory === true || /^阶段\s*0$/.test(String(stage.stageLabel || "").trim())
+);
 
 const describeStagePosition = (stageOptions, currentStageId) => {
   const stages = Array.isArray(stageOptions) ? stageOptions : [];
