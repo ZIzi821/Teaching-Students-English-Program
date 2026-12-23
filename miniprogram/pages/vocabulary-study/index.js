@@ -2,6 +2,7 @@ const { createVocabularyAudioPlayer, prefetchVocabularyAudio } = require("../../
 const { getFriendlyCloudErrorMessage } = require("../../utils/cloudError");
 const { callCloud } = require("../../utils/cloud");
 const vocabularySession = require("../../utils/vocabularySession");
+const { cleanWordDisplayLabel } = require("../../utils/wordLabel");
 
 const MAX_SESSION_WORDS = 30;
 const AUDIO_PREFETCH_AHEAD = 3;
@@ -445,7 +446,7 @@ Page({
       : baseCaseLetters;
     return {
       key,
-      word: String(source.word || key),
+      word: cleanWordDisplayLabel(source.word) || key,
       spellingAnswer: displayAnswer,
       spellingLetters,
       expectedCaseLetters,
@@ -826,14 +827,14 @@ Page({
       if (!result.success) throw new Error(result.message || "暂时无法准备今日单词");
       const role = String(result.role || "");
       const readOnly = Boolean(result.readOnly || role === "teacher");
-      const dueWords = (result.todayWords || [])
-        .filter((item) => item && item.isDue !== false)
+      const plannedWords = (result.todayWords || [])
+        .filter((item) => item && item.word)
         .slice(0, MAX_SESSION_WORDS)
         .map((item, index) => this.prepareWord(item, index));
-      const previewFallback = readOnly && !dueWords.length
+      const reviewedFallback = !plannedWords.length
         ? (result.todayReviewedWords || []).slice(0, MAX_SESSION_WORDS).map((item, index) => this.prepareWord(item, index))
         : [];
-      const words = dueWords.length ? dueWords : previewFallback;
+      const words = plannedWords.length ? plannedWords : reviewedFallback;
       this.retryCounts = {};
       this.audioSessionLoaded = true;
       this.setData({

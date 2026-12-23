@@ -11,7 +11,7 @@ const resetHandler = backend.slice(
   backend.indexOf("const resetVocabularyMastery = async"),
   backend.indexOf("const setMistakeLearningSettings =")
 );
-assert(resetHandler.includes("vocabulary.buildPushBackProgress(item, nowMs)"), "Push-back must use non-counting push-back progress");
+assert(resetHandler.includes("vocabulary.buildPushBackProgress(work.item || {}, nowMs)"), "Push-back must use non-counting push-back progress");
 assert(!resetHandler.includes('buildReviewProgress(item, "hard"'), "Push-back must not record a fake review");
 assert(resetHandler.includes("data.wordKeys") && resetHandler.includes('identity.role === "student"'), "Selected-word push-back and student permission checks are required");
 assert(backend.includes("supportsPushBackSelection: true"), "Capability flag must be returned for safe frontend push-back");
@@ -81,7 +81,10 @@ for (const method of ["openPushBackSheet", "togglePushBackItem", "toggleAllPushB
   assert(pageJs.includes(`${method}(`), `Missing vocabulary push-back method ${method}`);
 }
 const pageWxml = fs.readFileSync(path.join(root, "miniprogram", "pages", "vocabulary", "index.wxml"), "utf8");
-assert(pageWxml.includes("选择单词打回") && pageWxml.includes("全部打回已掌握") && pageWxml.includes("全选") && pageWxml.includes("‹ 返回"));
+assert(pageWxml.includes("选择单词打回") && pageWxml.includes("全部打回已掌握") && pageWxml.includes("全选当前列表") && pageWxml.includes("‹ 返回"));
+assert(pageJs.includes('browseTab: "all"') && pageJs.includes("onPushBackSearchInput") && pageWxml.includes("visiblePushBackCandidates"), "Push-back picker must cover the whole vocabulary with search, not only mastered words");
+const studyJs = fs.readFileSync(path.join(root, "miniprogram", "pages", "vocabulary-study", "index.js"), "utf8");
+assert(studyJs.includes("const plannedWords = (result.todayWords || [])") && !studyJs.includes("item.isDue !== false"), "Audio recall queue must not drop non-due words such as letter-i");
 assert(!pageWxml.includes("item.isEasy"), "All mastered words must allow selection");
 
 console.log("Vocabulary detail defaults, selectable push-back and non-counting push-back validation passed");

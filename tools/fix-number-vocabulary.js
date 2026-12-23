@@ -46,6 +46,7 @@ keys.forEach((key, index) => {
   });
   const word = words.words.find((item) => item.key === `number-${key}`);
   if (!word) throw new Error(`Missing number word: number-${key}`);
+  word.word = key;
   word.meaning = chinese[index];
 });
 fs.writeFileSync(examplesPath, `${JSON.stringify(examples)}\n`);

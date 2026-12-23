@@ -2785,33 +2785,69 @@ const resetVocabularyMastery = async (event) => {
   if (!studentRes.data) throw createError("INVALID_STUDENT", "学生不存在或已删除");
   await createOneCollection("vocabularyProgress");
   const progressItems = await loadAllStudentDocuments("vocabularyProgress", studentId);
-  const selectedKeySet = new Set(selectedKeys);
-  const targets = progressItems.filter((item) => (
-    hasSelectedKeys
-      ? selectedKeySet.has(vocabulary.normalizeWordKey(item.wordKey)) && item.excluded !== true
-      : item.isEasy === true || Number(item.stage) >= 5
-  ));
-  if (identity.role === "student") {
-    const library = getVocabularyLibrary();
-    const settings = vocabulary.normalizeVocabularySettings(studentRes.data.vocabularySettings, library, studentRes.data);
-    for (const item of targets) {
-      const wordKey = vocabulary.normalizeWordKey(item.wordKey);
-      await assertVocabularyWordBelongsToStudent({
-        studentId,
-        student: studentRes.data,
-        wordKey,
-        library,
-        settings,
-        progressId: item._id,
+  const library = getVocabularyLibrary();
+  const settings = vocabulary.normalizeVocabularySettings(studentRes.data.vocabularySettings, library, studentRes.data);
+  const progressByKey = new Map(progressItems.map((item) => [vocabulary.normalizeWordKey(item.wordKey), item]));
+  const workItems = [];
+  if (hasSelectedKeys) {
+    const enabledLevelIds = new Set(settings.levelIds || []);
+    const disabledUnitIds = new Set(settings.disabledUnitIds || []);
+    const allowedLibraryKeys = new Set(library.words
+      .filter((word) => enabledLevelIds.has(word.levelId) && !disabledUnitIds.has(word.unitId))
+      .map((word) => word.key));
+    for (const key of selectedKeys) {
+      const existing = progressByKey.get(key) || null;
+      if (existing && existing.excluded === true) continue;
+      if (!existing && !allowedLibraryKeys.has(key)) {
+        throw createError("INVALID_VOCABULARY_WORD", "所选单词不在当前学生的词库范围内");
+      }
+      workItems.push({
+        id: (existing && existing._id) || vocabulary.getProgressDocumentId(studentId, key),
+        key,
+        exists: Boolean(existing),
       });
     }
+    if (identity.role === "student") {
+      for (const work of workItems) {
+        await assertVocabularyWordBelongsToStudent({
+          studentId,
+          student: studentRes.data,
+          wordKey: work.key,
+          library,
+          settings,
+          progressId: work.id,
+        });
+      }
+    }
+  } else {
+    progressItems
+      .filter((item) => (item.isEasy === true || Number(item.stage) >= 5) && item.excluded !== true)
+      .forEach((item) => workItems.push({
+        id: item._id,
+        key: vocabulary.normalizeWordKey(item.wordKey),
+        item,
+        exists: true,
+      }));
   }
 
   const nowMs = Date.now();
-  for (let offset = 0; offset < targets.length; offset += 20) {
-    await Promise.all(targets.slice(offset, offset + 20).map((item) => {
-      const next = vocabulary.buildPushBackProgress(item, nowMs);
-      return db.collection("vocabularyProgress").doc(item._id).update({
+  for (let offset = 0; offset < workItems.length; offset += 20) {
+    await Promise.all(workItems.slice(offset, offset + 20).map((work) => {
+      const next = vocabulary.buildPushBackProgress(work.item || {}, nowMs);
+      if (!work.exists) {
+        return db.collection("vocabularyProgress").doc(work.id).set({
+          data: Object.assign({}, next, {
+            studentId,
+            wordKey: work.key,
+            customMeaning: "",
+            customPartOfSpeech: "",
+            excluded: false,
+            createdAt: db.serverDate(),
+            updatedAt: db.serverDate(),
+          }),
+        });
+      }
+      return db.collection("vocabularyProgress").doc(work.id).update({
         data: Object.assign({}, next, {
           updatedAt: db.serverDate(),
         }),
@@ -2819,7 +2855,7 @@ const resetVocabularyMastery = async (event) => {
     }));
   }
 
-  const targetWordKeys = targets.map((item) => vocabulary.normalizeWordKey(item.wordKey)).filter(Boolean);
+  const targetWordKeys = workItems.map((work) => work.key).filter(Boolean);
   const targetKeySet = new Set(targetWordKeys);
   const learningDay = vocabulary.getLearningDay(nowMs);
   const dailyStatsId = getVocabularyDailyStatsId(studentId, learningDay);

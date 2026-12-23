@@ -58,26 +58,37 @@ const scoreWord = (word, context) => {
   return score;
 };
 
+const cleanQuizWordText = (value) => asText(value).replace(/^\d+\s*·\s*(?=[A-Za-z])/, "").trim();
+
 const uniqueWords = (items) => {
   const seen = new Set();
-  return (items || []).filter((item) => {
-    const key = asText(item && (item.key || item.word)).toLowerCase();
-    if (!key || !asText(item && item.word) || !asText(item && item.meaning) || seen.has(key)) return false;
+  const seenLabels = new Set();
+  const result = [];
+  (items || []).forEach((item) => {
+    const cleanWord = cleanQuizWordText(item && item.word);
+    const key = asText(item && (item.key || cleanWord)).toLowerCase();
+    const labelKey = cleanWord.toLowerCase();
+    if (!key || !labelKey || !asText(item && item.meaning) || seen.has(key) || seenLabels.has(labelKey)) return;
     seen.add(key);
-    return true;
+    seenLabels.add(labelKey);
+    result.push(Object.assign({}, item, { word: cleanWord }));
   });
+  return result;
 };
 
 const selectFromGroups = (groups, limit) => {
   const selected = [];
   const keys = new Set();
+  const labels = new Set();
   groups.forEach((group) => {
     (group || []).forEach((word) => {
       if (selected.length >= limit) return;
       const key = asText(word.key || word.word).toLowerCase();
-      if (!key || keys.has(key)) return;
+      const labelKey = cleanQuizWordText(word.word).toLowerCase();
+      if (!key || keys.has(key) || (labelKey && labels.has(labelKey))) return;
       keys.add(key);
-      selected.push(word);
+      if (labelKey) labels.add(labelKey);
+      selected.push(cleanQuizWordText(word.word) !== asText(word.word) ? Object.assign({}, word, { word: cleanQuizWordText(word.word) }) : word);
     });
   });
   return selected;

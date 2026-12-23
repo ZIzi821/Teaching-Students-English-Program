@@ -147,9 +147,11 @@ const normalizeLevel = (level, index) => {
 const normalizeLibraryWord = (word, index) => {
   const source = word || {};
   const key = normalizeWordKey(source.key || source.word);
+  const rawWord = asText(source.word || source.key || key);
+  const cleanWord = rawWord.replace(/^\d+\s*·\s*(?=[A-Za-z])/, "").trim();
   return {
     key,
-    word: asText(source.word || source.key || key),
+    word: cleanWord || rawWord,
     meaning: asText(source.meaning),
     partOfSpeech: asText(source.partOfSpeech),
     levelId: asText(source.levelId),

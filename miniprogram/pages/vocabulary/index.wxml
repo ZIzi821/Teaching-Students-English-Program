@@ -427,17 +427,18 @@
         <view class="section-title">选择要打回的单词</view>
         <view class="pushback-close" bindtap="closePushBackSheet">关闭</view>
       </view>
+      <input class="input pushback-search" value="{{pushBackSearch}}" bindinput="onPushBackSearchInput" placeholder="搜索英文或中文，例如 I 或 字母" />
       <view class="pushback-toolbar">
-        <text class="section-hint">已选 {{pushBackSelectedCount}} / {{pushBackCandidates.length}} 个</text>
-        <view class="pushback-select-all" bindtap="toggleAllPushBack">{{pushBackAllSelected ? '取消全选' : '全选'}}</view>
+        <text class="section-hint">已选 {{pushBackSelectedCount}} 个 · 当前显示 {{visiblePushBackCandidates.length}} 个</text>
+        <view class="pushback-select-all" bindtap="toggleAllPushBack">{{pushBackAllSelected ? '取消全选当前列表' : '全选当前列表'}}</view>
       </view>
       <scroll-view scroll-y enhanced show-scrollbar="{{false}}" class="pushback-scroll">
-        <view class="loading-card" wx:if="{{pushBackLoading}}">正在读取已掌握单词…</view>
-        <view class="empty" wx:elif="{{!pushBackCandidates.length}}">当前没有可打回的已掌握单词。</view>
-        <view class="pushback-item {{item.selected ? 'pushback-item-selected' : ''}}" wx:for="{{pushBackCandidates}}" wx:key="key" data-key="{{item.key}}" bindtap="togglePushBackItem" hover-class="ui-pressed">
+        <view class="loading-card" wx:if="{{pushBackLoading}}">正在读取单词…</view>
+        <view class="empty" wx:elif="{{!visiblePushBackCandidates.length}}">{{pushBackSearch ? '没有匹配这个搜索的词。' : '当前词库没有可选单词。'}}</view>
+        <view class="pushback-item {{item.selected ? 'pushback-item-selected' : ''}}" wx:for="{{visiblePushBackCandidates}}" wx:key="key" data-key="{{item.key}}" bindtap="togglePushBackItem" hover-class="ui-pressed">
           <view class="pushback-check">{{item.selected ? '✓' : ''}}</view>
           <view class="pushback-copy">
-            <view class="pushback-word">{{item.word}}</view>
+            <view class="pushback-word">{{item.word}}<text class="pushback-status">{{item.statusLabel}}</text></view>
             <view class="pushback-meaning" wx:if="{{item.meaning}}">{{item.meaning}}</view>
           </view>
         </view>

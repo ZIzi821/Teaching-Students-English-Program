@@ -128,6 +128,9 @@ const run = async () => {
       if (modulePath === "../../utils/vocabularySession") {
         return require(path.join(root, "miniprogram", "utils", "vocabularySession"));
       }
+      if (modulePath === "../../utils/wordLabel") {
+        return require(path.join(root, "miniprogram", "utils", "wordLabel"));
+      }
       throw new Error(`Unexpected page dependency: ${modulePath}`);
     },
     wx: wxMock,

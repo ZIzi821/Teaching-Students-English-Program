@@ -16,16 +16,22 @@ const shuffle = (items, random = Math.random) => {
   return result;
 };
 
+const { cleanWordDisplayLabel } = require("./wordLabel");
+
 const uniqueWords = (items) => {
   const seen = new Set();
-  return (items || []).filter((item) => {
-    const key = asText(item && (item.key || item.word)).toLowerCase();
-    if (!key || !asText(item && item.word) || !asText(item && item.meaning) || seen.has(key)) {
-      return false;
-    }
+  const seenLabels = new Set();
+  const result = [];
+  (items || []).forEach((item) => {
+    const cleanWord = cleanWordDisplayLabel(item && item.word);
+    const key = asText(item && (item.key || cleanWord)).toLowerCase();
+    const labelKey = cleanWord.toLowerCase();
+    if (!key || !labelKey || !asText(item && item.meaning) || seen.has(key) || seenLabels.has(labelKey)) return;
     seen.add(key);
-    return true;
+    seenLabels.add(labelKey);
+    result.push(Object.assign({}, item, { word: cleanWord }));
   });
+  return result;
 };
 
 const isWeakWord = (word) => {

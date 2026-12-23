@@ -765,11 +765,25 @@
   font-weight: 600;
 }
 
+.pushback-search {
+  margin-top: 20rpx;
+}
+
 .pushback-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-top: 12rpx;
+}
+
+.pushback-status {
+  margin-left: 12rpx;
+  padding: 2rpx 10rpx;
+  border-radius: 999rpx;
+  color: var(--ink-2);
+  background: var(--surface-2);
+  font-size: 24rpx;
+  font-weight: 500;
 }
 
 .pushback-select-all {

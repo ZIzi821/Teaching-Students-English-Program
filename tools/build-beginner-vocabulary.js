@@ -44,8 +44,8 @@ const add = (item) => {
 ].forEach(([english, numeral, chinese], index) => {
   add({
     key: `number-${english}`,
-    word: `${numeral} · ${english}`,
-    meaning: `${chinese}；数字 ${numeral}`,
+    word: english,
+    meaning: chinese,
     partOfSpeech: "数词（num.）",
     unitId: index <= 10 ? "numbers-0-10" : "numbers-11-20",
     unitLabel: index <= 10 ? "数字 0–10" : "数字 11–20",

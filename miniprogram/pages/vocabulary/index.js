@@ -2,6 +2,7 @@ const { describeCalibrationStatus } = require("../../utils/memoryCalibration");
 const { callCloud } = require("../../utils/cloud");
 const { createVocabularyAudioPlayer } = require("../../utils/vocabularyAudio");
 const { getFriendlyCloudErrorMessage } = require("../../utils/cloudError");
+const { cleanWordDisplayLabel } = require("../../utils/wordLabel");
 
 const WORD_TABS = [
   { value: "all", label: "全部" },
@@ -57,6 +58,8 @@ Page({
     showPushBackSheet: false,
     pushBackLoading: false,
     pushBackCandidates: [],
+    visiblePushBackCandidates: [],
+    pushBackSearch: "",
     pushBackSelectedCount: 0,
     pushBackAllSelected: false,
     levels: [],
@@ -539,7 +542,7 @@ Page({
     const sourceKinds = this.getSourceKinds(source, sources);
     return {
       key: String(source.key || source.word || index),
-      word: String(source.word || "待确认"),
+      word: cleanWordDisplayLabel(source.word) || "待确认",
       meaning: String(source.meaning || ""),
       partOfSpeech: String(source.partOfSpeech || ""),
       levelLabel: String(source.levelLabel || ""),
@@ -677,7 +680,14 @@ Page({
   openPushBackSheet() {
     if (!this.data.isTeacherManager || this.data.resettingMastery) return;
     if (!this.requirePushBackSupport()) return;
-    this.setData({ showPushBackSheet: true, pushBackCandidates: [], pushBackSelectedCount: 0, pushBackAllSelected: false });
+    this.setData({
+      showPushBackSheet: true,
+      pushBackCandidates: [],
+      visiblePushBackCandidates: [],
+      pushBackSearch: "",
+      pushBackSelectedCount: 0,
+      pushBackAllSelected: false,
+    });
     this.loadPushBackCandidates();
   },
 
@@ -688,13 +698,33 @@ Page({
 
   noop() {},
 
-  syncPushBackSelection(candidates) {
+  filterPushBackCandidates(candidates, keyword) {
+    const query = String(keyword || "").trim().toLowerCase();
+    if (!query) return candidates;
+    return candidates.filter((item) => (
+      String(item.word || "").toLowerCase().includes(query)
+      || String(item.meaning || "").toLowerCase().includes(query)
+      || String(item.key || "").toLowerCase().includes(query)
+    ));
+  },
+
+  syncPushBackSelection(candidates, searchKeyword = this.data.pushBackSearch) {
+    const visible = this.filterPushBackCandidates(candidates, searchKeyword);
+    const visibleKeys = new Set(visible.map((item) => item.key));
+    const selectedVisibleCount = visible.filter((item) => item.selected).length;
     const pushBackSelectedCount = candidates.filter((item) => item.selected).length;
     this.setData({
       pushBackCandidates: candidates,
+      visiblePushBackCandidates: visible,
       pushBackSelectedCount,
-      pushBackAllSelected: candidates.length > 0 && pushBackSelectedCount === candidates.length,
+      pushBackAllSelected: visible.length > 0 && selectedVisibleCount === visibleKeys.size,
     });
+  },
+
+  onPushBackSearchInput(e) {
+    const pushBackSearch = String(e.detail.value || "");
+    this.setData({ pushBackSearch });
+    this.syncPushBackSelection(this.data.pushBackCandidates, pushBackSearch);
   },
 
   loadPushBackCandidates() {
@@ -704,17 +734,17 @@ Page({
       type: "getVocabularyData",
       data: {
         studentId: this.data.studentId,
-        browseTab: "mastered",
+        browseTab: "all",
         masteryFilter: "all",
         offset,
         limit: 60,
       },
     }).then((res) => {
       const result = res.result || {};
-      if (!result.success) throw new Error(result.message || "读取已掌握单词失败");
+      if (!result.success) throw new Error(result.message || "读取单词失败");
       const pageItems = Array.isArray(result.words) ? result.words : [];
       const merged = collected.concat(pageItems);
-      if (result.browseHasMore && pageItems.length && merged.length < 1200) {
+      if (result.browseHasMore && pageItems.length && merged.length < 3000) {
         return fetchAll(offset + pageItems.length, merged);
       }
       return merged;
@@ -724,14 +754,15 @@ Page({
       items.forEach((item) => {
         if (item && item.key) uniqueMap.set(item.key, {
           key: item.key,
-          word: item.word || item.key,
+          word: cleanWordDisplayLabel(item.word) || item.key,
           meaning: item.meaning || "",
+          statusLabel: item.masteryLevel >= 5 || item.isEasy ? "已掌握" : item.reviewCount > 0 ? "学习中" : "新词",
           selected: false,
         });
       });
       this.syncPushBackSelection(Array.from(uniqueMap.values()));
     }).catch((err) => {
-      wx.showToast({ title: err.message || "已掌握单词加载失败", icon: "none" });
+      wx.showToast({ title: err.message || "单词列表加载失败", icon: "none" });
     }).finally(() => this.setData({ pushBackLoading: false }));
   },
 
@@ -745,8 +776,11 @@ Page({
   },
 
   toggleAllPushBack() {
+    const visibleKeys = new Set(this.data.visiblePushBackCandidates.map((item) => item.key));
     const nextSelected = !this.data.pushBackAllSelected;
-    const candidates = this.data.pushBackCandidates.map((item) => Object.assign({}, item, { selected: nextSelected }));
+    const candidates = this.data.pushBackCandidates.map((item) => (
+      visibleKeys.has(item.key) ? Object.assign({}, item, { selected: nextSelected }) : item
+    ));
     this.syncPushBackSelection(candidates);
   },
 
@@ -803,7 +837,7 @@ Page({
         throw new Error(result.message || "云函数尚未更新，请先上传 quickstartFunctions");
       }
       wx.showToast({ title: `已打回 ${result.resetCount} 个单词`, icon: "none" });
-      this.setData({ showPushBackSheet: false, pushBackCandidates: [] });
+      this.setData({ showPushBackSheet: false, pushBackCandidates: [], visiblePushBackCandidates: [], pushBackSearch: "" });
       this.loadVocabularyData();
     }).catch((err) => {
       wx.showToast({ title: getFriendlyCloudErrorMessage(err, "打回失败，请重试"), icon: "none" });
