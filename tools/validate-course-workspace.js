@@ -126,7 +126,7 @@ assert(homeWxml.includes('catchtap="dismissLearningActivities"'), "Teacher learn
 assert(homeJs.includes("markLearningActivitiesViewed"), "Teacher learning activity read state is not persisted");
 assert(backend.includes('activityText: "提交了录音"'), "Recording submissions are missing from teacher homework activities");
 assert(backend.includes("createdAtMs: submittedAtMs"), "New recording submissions do not keep a stable numeric activity time");
-assert(homeWxml.includes("今日学习流程"), "Student home does not show the merged daily flow card");
+assert(homeWxml.includes("<daily-study-flow"), "Student home does not render the shared daily flow component");
 assert(!homeWxml.includes(">英语课程与作业<"), "Removed student course-and-homework shortcut is still visible");
 assert(homeWxml.includes('bindtap="goHomeworkTasks"') && homeWxml.includes("全部课后任务"), "Student homework shortcut does not open the dedicated list");
 assert(homeWxml.includes('bindtap="goMistakeReview"') && homeWxml.includes("错题复习"), "Student mistake shortcut does not open the dedicated review page");

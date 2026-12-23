@@ -72,4 +72,43 @@ const homeBuilder = backend.slice(
 assert(homeBuilder.includes('loadAllStudentDocuments("lessons", studentId)'), "homework summary must inspect all lessons");
 assert(!homeBuilder.includes("limit(20)"), "older pending homework must not disappear from the home summary");
 
+const detailWxml = fs.readFileSync(path.join(root, "miniprogram", "pages", "student-detail", "index.wxml"), "utf8");
+const homeWxml = fs.readFileSync(path.join(root, "miniprogram", "pages", "index", "index.wxml"), "utf8");
+const flowWxml = fs.readFileSync(path.join(root, "miniprogram", "components", "daily-study-flow", "index.wxml"), "utf8");
+assert(homeWxml.includes("<daily-study-flow") && detailWxml.includes("<daily-study-flow"), "Home and teacher student-detail must share the same flow component");
+assert(!detailWxml.includes("查看背词流程") && !detailWxml.includes("词库已掌握 {{vocabularyOverview"), "Legacy teacher vocabulary card must not remain");
+assert(flowWxml.includes("今日学习流程") && flowWxml.includes("primaryAction.label"));
+
+const vm = require("vm");
+const flowSource = fs.readFileSync(path.join(root, "miniprogram", "components", "daily-study-flow", "index.js"), "utf8");
+let flowDef;
+const navUrls = [];
+vm.runInNewContext(flowSource, {
+  Component(config) { flowDef = config; },
+  require: (request) => request.includes("studentLearningFlow") ? { buildDailyStudyFlow } : {},
+  wx: { navigateTo(options) { navUrls.push(options.url); } },
+});
+const compInstance = {
+  properties: {
+    student: student,
+    studentId: "s-1",
+    mode: "teacherPreview",
+    previewStudentId: "s-1",
+    vocabularyPulse: { goal: 10, spellingWordCount: 0, audioWordCount: 0 },
+    vocabularyQuizPulse: { completed: false },
+    englishCourseEnabled: true,
+  },
+  data: JSON.parse(JSON.stringify(flowDef.data)),
+  setData(patch) { Object.assign(this.data, patch); },
+};
+Object.keys(flowDef.methods).forEach((name) => { compInstance[name] = flowDef.methods[name].bind(compInstance); });
+compInstance.refreshFlow();
+assert.strictEqual(compInstance.data.flowSteps.length, 4);
+compInstance.onStepTap({ currentTarget: { dataset: { action: "audio" } } });
+compInstance.onStepTap({ currentTarget: { dataset: { action: "spell" } } });
+compInstance.onStepTap({ currentTarget: { dataset: { action: "homework" } } });
+assert(navUrls[0].includes("/pages/vocabulary-study/index?") && navUrls[0].includes("studyMode=audio") && navUrls[0].includes("mode=teacherPreview"), "Audio flow step must open audio study with preview params");
+assert(navUrls[1].includes("studyMode=spelling"), "Spell flow step must open spelling study");
+assert(navUrls[2].includes("/pages/homework/index"), "Homework flow step must open homework page");
+
 console.log("student learning flow validation passed");

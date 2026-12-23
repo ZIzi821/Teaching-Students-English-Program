@@ -20,11 +20,12 @@ const studyWxml = read("miniprogram", "pages", "vocabulary-study", "index.wxml")
 assert(app.pages.includes("pages/vocabulary-study/index"), "focused vocabulary study page is not registered");
 assert(homeJs.includes("/pages/vocabulary-study/index?studentId="), "student home does not open focused study first");
 assert(
-  homeWxml.includes("studentPrimaryAction.label") && studentLearningFlow.includes('title: "拼写训练"') && studentLearningFlow.includes('title: "听音回忆"'),
+  homeWxml.includes("<daily-study-flow") && studentLearningFlow.includes('title: "拼写训练"') && studentLearningFlow.includes('title: "听音回忆"'),
   "student home is missing the first-step learning label"
 );
 assert(homeWxml.includes("退出绑定"), "home is missing the identity exit entry");
-assert(detailWxml.includes("建议顺序：先背单词，再做小测"), "student detail does not explain learning order");
+assert(detailWxml.includes("<daily-study-flow"), "student detail must render the same four-step flow component as student home");
+assert(!detailWxml.includes("查看背词流程") && !detailWxml.includes("做个性化小测") && !detailWxml.includes("建议顺序：先背单词，再做小测"), "old teacher vocabulary card buttons must be removed");
 assert(!vocabularyWxml.includes("今天怎么学？"), "vocabulary overview duplicates the guided route from student home");
 assert(vocabularyWxml.indexOf("单词明细") < vocabularyWxml.indexOf("搜索英文、中文或词性"), "search is not nested after the record entry");
 assert(vocabularyWxml.includes("老师设置的每日目标"), "daily goal ownership is not explained");

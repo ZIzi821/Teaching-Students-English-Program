@@ -1,6 +1,7 @@
 {
   "navigationBarTitleText": "学习主页",
   "usingComponents": {
-    "learning-plan": "/components/learning-plan/index"
+    "learning-plan": "/components/learning-plan/index",
+    "daily-study-flow": "/components/daily-study-flow/index"
   }
 }

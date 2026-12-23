@@ -1,0 +1,17 @@
+<view class="flow-card" wx:if="{{primaryAction}}">
+  <view class="flow-head">
+    <view class="flow-kicker">今日学习流程</view>
+    <view class="flow-goal" wx:if="{{vocabularyPulse.enabled}}">目标 {{vocabularyPulse.goal}} 词</view>
+  </view>
+  <view class="flow-steps" wx:if="{{flowSteps.length}}">
+    <view class="flow-step {{item.state === 'current' ? 'flow-step-current' : ''}}" wx:for="{{flowSteps}}" wx:key="action" data-action="{{item.action}}" data-study-mode="{{item.studyMode}}" hover-class="flow-pressed" bindtap="onStepTap">
+      <view class="flow-step-circle {{item.completed ? 'flow-step-circle-done' : item.state === 'current' ? 'flow-step-circle-current' : ''}}">{{item.completed ? '✓' : item.number}}</view>
+      <view class="flow-step-main">
+        <view class="flow-step-title">{{item.title}}<text class="flow-current-tag" wx:if="{{item.state === 'current'}}">下一步</text></view>
+        <view class="flow-step-hint">{{item.hint}}</view>
+      </view>
+      <view class="flow-chevron"></view>
+    </view>
+  </view>
+  <view class="flow-primary" hover-class="flow-pressed" bindtap="onPrimaryTap">{{primaryAction.label}}</view>
+</view>

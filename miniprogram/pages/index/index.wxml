@@ -92,24 +92,20 @@
       </view>
     </view>
 
-    <view class="home-next home-flow-card" wx:if="{{studentPrimaryAction}}">
-      <view class="home-flow-head">
-        <view class="home-next-kicker">今日学习流程</view>
-        <view class="home-flow-goal" wx:if="{{vocabularyPulse.enabled}}">目标 {{vocabularyPulse.goal}} 词</view>
-      </view>
-      <view class="home-flow-steps" wx:if="{{studentPlanSteps.length}}">
-        <view class="home-flow-step {{item.state === 'current' ? 'home-flow-step-current' : ''}}" wx:for="{{studentPlanSteps}}" wx:key="action" data-action="{{item.action}}" hover-class="ui-pressed" bindtap="handlePlanStep">
-          <view class="home-step {{item.completed ? 'home-step-done' : item.state === 'current' ? 'home-step-current' : ''}}">{{item.completed ? '✓' : item.number}}</view>
-          <view class="home-plan-main">
-            <view class="ui-row-title">{{item.title}}<text class="home-flow-current-tag" wx:if="{{item.state === 'current'}}">下一步</text></view>
-            <view class="ui-row-note">{{item.hint}}</view>
-          </view>
-          <view class="ui-chevron"></view>
-        </view>
-      </view>
-      <view class="home-next-btn" hover-class="ui-pressed" bindtap="handlePrimaryLearningAction">{{studentPrimaryAction.label}}</view>
-    </view>
-    <view class="home-empty-action" wx:else>老师开启学习功能后，这里会显示学习入口</view>
+    <daily-study-flow
+      wx:if="{{studentPrimaryAction}}"
+      student="{{currentStudent}}"
+      student-id="{{currentStudent._id}}"
+      mode="{{mode}}"
+      preview-student-id="{{previewStudentId}}"
+      vocabulary-pulse="{{vocabularyPulse}}"
+      vocabulary-quiz-pulse="{{vocabularyQuizPulse}}"
+      pending-homework="{{pendingHomework}}"
+      homework-summary="{{homeworkSummary}}"
+      english-course-enabled="{{englishCourseEnabled}}"
+      mistake-learning-enabled="{{mistakeLearningEnabled}}"
+    ></daily-study-flow>
+    <view class="home-empty-action" wx:elif="{{!studentPrimaryAction}}">老师开启学习功能后，这里会显示学习入口</view>
 
     <view class="home-notice" wx:if="{{studentLearningActivities.length}}">
       <view class="home-notice-head">

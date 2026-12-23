@@ -85,27 +85,27 @@
         </view>
       </view>
 
-      <view class="card overview-card" wx:if="{{student.vocabularyEnabled}}">
-        <view class="block-head">
-          <view class="overview-label">单词学习</view>
-          <view class="ui-chip ui-chip-accent" wx:if="{{vocabularyOverview.weeklyStats.streakDays}}">连续 {{vocabularyOverview.weeklyStats.streakDays}} 天</view>
+      <block wx:if="{{student.vocabularyEnabled}}">
+        <daily-study-flow
+          student="{{student}}"
+          student-id="{{student._id}}"
+          mode="{{mode}}"
+          preview-student-id="{{previewStudentId}}"
+          vocabulary-pulse="{{vocabularyOverview.vocabularyPulse}}"
+          vocabulary-quiz-pulse="{{vocabularyOverview.vocabularyQuizPulse}}"
+          pending-homework="{{vocabularyOverview.pendingHomework}}"
+          homework-summary="{{vocabularyOverview.homeworkSummary}}"
+          english-course-enabled="{{student.englishCourseEnabled}}"
+          mistake-learning-enabled="{{mistakeLearningForm.enabled}}"
+        ></daily-study-flow>
+        <view class="ui-row vocabulary-records-entry" bindtap="goVocabulary" hover-class="ui-pressed">
+          <view class="ui-row-main">
+            <view class="ui-row-title">单词明细与学习记录</view>
+            <view class="ui-row-note">查看词库、单词打回与历史统计</view>
+          </view>
+          <view class="ui-chevron"></view>
         </view>
-        <view class="overview-number-row">
-          <view class="overview-number">{{vocabularyOverview.summary.todayReviewedCount}}<text class="overview-number-unit"> / {{vocabularyOverview.dailyPlan.dailyGoal}} 个</text></view>
-          <view class="overview-number-note">{{vocabularyOverview.weeklyStats.streakPendingToday ? '今天还没学' : '今日进度'}}</view>
-        </view>
-        <view class="ui-bar overview-bar"><view class="ui-bar-fill" style="width: {{vocabularyOverview.dailyPlan.dailyGoal ? vocabularyOverview.summary.todayReviewedCount * 100 / vocabularyOverview.dailyPlan.dailyGoal : 0}}%;"></view></view>
-        <view class="overview-facts">
-          <view>词库已掌握 {{vocabularyOverview.summary.masteredCount}} / {{vocabularyOverview.summary.totalCount}}</view>
-          <view>近 7 天完成 {{vocabularyOverview.weeklyStats.totalReviewed}} 个<text wx:if="{{vocabularyOverview.weeklyStats.spellingAccuracy !== null}}"> · 拼写 {{vocabularyOverview.weeklyStats.spellingAccuracy}}%</text><text wx:if="{{vocabularyOverview.weeklyStats.selfRatedRetention !== null}}"> · 自评 {{vocabularyOverview.weeklyStats.selfRatedRetention}}%</text><text wx:if="{{vocabularyOverview.weeklyStats.hasLegacyCombinedStats && vocabularyOverview.weeklyStats.spellingAccuracy === null && vocabularyOverview.weeklyStats.selfRatedRetention === null}}"> · 综合 {{vocabularyOverview.weeklyStats.fluentRate}}%</text></view>
-        </view>
-        <view class="learning-order-hint">建议顺序：先背单词，再做小测</view>
-        <view class="overview-actions">
-          <view class="primary-btn" bindtap="goVocabularyStudy">{{isTeacher || isTeacherPreview ? '查看背词流程' : '开始今日背词'}}</view>
-          <view class="ghost-btn" bindtap="goVocabularyChallenge">做个性化小测</view>
-        </view>
-        <view class="text-link" bindtap="goVocabulary">单词明细与学习记录 →</view>
-      </view>
+      </block>
 
       <view class="card overview-card" wx:if="{{analytics && (isTeacher || mistakeLearningForm.enabled)}}">
         <view class="block-head">

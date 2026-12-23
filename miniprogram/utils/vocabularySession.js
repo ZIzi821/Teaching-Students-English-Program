@@ -1,5 +1,5 @@
 const STORAGE_KEY = "vocabStudySessionV1";
-const SESSION_VERSION = 2;
+const SESSION_VERSION = 3;
 const MAX_SESSION_AGE_MS = 24 * 60 * 60 * 1000;
 
 const getSessionKey = (studentId, studyMode, scope) => (

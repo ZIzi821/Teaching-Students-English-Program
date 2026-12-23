@@ -539,3 +539,7 @@
 .progress-card {
   border-color: var(--line);
 }
+
+.vocabulary-records-entry {
+  margin-bottom: 24rpx;
+}

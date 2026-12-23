@@ -1,3 +1,6 @@
 {
-  "navigationBarTitleText": "朱老师英语课堂"
+  "navigationBarTitleText": "朱老师英语课堂",
+  "usingComponents": {
+    "daily-study-flow": "/components/daily-study-flow/index"
+  }
 }

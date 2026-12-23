@@ -2428,6 +2428,23 @@ const getStudentDetail = async (event) => {
     vocabularyLibrary,
     student
   );
+  const homeworkStudentLessons = courseWorkflow.sortLessonsByDate(lessons || [])
+    .map(withTeacherConfirmedHomeworkState)
+    .map((lesson) => withHomeworkDeadlineState(lesson));
+  const homeworkItems = homeworkStudentLessons.filter(hasLessonHomework);
+  const pendingHomeworkItems = homeworkItems.filter((lesson) => !isLessonHomeworkCompleted(lesson));
+  const completedHomeworkItems = homeworkItems.filter(isLessonHomeworkCompleted);
+  const homeworkGrouping = courseWorkflow.buildHomeworkListGrouping({
+    pendingLessons: pendingHomeworkItems,
+    completedLessons: completedHomeworkItems,
+  });
+  const pendingHomework = homeworkGrouping.pendingLessons.find((lesson) => (
+    lesson.homeworkListGroup !== courseWorkflow.HOMEWORK_LIST_GROUPS.awaitingReview
+  )) || null;
+  const vocabularyOverviewForDetail = Object.assign({}, vocabularyOverview, {
+    pendingHomework,
+    homeworkSummary: homeworkGrouping.summary,
+  });
   return {
     success: true,
     role: identity.role,
@@ -2444,7 +2461,7 @@ const getStudentDetail = async (event) => {
       .map((lesson) => withHomeworkDeadlineState(lesson)),
     cycleStatus: canReadMistakeLearning ? buildCycleStatus(student) : null,
     analytics,
-    vocabularyOverview,
+    vocabularyOverview: vocabularyOverviewForDetail,
   };
 };
 
@@ -3452,13 +3469,16 @@ const buildStudentVocabularyOverview = async (student) => {
       dailyPlan,
       summary: getEmptyVocabularySummary(dailyPlan.dailyGoal),
       weeklyStats: buildVocabularyWeeklyStats(dailyStats),
+      vocabularyPulse: buildVocabularyTodayPulse(student, null),
+      vocabularyQuizPulse: vocabularyQuiz.buildTodayQuizPulse([], dailyPlan.learningDay),
     };
   }
-  const [mistakes, progressItems] = await Promise.all([
+  const [mistakes, progressItems, quizSessions] = await Promise.all([
     settings.includeMistakeWords
       ? loadAllVocabularyDocuments("mistakes", { studentId: student._id }, "createdAt", "desc")
       : Promise.resolve([]),
     loadAllVocabularyDocuments("vocabularyProgress", { studentId: student._id }),
+    loadAllVocabularyDocuments("vocabularyQuizSessions", { studentId: student._id }),
   ]);
   const todayDailyStats = getTodayStatsForPlan(dailyStats, dailyPlan);
   const view = vocabulary.buildVocabularyView({
@@ -3477,6 +3497,8 @@ const buildStudentVocabularyOverview = async (student) => {
     dailyPlan,
     summary: applyDailyProgressToSummary(view.summary, todayDailyStats, dailyPlan.dailyGoal),
     weeklyStats: buildVocabularyWeeklyStats(dailyStats),
+    vocabularyPulse: buildVocabularyTodayPulse(student, todayDailyStats),
+    vocabularyQuizPulse: vocabularyQuiz.buildTodayQuizPulse(quizSessions, dailyPlan.learningDay),
   };
 };
 

@@ -296,7 +296,7 @@ Page({
     const total = Math.max(0, Number(summary.totalCount) || 0);
     const mastered = Math.max(0, Number(summary.masteredCount) || 0);
     return {
-      overview: {
+      overview: Object.assign({}, source, {
         enabled: source.enabled === true,
         dailyPlan,
         summary: Object.assign({}, summary, {
@@ -320,7 +320,7 @@ Page({
           hasLegacyCombinedStats: weeklyStats.hasLegacyCombinedStats === true,
           streakPendingToday: weeklyStats.streakPendingToday === true,
         },
-      },
+      }),
     };
   },
 
