@@ -95,20 +95,22 @@
               <view wx:else class="spell-cell {{item.hint ? 'spell-cell-hint' : ''}} {{item.active ? 'spell-cell-active' : ''}} {{spellPhase === 'result' ? (spellCorrect ? 'spell-cell-right' : 'spell-cell-wrong') : ''}}">{{item.display}}</view>
             </block>
           </view>
-          <input
-            wx:if="{{spellPhase === 'input'}}"
-            class="spell-overlay-input"
-            type="text"
-            auto-capitalize="{{spellAutoCapitalize}}"
-            value="{{spellInputValue}}"
-            maxlength="{{spellInputMaxlength}}"
-            focus="{{spellInputFocus}}"
-            disabled="{{spellReviewing}}"
-            confirm-type="done"
-            bindinput="onSpellInput"
-            bindblur="onSpellInputBlur"
-            bindconfirm="submitSpelling"
-          />
+          <block wx:for="{{spellInputInstances}}" wx:key="id">
+            <input
+              wx:if="{{spellPhase === 'input'}}"
+              class="spell-overlay-input"
+              type="text"
+              auto-capitalize="{{spellAutoCapitalize}}"
+              value="{{spellInputValue}}"
+              maxlength="{{spellInputMaxlength}}"
+              focus="{{spellInputFocus}}"
+              disabled="{{spellReviewing}}"
+              confirm-type="done"
+              bindinput="onSpellInput"
+              bindblur="onSpellInputBlur"
+              bindconfirm="submitSpelling"
+            />
+          </block>
         </view>
 
         <view class="spell-letter-meta">

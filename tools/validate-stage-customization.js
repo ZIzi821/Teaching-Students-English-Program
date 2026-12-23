@@ -5,7 +5,7 @@ const vm = require("vm");
 
 const root = path.resolve(__dirname, "..");
 const read = (...parts) => fs.readFileSync(path.join(root, ...parts), "utf8");
-const { combineContentAndMastery } = require(path.join(root, "miniprogram/utils/lessonContent"));
+const { combineContentAndMastery, mergeContentMasteryFormValue } = require(path.join(root, "miniprogram/utils/lessonContent"));
 const { describeStagePosition } = require(path.join(root, "miniprogram/utils/learningStage"));
 
 assert.strictEqual(combineContentAndMastery(" 字母 Bb ", " 能独立指认 "), "字母 Bb\n能独立指认");
@@ -194,7 +194,7 @@ function loadScriptDefinition(relativePath, { cloudImpl, modalConfirm = true } =
         createPromptReadingItem() { return {}; }, getRecordingTaskTypeOptions() { return [{ value: "manual" }]; },
         parsePromptReadingLines() { return []; },
       };
-      if (request.includes("lessonContent")) return { combineContentAndMastery };
+      if (request.includes("lessonContent")) return { combineContentAndMastery, mergeContentMasteryFormValue };
       return {};
     },
     wx: {},
@@ -210,6 +210,25 @@ function loadScriptDefinition(relativePath, { cloudImpl, modalConfirm = true } =
   assert.strictEqual(fieldInstance.data.combinedContentMastery, "Bb\n能独立读");
   fieldInstance.onCombinedContentInput({ detail: { value: "Bb 与 Cc，能独立读 Bb" } });
   assert.deepStrictEqual(JSON.parse(JSON.stringify(fieldEvents[0].detail.updates)), { taughtContent: "Bb 与 Cc，能独立读 Bb", masterySummary: "" });
+  assert.strictEqual(mergeContentMasteryFormValue("顶 ", ""), "顶 ", "Form merge helper must preserve trailing space during typing");
+  fieldInstance.lastEmittedTaught = undefined;
+  fieldInstance.lastEmittedMastery = undefined;
+  fieldDef.observers.form.call(fieldInstance, { lessonTemplateKey: "feng_beginner", taughtContent: "顶", masterySummary: "" });
+  let combinedWritesDuringTyping = 0;
+  const originalFieldSetData = fieldInstance.setData;
+  fieldInstance.setData = function (patch) {
+    if (Object.prototype.hasOwnProperty.call(patch, "combinedContentMastery")) combinedWritesDuringTyping += 1;
+    return originalFieldSetData.call(this, patch);
+  };
+  ["顶 ", "顶 掌握", "顶 掌握 ", "顶 掌握 第二句"].forEach((value) => {
+    fieldInstance.onCombinedContentInput({ detail: { value } });
+    fieldDef.observers.form.call(fieldInstance, { lessonTemplateKey: "feng_beginner", taughtContent: value, masterySummary: "" });
+  });
+  assert.strictEqual(combinedWritesDuringTyping, 0, "Typing and parent echo must never overwrite textarea value or eat spaces");
+  fieldInstance.setData({ combinedContentMastery: "external-check" });
+  fieldInstance.setData = originalFieldSetData;
+  fieldInstance.onCombinedContentInput({ detail: { value: "新课 第一行 " } });
+  assert.strictEqual(fieldInstance.lastEmittedTaught, "新课 第一行 ", "Trailing space must survive input handler");
 
   const detailWxml = read("miniprogram/pages/lesson-detail/index.wxml");
   assert(detailWxml.includes("{{lesson.contentMasteryText}}"), "Lesson detail must render merged content for beginner template");

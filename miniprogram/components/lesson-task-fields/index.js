@@ -13,7 +13,7 @@ const {
   parsePromptReadingLines,
 } = require("../../utils/lessonTaskOptions");
 const { uploadPromptReadingImage } = require("../../utils/promptReadingImage");
-const { combineContentAndMastery } = require("../../utils/lessonContent");
+const { mergeContentMasteryFormValue } = require("../../utils/lessonContent");
 
 const indexOrZero = (index) => Math.max(0, index);
 
@@ -65,9 +65,10 @@ Component({
     form(form) {
       const source = form || {};
       const recordingTaskTypeOptions = getRecordingTaskTypeOptions(source.lessonTemplateKey);
-      this.setData({
+      const taught = String(source.taughtContent || "");
+      const mastery = String(source.masterySummary || "");
+      const patch = {
         recordingTaskTypeOptions,
-        combinedContentMastery: combineContentAndMastery(source.taughtContent, source.masterySummary),
         recordingTaskTypeIndex: indexOrZero(recordingTaskTypeOptions.findIndex((item) => item.value === source.recordingTaskType)),
         homeworkDueIndex: indexOrZero(HOMEWORK_DUE_OPTIONS.findIndex((item) => item.value === Number(source.homeworkDueDays))),
         followReadingModeIndex: indexOrZero(FOLLOW_READING_MODE_OPTIONS.findIndex((item) => item.value === source.followReadingMode)),
@@ -77,7 +78,13 @@ Component({
         recordingPreparationIndex: indexOrZero(RECORDING_PREPARATION_OPTIONS.indexOf(Number(source.recordingPreparationSeconds))),
         promptTextModeIndex: indexOrZero(PROMPT_READING_TEXT_MODE_OPTIONS.findIndex((item) => item.value === source.promptReadingTextMode)),
         promptResponseIndex: Math.max(0, PROMPT_READING_RESPONSE_OPTIONS.indexOf(Number(source.promptReadingResponseSeconds))),
-      });
+      };
+      if (taught !== this.lastEmittedTaught || mastery !== this.lastEmittedMastery) {
+        patch.combinedContentMastery = mergeContentMasteryFormValue(source.taughtContent, source.masterySummary);
+        this.lastEmittedTaught = taught;
+        this.lastEmittedMastery = mastery;
+      }
+      this.setData(patch);
     },
   },
 
@@ -91,7 +98,10 @@ Component({
     },
 
     onCombinedContentInput(e) {
-      this.emit({ taughtContent: e.detail.value, masterySummary: "" });
+      const value = e && e.detail ? String(e.detail.value || "") : "";
+      this.lastEmittedTaught = value;
+      this.lastEmittedMastery = "";
+      this.emit({ taughtContent: value, masterySummary: "" });
     },
 
     onRecordingTaskChange(e) {

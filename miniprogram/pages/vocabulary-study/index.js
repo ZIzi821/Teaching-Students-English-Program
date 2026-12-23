@@ -98,6 +98,7 @@ Page({
     spellFeedbackHint: "",
     spellTyped: "",
     spellInputValue: "",
+    spellInputInstances: [{ id: "init" }],
     spellInputMaxlength: 20,
     spellInputFocus: false,
     spellAutoCapitalize: "off",
@@ -523,6 +524,7 @@ Page({
   refreshSpellInputState(typed, focus) {
     const word = this.data.spellCurrent;
     if (!word) return;
+    this.spellInputSeq = (this.spellInputSeq || 0) + 1;
     const maxUserLetters = Math.max(0, word.letterCount - (word.spellHintLetter ? 1 : 0));
     const cleanTyped = normalizeSpellingInput(typed).slice(0, maxUserLetters);
     const fullLetters = (word.spellHintLetter || "") + cleanTyped;
@@ -530,6 +532,7 @@ Page({
       spellTyped: fullLetters,
       spellFilledCount: fullLetters.length,
       spellInputValue: cleanTyped,
+      spellInputInstances: [{ id: `spell_input_${this.spellInputSeq}` }],
       spellInputMaxlength: maxUserLetters,
       spellAutoCapitalize: word.requiresCapital ? (word.letterCount === 1 ? "characters" : "sentences") : "off",
       spellCells: this.buildSpellCells(word, fullLetters),
@@ -552,7 +555,7 @@ Page({
 
   onSpellInput(e) {
     if (this.data.spellPhase !== "input" || this.data.spellReviewing) return;
-    this.refreshSpellInputState(e && e.detail ? e.detail.value : "");
+    this.applySpellTyping(e && e.detail ? e.detail.value : "");
   },
 
   onFirstLetterHintChange(e) {
@@ -560,12 +563,13 @@ Page({
     writeStorage(SPELL_HINT_STORAGE_KEY, firstLetterHint);
     const patch = { firstLetterHint };
     if (this.data.spellPhase === "input" && this.data.spellCurrent) {
-      const typedAfterOldHint = this.data.spellCurrent.spellHintLetter
+      const currentWord = this.data.spellCurrent;
+      const typedAfterOldHint = currentWord.spellHintLetter
         ? this.data.spellTyped.slice(1)
         : this.data.spellTyped;
-      const word = Object.assign({}, this.data.spellCurrent, {
-        spellHintLetter: firstLetterHint && this.data.spellCurrent.letterCount >= 2
-          ? (word.expectedCaseLetters || word.spellingLetters)[0]
+      const word = Object.assign({}, currentWord, {
+        spellHintLetter: firstLetterHint && currentWord.letterCount >= 2
+          ? (currentWord.expectedCaseLetters || currentWord.spellingLetters)[0]
           : "",
       });
       const words = this.data.spellWords.map((item, index) => (
@@ -574,17 +578,32 @@ Page({
       const maxUserLetters = Math.max(0, word.letterCount - (word.spellHintLetter ? 1 : 0));
       const cleanTyped = normalizeSpellingInput(typedAfterOldHint).slice(0, maxUserLetters);
       const fullLetters = (word.spellHintLetter || "") + cleanTyped;
+      this.spellInputSeq = (this.spellInputSeq || 0) + 1;
       Object.assign(patch, {
         spellWords: words,
         spellCurrent: word,
         spellTyped: fullLetters,
         spellFilledCount: fullLetters.length,
         spellInputValue: cleanTyped,
+        spellInputInstances: [{ id: `spell_input_${this.spellInputSeq}` }],
         spellInputMaxlength: maxUserLetters,
         spellCells: this.buildSpellCells(word, fullLetters),
       });
     }
     this.setData(patch);
+  },
+
+  applySpellTyping(value) {
+    const word = this.data.spellCurrent;
+    if (!word) return;
+    const maxUserLetters = Math.max(0, word.letterCount - (word.spellHintLetter ? 1 : 0));
+    const cleanTyped = normalizeSpellingInput(value).slice(0, maxUserLetters);
+    const fullLetters = (word.spellHintLetter || "") + cleanTyped;
+    this.setData({
+      spellTyped: fullLetters,
+      spellFilledCount: fullLetters.length,
+      spellCells: this.buildSpellCells(word, fullLetters),
+    });
   },
 
   onConfettiChange(e) {

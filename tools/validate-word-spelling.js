@@ -183,7 +183,7 @@ const run = async () => {
   assert.strictEqual(smartPage.data.spellCells.filter((c) => c.fixed).length, 1);
   smartPage.onSpellInput({ detail: { value: "otdog" } });
   assert.strictEqual(smartPage.data.spellTyped, "hotdog");
-  assert.strictEqual(smartPage.data.spellInputValue, "otdog");
+  assert.strictEqual(smartPage.data.spellInputValue, "", "Typing must not overwrite native input value and reset caps-lock state");
   assert.strictEqual(smartPage.data.spellInputFocus, true, "打字过程中保持键盘焦点不丢");
 
   // 4.3 提交正确 -> 写 mode=spelling correct=true，进入 result 并触发彩带
@@ -292,6 +292,15 @@ const run = async () => {
   assert.strictEqual(letterPage.data.spellCorrect, true, "Sentence-initial Apple passes");
 
   assert(studyPageWxml.includes('auto-capitalize="{{spellAutoCapitalize}}"'));
+  letterPage.setData({ spellPhase: "input", spellReviewing: false, spellInputValue: "" });
+  const typingPatches = [];
+  const originalSetData = letterPage.setData;
+  letterPage.setData = function (patch, cb) { typingPatches.push(patch); return originalSetData.call(this, patch, cb); };
+  letterPage.onSpellInput({ detail: { value: "A" } });
+  assert.strictEqual(letterPage.data.spellTyped, "A");
+  assert.strictEqual(letterPage.data.spellCells[0].display, "A", "Uppercase A event must render uppercase cell");
+  assert(!typingPatches.some((patch) => Object.prototype.hasOwnProperty.call(patch, "spellInputValue")), "onSpellInput must never setData spellInputValue back onto input");
+  letterPage.setData = originalSetData;
   assert(!studyPageWxml.includes("study-feature-links") && !studyPageWxml.includes("spell-scope-chip"), "Study top feature buttons and scope chips must be simplified");
   const alphabetItems = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map((ch, i) =>
     serverWord("letter-" + ch.toLowerCase(), ch, "字母 " + ch, 2, "Example " + ch + " sentence ____. ", "")
