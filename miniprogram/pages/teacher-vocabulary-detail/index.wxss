@@ -14,7 +14,7 @@
 
 .title {
   margin-top: 8rpx;
-  color: var(--accent);
+  color: var(--ink);
   font-size: 44rpx;
   font-weight: 600;
 }

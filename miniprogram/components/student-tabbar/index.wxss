@@ -2,15 +2,23 @@
 .student-tabbar {
   position: fixed;
   z-index: 90;
-  right: 20rpx;
-  bottom: 16rpx;
-  left: 20rpx;
+  right: 0;
+  bottom: 0;
+  left: 0;
   padding-bottom: env(safe-area-inset-bottom);
-  border: 1rpx solid var(--line);
-  border-radius: 999rpx;
+  border-top: 1rpx solid var(--line);
   background: var(--surface);
 }
-.student-tabbar-inner { display: flex; height: 104rpx; align-items: center; justify-content: space-around; padding: 6rpx; }
+.student-tabbar-inner {
+  display: flex;
+  height: 104rpx;
+  max-width: 920rpx;
+  margin: 0 auto;
+  align-items: center;
+  justify-content: space-around;
+  padding: 4rpx var(--sp-2);
+  box-sizing: border-box;
+}
 .tab-item {
   display: flex;
   width: 32%;
@@ -18,18 +26,18 @@
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  border-radius: 999rpx;
+  border-radius: var(--radius-sm);
   color: var(--ink-3);
   transition: background-color 0.2s ease;
 }
 .tab-item:active,
 .tab-pressing { background: var(--surface-2); }
-.tab-active { color: var(--accent); background: var(--accent-soft); }
+.tab-active { color: var(--accent); }
 .tab-pressing .tab-icon { transform: scale(0.86); transition-duration: 0.1s; }
 .tab-icon {
-  width: 40rpx;
-  height: 40rpx;
+  width: 44rpx;
+  height: 44rpx;
   transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.tab-active .tab-icon { transform: translateY(-3rpx); }
-.tab-label { margin-top: 2rpx; font-size: 24rpx; font-weight: 600; }
+.tab-active .tab-icon { transform: translateY(-2rpx); }
+.tab-label { margin-top: 2rpx; font-size: var(--text-xs); font-weight: 600; }

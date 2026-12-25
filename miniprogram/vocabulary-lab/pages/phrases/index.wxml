@@ -51,7 +51,7 @@
             data-value="{{item.label}}"
             bindtap="selectOption"
           >
-            <text class="option-number">{{index + 1}}</text>
+            <text class="option-number">{{index === 0 ? 'A' : index === 1 ? 'B' : index === 2 ? 'C' : 'D'}}</text>
             <text>{{item.label}}</text>
           </view>
         </view>

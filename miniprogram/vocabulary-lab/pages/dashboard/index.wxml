@@ -21,15 +21,16 @@
       <view class="section-head">
         <view>
           <view class="section-title">12 周活动</view>
-          <view class="section-hint">点击方块查看当天记录。</view>
+          <view class="section-hint">横轴 1–12 为最近 12 周，点击色块查看当天记录。</view>
         </view>
       </view>
       <scroll-view scroll-x class="heatmap-scroll" wx:if="{{heatmapWeeks.length}}" enhanced show-scrollbar="{{false}}">
         <view class="heatmap">
           <view class="heatmap-column" wx:for="{{heatmapWeeks}}" wx:key="id">
-            <view class="heatmap-week-label">{{index + 1}}周</view>
+            <view class="heatmap-week-label">{{index + 1}}</view>
             <view
               wx:for="{{item.days}}"
+              wx:for-item="day"
               wx:key="learningDay"
               class="heatmap-day heatmap-level-{{day.activityLevel}} {{selectedDay.learningDay === day.learningDay ? 'heatmap-day-selected' : ''}}"
               data-day="{{day}}"

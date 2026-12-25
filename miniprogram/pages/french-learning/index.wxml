@@ -1,8 +1,6 @@
 <view class="page french-page">
   <teacher-preview-banner wx:if="{{isTeacherPreview}}"></teacher-preview-banner>
   <view class="hero french-hero">
-    <view class="hero-glow hero-glow-one"></view>
-    <view class="hero-glow hero-glow-two"></view>
     <view class="tricolour"><view class="tricolour-blue"></view><view class="tricolour-white"></view><view class="tricolour-red"></view></view>
     <view class="hero-content">
       <view class="hero-topline"><view class="eyebrow">MON PARCOURS DE FRANÇAIS</view><view class="level-pill">A1 → A2</view></view>
@@ -24,7 +22,7 @@
     <view class="card today-card">
       <view class="section-head">
         <view><view class="section-kicker">AUJOURD'HUI</view><view class="section-title today-title">今天的学习</view></view>
-        <view class="streak-badge">🔥 连续 {{dashboard.streakDays || 0}} 天</view>
+        <view class="streak-badge">连续 {{dashboard.streakDays || 0}} 天</view>
       </view>
       <view class="today-row">
         <view class="today-metric"><view class="today-number">{{dashboard.today.dueCount || 0}}</view><view class="today-label">到期复习</view></view>
@@ -52,7 +50,7 @@
     </view>
 
     <view class="card spotlight-card" wx:if="{{dailySpotlight}}">
-      <view class="spotlight-top"><view><view class="section-kicker spotlight-kicker">LA PHRASE DU JOUR</view><view class="spotlight-label">每日一句 · {{dailySpotlight.cefrLevel}}</view></view><button class="spotlight-audio" bindtap="playSpotlightAudio" disabled="{{spotlightAudioLoading}}" aria-label="播放每日一句法语发音">{{spotlightAudioLoading ? '…' : '🔊'}}</button></view>
+      <view class="spotlight-top"><view><view class="section-kicker spotlight-kicker">LA PHRASE DU JOUR</view><view class="spotlight-label">每日一句 · {{dailySpotlight.cefrLevel}}</view></view><button class="spotlight-audio" bindtap="playSpotlightAudio" disabled="{{spotlightAudioLoading}}" aria-label="播放每日一句法语发音">{{spotlightAudioLoading ? '…' : '▶'}}</button></view>
       <view class="spotlight-text">{{dailySpotlight.text}}</view>
       <view class="spotlight-translation">{{dailySpotlight.translationCN}}</view>
       <view class="spotlight-note" wx:if="{{dailySpotlight.noteCN}}">{{dailySpotlight.noteCN}}</view>

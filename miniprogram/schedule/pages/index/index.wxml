@@ -161,7 +161,7 @@
         <view class="fixed-day-row {{item.enabled ? '' : 'fixed-day-disabled'}}" wx:for="{{fixedScheduleDraft}}" wx:key="weekday">
           <view class="fixed-day-head">
             <view class="fixed-day-name">{{item.label}}</view>
-            <switch checked="{{item.enabled}}" color="#14645A" data-index="{{index}}" bindchange="onFixedScheduleDayToggle" />
+            <switch checked="{{item.enabled}}" color="#4B63D3" data-index="{{index}}" bindchange="onFixedScheduleDayToggle" />
           </view>
           <view class="fixed-day-times">
             <picker mode="time" start="09:00" end="22:55" value="{{item.startTime}}" disabled="{{!item.enabled}}" data-index="{{index}}" data-field="startTime" bindchange="onFixedScheduleTimeChange">

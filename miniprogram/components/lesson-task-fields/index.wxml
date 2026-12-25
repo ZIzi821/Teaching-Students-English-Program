@@ -37,7 +37,7 @@
     <view class="label switch-label">需要学生提交录音</view>
     <view class="hint">学生在课程页录制，老师直接播放检查</view>
   </view>
-  <switch checked="{{form.recordingTaskEnabled}}" color="#14645A" bindchange="onRecordingTaskChange" />
+  <switch checked="{{form.recordingTaskEnabled}}" color="#4B63D3" bindchange="onRecordingTaskChange" />
 </view>
 
 <block wx:if="{{form.recordingTaskEnabled}}">

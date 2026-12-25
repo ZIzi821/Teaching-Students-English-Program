@@ -514,16 +514,16 @@
 }
 
 .profile-head {
-  margin: 0 0 28rpx;
-  padding: 30rpx;
-  border: 1rpx solid var(--accent-line);
-  border-radius: 24rpx;
-  background: var(--accent-soft);
+  margin: 0 0 var(--sp-3);
+  padding: var(--sp-4);
+  border: 1rpx solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
 }
 
 .profile-head .avatar {
   color: var(--accent);
-  background: var(--surface);
+  background: var(--accent-soft);
 }
 
 .profile-head .name {

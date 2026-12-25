@@ -14,7 +14,7 @@
 
 .hero-title {
   margin-top: 10rpx;
-  color: var(--accent);
+  color: var(--ink);
   font-size: 44rpx;
   font-weight: 600;
 }

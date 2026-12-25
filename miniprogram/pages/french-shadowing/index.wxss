@@ -1,6 +1,4 @@
-.french-shadowing-page {
-  gap: 18rpx;
-}
+
 
 .level-tabs { display: flex; gap: 12rpx; }
 .level-tab { flex: 1; padding: 16rpx; border-radius: 16rpx; color: var(--ink-2); background: var(--line); text-align: center; }

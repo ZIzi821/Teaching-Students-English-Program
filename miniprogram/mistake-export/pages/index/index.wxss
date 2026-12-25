@@ -1,13 +1,13 @@
 page {
   min-height: 100%;
-  background: var(--surface-2);
-  color: var(--accent);
+  background: var(--bg);
+  color: var(--ink);
 }
 
 .page {
   box-sizing: border-box;
   min-height: 100vh;
-  padding: 28rpx 24rpx 64rpx;
+  padding: var(--sp-3) var(--sp-4) var(--sp-8);
 }
 
 .hero-card,
@@ -38,9 +38,9 @@ page {
 }
 
 .hero-card {
-  padding: 30rpx;
-  border-color: var(--accent-line);
-  background: var(--accent-soft);
+  padding: var(--sp-4);
+  border-color: var(--line);
+  background: var(--surface);
 }
 
 .eyebrow {
@@ -70,9 +70,9 @@ page {
 }
 
 .hero-stats view {
-  padding: 16rpx 8rpx;
-  border-radius: 16rpx;
-  background: rgba(255, 255, 255, 0.72);
+  padding: var(--sp-2);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
   text-align: center;
 }
 

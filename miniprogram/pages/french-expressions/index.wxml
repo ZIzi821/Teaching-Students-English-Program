@@ -14,7 +14,7 @@
     <view class="en">{{item.meaningEN}}</view>
     <view class="example">{{item.example.text}}<view>{{item.example.meaningCN}}</view></view>
     <view class="completion" wx:if="{{item.completed}}">已练过</view>
-    <button data-id="{{item.id}}" data-key="{{item.audioKey}}" bindtap="play" disabled="{{audioLoadingId}}">{{audioLoadingId === item.id ? '准备发音…' : (playingId === item.id ? '■ 停止播放' : '🔊 听一听')}}</button>
+    <button data-id="{{item.id}}" data-key="{{item.audioKey}}" bindtap="play" disabled="{{audioLoadingId}}">{{audioLoadingId === item.id ? '准备发音…' : (playingId === item.id ? '■ 停止播放' : '▶ 发音')}}</button>
     <button wx:if="{{!isTeacherPreview}}" data-id="{{item.id}}" bindtap="complete" disabled="{{item.completed || savingId === item.id}}">{{item.completed ? '已练过' : (savingId === item.id ? '保存中…' : '练过了')}}</button>
   </view>
 </view>

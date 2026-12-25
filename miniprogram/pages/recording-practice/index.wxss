@@ -1,7 +1,6 @@
 .practice-page {
   padding-top: 34rpx;
-  background: var(--accent-soft),
-    var(--surface-2);
+  background: var(--bg);
 }
 
 .practice-head {

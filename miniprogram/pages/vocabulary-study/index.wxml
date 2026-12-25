@@ -130,11 +130,11 @@
       <view class="spell-prefs-row">
         <view class="spell-pref-item">
           <text>首字母提醒</text>
-          <switch checked="{{firstLetterHint}}" color="#14645A" bindchange="onFirstLetterHintChange" />
+          <switch checked="{{firstLetterHint}}" color="#4B63D3" bindchange="onFirstLetterHintChange" />
         </view>
         <view class="spell-pref-item">
           <text>答对彩带</text>
-          <switch checked="{{confettiEnabled}}" color="#14645A" bindchange="onConfettiChange" />
+          <switch checked="{{confettiEnabled}}" color="#4B63D3" bindchange="onConfettiChange" />
         </view>
       </view>
 
@@ -207,7 +207,7 @@
         </view>
 
         <view class="pronunciation-action {{playingWordKey === currentWord.key ? 'pronunciation-playing' : ''}}" bindtap="playPronunciation">
-          {{audioLoadingWordKey === currentWord.key ? '正在加载读音…' : (playingWordKey === currentWord.key ? '正在播放…' : '🔊 听发音')}}
+          {{audioLoadingWordKey === currentWord.key ? '正在加载读音…' : (playingWordKey === currentWord.key ? '正在播放…' : '▶ 发音')}}
         </view>
         <view class="audio-preload-note audio-preload-{{audioPreloadState}}" wx:if="{{audioPreloadLabel}}">{{audioPreloadLabel}}</view>
         <view class="audio-output-hint">播放声音异常时，请检查手机音量和蓝牙音频输出。</view>

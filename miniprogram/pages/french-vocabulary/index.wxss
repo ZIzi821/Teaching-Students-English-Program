@@ -1,6 +1,4 @@
-.french-vocabulary-page {
-  gap: 18rpx;
-}
+
 
 .difficult-mode-banner {
   padding: 24rpx;

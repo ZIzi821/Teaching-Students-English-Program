@@ -82,23 +82,27 @@
 .catalog-detail-button {
   display: flex;
   align-items: center;
-  gap: 16rpx;
-  margin-top: 16rpx;
-  padding: 28rpx 32rpx;
-  border-radius: 24rpx;
-  color: var(--on-fill);
-  background: var(--accent);
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-top: var(--sp-2);
+  margin-bottom: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1rpx solid var(--line);
+  border-radius: var(--radius-md);
+  color: var(--accent);
+  background: var(--surface);
 }
 
 .catalog-detail-title {
-  font-size: 34rpx;
+  color: var(--ink);
+  font-size: var(--text-md);
   font-weight: 600;
 }
 
 .catalog-detail-hint {
-  margin-top: 4rpx;
-  font-size: 26rpx;
-  opacity: 0.85;
+  margin-top: var(--sp-0);
+  color: var(--ink-2);
+  font-size: var(--text-sm);
 }
 
 .catalog-source-note {
@@ -669,11 +673,11 @@
 }
 
 .vocab-head {
-  margin-bottom: 28rpx;
-  padding: 30rpx;
-  border: 1rpx solid var(--accent-line);
-  border-radius: 24rpx;
-  background: var(--accent-soft);
+  margin-bottom: var(--sp-3);
+  padding: var(--sp-4);
+  border: 1rpx solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
 }
 
 .vocab-head .vocab-title {
@@ -690,7 +694,7 @@
 }
 
 .vocab-head .hero-bar {
-  background: var(--accent-line);
+  background: var(--surface-2);
 }
 
 .vocab-head .hero-bar .ui-bar-fill {

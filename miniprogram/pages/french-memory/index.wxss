@@ -1,6 +1,4 @@
-.french-memory-page {
-  gap: 18rpx;
-}
+
 
 .loading-card,
 .message-card,

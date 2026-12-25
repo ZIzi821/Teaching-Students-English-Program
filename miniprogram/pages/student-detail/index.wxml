@@ -213,7 +213,7 @@
             <view class="setting-title">英语课程与作业功能</view>
             <view class="setting-hint">英语课记录、课后任务和录音提交</view>
           </view>
-          <switch checked="{{courseLearningForm.enabled}}" color="#14645A" disabled="{{courseSaving}}" bindchange="onCourseLearningChange" />
+          <switch checked="{{courseLearningForm.enabled}}" color="#4B63D3" disabled="{{courseSaving}}" bindchange="onCourseLearningChange" />
         </view>
 
         <view class="setting-row">
@@ -221,7 +221,7 @@
             <view class="setting-title">英语错题整理功能</view>
             <view class="setting-hint">关闭后课程、作业和历史错题继续保留</view>
           </view>
-          <switch checked="{{mistakeLearningForm.enabled}}" color="#14645A" disabled="{{mistakeSaving}}" bindchange="onMistakeLearningChange" />
+          <switch checked="{{mistakeLearningForm.enabled}}" color="#4B63D3" disabled="{{mistakeSaving}}" bindchange="onMistakeLearningChange" />
         </view>
 
         <view class="setting-row">
@@ -229,7 +229,7 @@
             <view class="setting-title">英语背单词功能</view>
             <view class="setting-hint">切换后立即保存，原有单词学习记录继续保留</view>
           </view>
-          <switch checked="{{vocabularyForm.enabled}}" color="#14645A" disabled="{{vocabularySaving}}" bindchange="onVocabularyEnabledChange" />
+          <switch checked="{{vocabularyForm.enabled}}" color="#4B63D3" disabled="{{vocabularySaving}}" bindchange="onVocabularyEnabledChange" />
         </view>
 
         <view class="vocabulary-detail-toggle" bindtap="toggleVocabularySettings">
@@ -242,7 +242,7 @@
               <view class="setting-title">加入英语错题单词</view>
               <view class="setting-hint">从已经整理过的英语错题文字中收集单词</view>
             </view>
-            <switch checked="{{vocabularyForm.includeMistakeWords}}" color="#14645A" disabled="{{vocabularySaving}}" bindchange="onIncludeMistakeWordsChange" />
+            <switch checked="{{vocabularyForm.includeMistakeWords}}" color="#4B63D3" disabled="{{vocabularySaving}}" bindchange="onIncludeMistakeWordsChange" />
           </view>
 
           <view class="setting-block">
@@ -251,7 +251,7 @@
             <checkbox-group class="level-grid" bindchange="onVocabularyLevelsChange">
               <view class="level-card {{item.checked ? 'level-card-checked' : ''}}" wx:for="{{vocabularyLevels}}" wx:key="id">
                 <label class="level-option">
-                  <checkbox value="{{item.id}}" checked="{{item.checked}}" disabled="{{vocabularySaving}}" color="#14645A" />
+                  <checkbox value="{{item.id}}" checked="{{item.checked}}" disabled="{{vocabularySaving}}" color="#4B63D3" />
                   <view class="setting-copy">
                     <view>{{item.label}}</view>
                     <view class="setting-hint" wx:if="{{item.edition}}">{{item.edition}}</view>
@@ -263,7 +263,7 @@
                       <view class="unit-toggle-name">{{unit.label}}</view>
                       <view class="setting-hint">{{unit.wordCount}} 个课后词汇 · {{unit.enabled ? '已打开' : '已关闭'}}</view>
                     </view>
-                    <switch checked="{{unit.enabled}}" color="#14645A" disabled="{{vocabularySaving}}" data-unit-id="{{unit.id}}" bindchange="onVocabularyUnitChange" />
+                    <switch checked="{{unit.enabled}}" color="#4B63D3" disabled="{{vocabularySaving}}" data-unit-id="{{unit.id}}" bindchange="onVocabularyUnitChange" />
                   </view>
                 </view>
               </view>
@@ -320,7 +320,7 @@
             <view class="setting-title">允许学生学习法语</view>
             <view class="setting-hint">A1/A2 词汇、语法、跟读与阅读；关闭后已有记录继续保留</view>
           </view>
-          <switch checked="{{frenchLearningForm.enabled}}" color="#14645A" disabled="{{frenchSaving}}" bindchange="onFrenchLearningChange" />
+          <switch checked="{{frenchLearningForm.enabled}}" color="#4B63D3" disabled="{{frenchSaving}}" bindchange="onFrenchLearningChange" />
         </view>
       </view>
     </block>

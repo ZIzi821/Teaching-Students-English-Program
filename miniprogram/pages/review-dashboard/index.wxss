@@ -1,5 +1,6 @@
 .hero-card {
-  background: var(--accent-soft);
+  border: 1rpx solid var(--line);
+  background: var(--surface);
 }
 
 .eyebrow {
@@ -10,7 +11,7 @@
 
 .title {
   margin-top: 10rpx;
-  color: var(--accent);
+  color: var(--ink);
   font-size: 44rpx;
   font-weight: 600;
   line-height: 1.35;

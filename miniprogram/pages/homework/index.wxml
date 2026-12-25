@@ -66,7 +66,7 @@
           <view class="status-pill status-{{section.tone}}">{{task.statusLabel}}</view>
         </view>
         <view class="task-copy">{{task.taskPreview}}</view>
-        <view class="task-meta" wx:if="{{task.recordingTaskEnabled}}">🎙 {{task.recordingLabel}}</view>
+        <view class="task-meta" wx:if="{{task.recordingTaskEnabled}}">{{task.recordingLabel}}</view>
         <view class="task-deadline deadline-{{task.deadlineTone}}" wx:if="{{task.deadlineLabel}}">{{task.deadlineLabel}}</view>
         <view class="task-link">{{task.taskActionLabel}}</view>
       </view>

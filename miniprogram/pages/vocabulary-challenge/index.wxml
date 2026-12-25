@@ -47,7 +47,7 @@
             data-index="{{index}}"
             bindtap="selectOption"
           >
-            <view class="choice-letter">{{index + 1}}</view>
+            <view class="choice-letter">{{index === 0 ? 'A' : index === 1 ? 'B' : index === 2 ? 'C' : 'D'}}</view>
             <view class="choice-label">{{item.label}}</view>
           </view>
         </view>

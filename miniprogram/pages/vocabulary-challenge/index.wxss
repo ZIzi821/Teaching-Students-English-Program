@@ -42,7 +42,7 @@
 
 .challenge-title {
   margin-top: 10rpx;
-  color: var(--accent);
+  color: var(--ink);
   font-size: 44rpx;
   font-weight: 600;
   line-height: 1.4;
@@ -116,8 +116,9 @@
 }
 
 .english-prompt {
-  color: var(--accent);
+  color: var(--ink);
   font-size: 56rpx;
+  font-weight: 700;
 }
 
 .question-meta {
@@ -148,7 +149,6 @@
   font-size: 44rpx;
   font-weight: 600;
   line-height: 1;
-  text-transform: lowercase;
 }
 
 .letter-slot-fixed {
@@ -193,14 +193,15 @@
 
 .choice-item {
   display: flex;
-  min-height: 86rpx;
+  min-height: 100rpx;
+  box-sizing: border-box;
   align-items: center;
-  gap: 16rpx;
-  padding: 12rpx 18rpx;
-  border: 2rpx solid var(--line);
-  border-radius: 16rpx;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1rpx solid var(--line);
+  border-radius: var(--radius-sm);
   color: var(--ink);
-  background: var(--surface-2);
+  background: var(--surface);
 }
 
 .choice-letter {
@@ -210,11 +211,21 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
+  border-radius: var(--radius-xs);
+  color: var(--ink-2);
+  background: var(--surface-2);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.choice-correct .choice-letter {
   color: var(--accent);
   background: var(--accent-soft);
-  font-size: 24rpx;
-  font-weight: 600;
+}
+
+.choice-wrong .choice-letter {
+  color: var(--danger);
+  background: var(--danger-soft);
 }
 
 .choice-label {
@@ -280,12 +291,17 @@
 .result-primary,
 .result-secondary {
   display: flex;
-  min-height: 78rpx;
+  min-height: 100rpx;
   align-items: center;
   justify-content: center;
   border-radius: 16rpx;
   font-size: 30rpx;
   font-weight: 600;
+}
+
+.result-secondary {
+  min-height: 92rpx;
+  border-radius: var(--radius-md);
 }
 
 .spelling-submit,
@@ -297,23 +313,26 @@
 }
 
 .feedback-card {
-  border-width: 2rpx;
+  border-width: 1rpx;
+  background: var(--surface);
 }
 
 .feedback-correct {
   border-color: var(--accent-line);
-  background: var(--accent-soft);
 }
 
 .feedback-wrong {
   border-color: var(--danger-line);
-  background: var(--danger-soft);
 }
 
 .feedback-title {
   color: var(--accent);
-  font-size: 30rpx;
+  font-size: var(--text-md);
   font-weight: 600;
+}
+
+.feedback-wrong .feedback-title {
+  color: var(--danger);
 }
 
 .feedback-answer {
@@ -351,10 +370,10 @@
 }
 
 .result-title {
-  margin: 12rpx 0 8rpx;
-  color: var(--accent);
-  font-size: 44rpx;
-  font-weight: 600;
+  margin: var(--sp-1) 0 var(--sp-1);
+  color: var(--ink);
+  font-size: var(--text-xl);
+  font-weight: 700;
 }
 
 .result-tip {
@@ -380,6 +399,8 @@
 }
 
 .result-secondary {
+  min-height: 88rpx;
+  border: 1rpx solid var(--line);
   color: var(--accent);
-  background: var(--accent-soft);
+  background: var(--surface);
 }

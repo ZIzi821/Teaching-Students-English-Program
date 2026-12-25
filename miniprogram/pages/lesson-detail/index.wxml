@@ -124,7 +124,7 @@
           <view class="label institution-course-setting-label">机构课程</view>
           <view class="field-hint">该开关管理个人课程进度统计；作业、错题、录音、背词和成就记录继续正常使用。</view>
         </view>
-        <switch checked="{{workspaceForm.institutionCourse}}" color="#B5780F" bindchange="onInstitutionCourseChange" />
+        <switch checked="{{workspaceForm.institutionCourse}}" color="#4B63D3" bindchange="onInstitutionCourseChange" />
       </view>
 
       <view class="previous-lesson-reference" wx:if="{{previousLessonReference}}">

@@ -1,9 +1,9 @@
 .flow-card {
   box-sizing: border-box;
-  margin-bottom: 24rpx;
-  padding: 30rpx;
+  margin-bottom: var(--sp-3);
+  padding: var(--sp-4);
   border: 1rpx solid var(--line);
-  border-radius: 24rpx;
+  border-radius: var(--radius-md);
   background: var(--surface);
   color: var(--ink);
 }
@@ -12,38 +12,54 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16rpx;
+  gap: var(--sp-2);
+  padding-bottom: var(--sp-2);
 }
 
 .flow-kicker {
-  color: var(--accent);
-  font-size: 24rpx;
-  font-weight: 600;
+  color: var(--ink);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  line-height: 1.35;
 }
 
 .flow-goal {
-  color: var(--ink-2);
-  font-size: 26rpx;
+  flex-shrink: 0;
+  padding: 5rpx var(--sp-2);
+  border-radius: var(--radius-pill);
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-size: var(--text-xs);
   font-weight: 600;
 }
 
 .flow-steps {
-  margin-top: 20rpx;
+  margin-top: var(--sp-1);
 }
 
 .flow-step {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 18rpx;
-  margin-bottom: 14rpx;
-  padding: 20rpx 22rpx;
-  border: 1rpx solid var(--line);
-  border-radius: 16rpx;
+  gap: var(--sp-3);
+  min-height: 104rpx;
+  box-sizing: border-box;
+  padding: var(--sp-3) 0;
   background: var(--surface);
 }
 
+.flow-step + .flow-step {
+  border-top: 1rpx solid var(--line);
+}
+
 .flow-step-current {
-  border-color: var(--accent);
+  border-top-color: transparent;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+}
+
+.flow-step-current + .flow-step {
+  border-top-color: transparent;
 }
 
 .flow-step-circle {
@@ -54,24 +70,24 @@
   box-sizing: border-box;
   align-items: center;
   justify-content: center;
-  border: 2rpx solid var(--accent-line);
+  border: 2rpx solid var(--line-strong);
   border-radius: 50%;
-  color: var(--ink-2);
+  color: var(--ink-3);
   background: var(--surface);
-  font-size: 26rpx;
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 
 .flow-step-circle-current {
   border-color: var(--accent);
-  color: var(--accent);
-  background: var(--accent-soft);
+  color: var(--on-fill);
+  background: var(--accent);
 }
 
 .flow-step-circle-done {
   border-color: var(--accent);
-  color: var(--on-fill);
-  background: var(--accent);
+  color: var(--accent);
+  background: var(--surface);
 }
 
 .flow-step-main {
@@ -81,25 +97,26 @@
 
 .flow-step-title {
   color: var(--ink);
-  font-size: 30rpx;
+  font-size: var(--text-md);
   font-weight: 600;
   line-height: 1.4;
 }
 
 .flow-current-tag {
-  margin-left: 10rpx;
-  padding: 2rpx 10rpx;
-  border-radius: 999rpx;
-  color: var(--accent);
-  background: var(--accent-soft);
-  font-size: 24rpx;
+  margin-left: var(--sp-1);
+  padding: 2rpx 12rpx;
+  border-radius: var(--radius-pill);
+  color: var(--on-fill);
+  background: var(--accent);
+  font-size: var(--text-xs);
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .flow-step-hint {
-  margin-top: 4rpx;
+  margin-top: var(--sp-0);
   color: var(--ink-2);
-  font-size: 26rpx;
+  font-size: var(--text-sm);
   line-height: 1.45;
 }
 
@@ -114,22 +131,22 @@
 
 .flow-primary {
   display: flex;
-  min-height: 96rpx;
+  min-height: 100rpx;
   box-sizing: border-box;
   align-items: center;
   justify-content: center;
-  margin-top: 24rpx;
-  padding: 12rpx 24rpx;
-  border-radius: 999rpx;
+  margin-top: var(--sp-3);
+  padding: var(--sp-2) var(--sp-4);
+  border-radius: var(--radius-md);
   color: var(--on-fill);
   background: var(--accent);
-  font-size: 30rpx;
-  font-weight: 700;
+  font-size: var(--text-md);
+  font-weight: 600;
   text-align: center;
-  transition: transform 0.16s ease, opacity 0.16s ease;
+  transition: transform 0.16s var(--ease-standard), opacity 0.16s ease;
 }
 
 .flow-pressed {
-  opacity: 0.86;
-  transform: scale(0.98);
+  opacity: 0.88;
+  transform: scale(0.99);
 }

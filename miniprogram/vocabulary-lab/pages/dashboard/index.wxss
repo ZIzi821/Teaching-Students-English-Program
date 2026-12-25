@@ -1,19 +1,19 @@
-.dashboard-header { padding: 24rpx 8rpx; }
+.dashboard-header { padding: var(--sp-1) 0 var(--sp-3); }
 .dashboard-eyebrow { color: var(--ink-2); font-size: 24rpx; }
 .dashboard-title { margin-top: 12rpx; color: var(--ink); font-size: 44rpx; font-weight: 700; }
 .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18rpx; margin-bottom: 24rpx; }
 .summary-card { padding: 26rpx; border: 1rpx solid var(--line); border-radius: 24rpx; background: var(--surface); }
-.summary-value { color: var(--ink); font-size: 44rpx; font-weight: 750; }
+.summary-value { color: var(--ink); font-size: 44rpx; font-weight: 700; }
 .summary-label { margin-top: 8rpx; color: var(--ink); font-size: 26rpx; }
 .summary-note { margin-top: 6rpx; color: var(--ink-2); font-size: 24rpx; }
 .section-title { color: var(--ink); font-size: 34rpx; font-weight: 700; }
 .section-hint { margin-top: 8rpx; color: var(--ink-2); font-size: 24rpx; line-height: 1.5; }
 .heatmap-scroll { width: 100%; white-space: nowrap; }
-.heatmap { display: flex; gap: 18rpx; margin-top: 24rpx; }
-.heatmap-column { display: flex; flex-direction: column; gap: 10rpx; }
+.heatmap { display: flex; justify-content: space-between; width: 100%; gap: 8rpx; margin-top: 24rpx; }
+.heatmap-column { display: flex; flex-direction: column; align-items: center; gap: 10rpx; }
 .heatmap-week-label { color: var(--ink-3); font-size: 24rpx; text-align: center; }
 .heatmap-day { box-sizing: border-box; width: 24rpx; height: 36rpx; border: 0; border-radius: 999rpx; background: transparent; transition: background-color 0.25s ease; }
-.heatmap-card { border: 0; padding: 0; background: transparent; }
+.heatmap-card { border: 1rpx solid var(--line); padding: var(--sp-4); background: var(--surface); }
 .heatmap-level-0 { visibility: hidden; }
 .heatmap-level-1 { background: var(--heat-1); }
 .heatmap-level-2 { background: var(--heat-2); }
@@ -23,11 +23,11 @@
 .heatmap-legend { display: flex; align-items: center; justify-content: flex-end; gap: 8rpx; margin-top: 18rpx; color: var(--ink-2); font-size: 24rpx; }
 .heatmap-legend .heatmap-day { width: 22rpx; height: 22rpx; }
 .day-detail { margin-top: 26rpx; padding-top: 0; }
-.day-detail-title { color: var(--ink); font-size: 30rpx; font-weight: 650; }
+.day-detail-title { color: var(--ink); font-size: 30rpx; font-weight: 600; }
 .day-detail-grid { display: flex; flex-wrap: wrap; gap: 14rpx 26rpx; margin-top: 16rpx; color: var(--ink-2); font-size: 26rpx; }
 .weekly-row { display: grid; grid-template-columns: 1.3fr 1fr 1fr; padding: 20rpx 0; border-bottom: 1rpx solid var(--line); color: var(--ink-2); font-size: 26rpx; }
 .weekly-row text + text { text-align: right; }
-.weekly-head { margin-top: 20rpx; color: var(--ink); font-weight: 650; }
+.weekly-head { margin-top: 20rpx; color: var(--ink); font-weight: 600; }
 .weekly-rates { display: flex; justify-content: space-between; margin-top: 24rpx; color: var(--accent); font-size: 26rpx; }
 .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18rpx; }
 .status-action { margin-top: 20rpx; color: var(--accent); }

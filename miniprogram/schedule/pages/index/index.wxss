@@ -1,9 +1,9 @@
 .page {
   min-height: 100vh;
   box-sizing: border-box;
-  padding: 30rpx 28rpx 150rpx;
-  background: var(--surface-2);
-  color: var(--accent);
+  padding: var(--sp-3) var(--sp-4) var(--sp-8);
+  background: var(--bg);
+  color: var(--ink);
 }
 
 .schedule-hero {
@@ -18,7 +18,7 @@
 
 .hero-title {
   margin-top: 8rpx;
-  color: var(--accent);
+  color: var(--ink);
   font-size: 56rpx;
   font-weight: 600;
 }

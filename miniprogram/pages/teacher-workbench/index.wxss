@@ -1,39 +1,35 @@
 .workbench-page {
-  padding-top: 24rpx;
+  padding-top: var(--sp-3);
 }
 
 .has-teacher-tabbar {
-  padding-bottom: 180rpx;
+  padding-bottom: calc(164rpx + env(safe-area-inset-bottom));
 }
 
 .workbench-hero {
-  margin-bottom: 28rpx;
-  padding: 34rpx 30rpx;
-  overflow: hidden;
-  border: 1rpx solid var(--accent-line);
-  border-radius: 24rpx;
-  color: var(--ink);
-  background: var(--accent-soft);
+  margin-bottom: var(--sp-3);
+  padding: var(--sp-1) 0;
 }
 
 .hero-kicker {
-  margin-bottom: 10rpx;
-  color: var(--accent);
-  font-size: 24rpx;
+  margin-bottom: var(--sp-1);
+  color: var(--ink-3);
+  font-size: var(--text-xs);
   font-weight: 600;
 }
 
 .title {
   color: var(--ink);
-  font-size: 44rpx;
-  font-weight: 600;
+  font-size: var(--text-xl);
+  font-weight: 700;
+  line-height: 1.3;
 }
 
 .subtitle {
-  margin-top: 12rpx;
+  margin-top: var(--sp-1);
   color: var(--ink-2);
-  font-size: 26rpx;
-  line-height: 1.55;
+  font-size: var(--text-sm);
+  line-height: 1.5;
 }
 
 .status-card,
@@ -46,97 +42,96 @@
 .quick-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18rpx;
+  gap: var(--sp-2);
 }
 
 .overview-card {
-  padding: 25rpx;
-  border: 1rpx solid var(--accent-line);
-  border-radius: 24rpx;
-  background: var(--accent-soft);
-}
-
-.hidden-overview-card {
-  border-color: var(--line);
-  background: var(--warn-soft);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1rpx solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
 }
 
 .overview-number {
-  color: var(--accent);
-  font-size: 44rpx;
-  font-weight: 600;
+  color: var(--ink);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
 }
 
 .overview-label {
-  margin-top: 4rpx;
+  margin-top: var(--sp-1);
   color: var(--ink-2);
-  font-size: 24rpx;
+  font-size: var(--text-xs);
 }
 
 .section-title {
-  margin: 34rpx 0 18rpx;
+  margin: var(--sp-5) 0 var(--sp-2);
   color: var(--ink);
-  font-size: 30rpx;
+  font-size: var(--text-md);
   font-weight: 600;
 }
 
 .quick-card {
   display: flex;
   min-width: 0;
+  min-height: 120rpx;
+  box-sizing: border-box;
   align-items: center;
-  gap: 15rpx;
-  padding: 22rpx 18rpx;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
   border: 1rpx solid var(--line);
-  border-radius: 24rpx;
+  border-radius: var(--radius-md);
   background: var(--surface);
 }
 
 .quick-mark {
   display: flex;
-  flex: 0 0 52rpx;
-  height: 52rpx;
+  flex: 0 0 56rpx;
+  height: 56rpx;
   align-items: center;
   justify-content: center;
-  border-radius: 16rpx;
-  color: var(--on-fill);
-  background: var(--accent);
-  font-size: 24rpx;
+  border-radius: var(--radius-xs);
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 
-.quick-mark-add {
-  color: var(--warn);
-  background: var(--line);
-  font-size: 34rpx;
-}
-
-.quick-mark-lesson {
-  background: var(--ink-3);
-}
-
+.quick-mark-add,
+.quick-mark-lesson,
 .quick-mark-engagement {
-  color: var(--warn);
-  background: var(--warn-soft);
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-size: var(--text-sm);
+}
+
+.quick-card > view:last-child {
+  min-width: 0;
+  flex: 1;
 }
 
 .quick-title {
   color: var(--ink);
-  font-size: 26rpx;
+  font-size: var(--text-sm);
   font-weight: 600;
+  line-height: 1.4;
 }
 
 .quick-hint {
-  margin-top: 5rpx;
-  color: var(--ink-3);
-  font-size: 24rpx;
+  margin-top: var(--sp-0);
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+  line-height: 1.45;
 }
 
 .archive-head {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 24rpx;
-  margin: 38rpx 0 18rpx;
+  gap: var(--sp-3);
+  margin: var(--sp-5) 0 var(--sp-2);
 }
 
 .archive-title {
@@ -145,79 +140,81 @@
 
 .archive-hint {
   max-width: 560rpx;
-  margin-top: 9rpx;
-  color: var(--ink-3);
-  font-size: 24rpx;
+  margin-top: var(--sp-1);
+  color: var(--ink-2);
+  font-size: var(--text-xs);
   line-height: 1.55;
 }
 
 .archive-count {
   display: flex;
-  min-width: 46rpx;
-  height: 46rpx;
+  min-width: 48rpx;
+  height: 48rpx;
+  box-sizing: border-box;
   align-items: center;
   justify-content: center;
-  border-radius: 999rpx;
-  color: var(--warn);
-  background: var(--line);
-  font-size: 24rpx;
+  padding: 0 var(--sp-1);
+  border-radius: var(--radius-pill);
+  color: var(--ink-2);
+  background: var(--surface-2);
+  font-size: var(--text-xs);
   font-weight: 600;
 }
 
 .empty-card {
-  padding: 42rpx 26rpx;
+  padding: var(--sp-5) var(--sp-4);
   text-align: center;
 }
 
 .empty-icon {
   display: flex;
-  width: 62rpx;
-  height: 62rpx;
+  width: 64rpx;
+  height: 64rpx;
   margin: 0 auto;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
   color: var(--accent);
   background: var(--accent-soft);
-  font-size: 34rpx;
+  font-size: var(--text-lg);
   font-weight: 600;
 }
 
 .empty-title {
-  margin-top: 16rpx;
+  margin-top: var(--sp-2);
   color: var(--ink);
-  font-size: 30rpx;
+  font-size: var(--text-md);
   font-weight: 600;
 }
 
 .empty-hint {
-  margin-top: 8rpx;
+  margin-top: var(--sp-1);
   color: var(--ink-3);
-  font-size: 24rpx;
+  font-size: var(--text-xs);
   line-height: 1.55;
 }
 
 .hidden-student-card {
-  padding: 24rpx;
+  padding: var(--sp-3);
 }
 
 .hidden-student-main {
   display: flex;
   align-items: center;
-  gap: 18rpx;
+  gap: var(--sp-3);
 }
 
 .avatar {
   display: flex;
-  width: 70rpx;
-  height: 70rpx;
-  flex: 0 0 70rpx;
+  width: 68rpx;
+  height: 68rpx;
+  flex: 0 0 68rpx;
   align-items: center;
   justify-content: center;
-  border-radius: 24rpx;
-  color: var(--ink-2);
-  background: var(--line);
-  font-size: 30rpx;
+  border-radius: var(--radius-sm);
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-size: var(--text-md);
   font-weight: 600;
 }
 
@@ -228,34 +225,36 @@
 
 .student-name {
   color: var(--ink);
-  font-size: 30rpx;
+  font-size: var(--text-md);
   font-weight: 600;
 }
 
 .nickname {
   color: var(--ink-3);
-  font-size: 24rpx;
+  font-size: var(--text-xs);
   font-weight: 400;
 }
 
 .student-meta,
 .student-note {
-  margin-top: 7rpx;
+  margin-top: var(--sp-0);
   color: var(--ink-2);
-  font-size: 24rpx;
+  font-size: var(--text-xs);
 }
 
 .student-note {
-  color: var(--accent);
+  color: var(--ink-3);
 }
 
 .restore-btn {
-  margin-top: 20rpx;
-  padding: 17rpx;
-  border-radius: 16rpx;
+  min-height: 80rpx;
+  margin-top: var(--sp-3);
+  padding: 20rpx var(--sp-3);
+  box-sizing: border-box;
+  border-radius: var(--radius-sm);
   color: var(--accent);
   background: var(--accent-soft);
-  font-size: 26rpx;
+  font-size: var(--text-sm);
   font-weight: 600;
   text-align: center;
 }
@@ -268,20 +267,26 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 16rpx;
+  gap: var(--sp-2);
+}
+
+.calibration-head .section-title {
+  margin-bottom: 0;
 }
 
 .calibration-hint {
   color: var(--ink-3);
-  font-size: 26rpx;
+  font-size: var(--text-xs);
 }
 
 .calibration-group {
-  margin-bottom: 24rpx;
+  margin-top: var(--sp-2);
+  margin-bottom: var(--sp-3);
 }
 
 .calibration-empty {
+  margin-top: var(--sp-2);
   color: var(--ink-3);
-  font-size: 26rpx;
+  font-size: var(--text-sm);
   text-align: center;
 }

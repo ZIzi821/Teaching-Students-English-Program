@@ -55,7 +55,7 @@
         <view class="label institution-course-label">机构课程</view>
         <view class="institution-course-hint">开启后，本节课保留全部课堂记录与学习功能，个人课程进度维持原数值。</view>
       </view>
-      <switch checked="{{form.institutionCourse}}" color="#B5780F" bindchange="onInstitutionCourseChange" />
+      <switch checked="{{form.institutionCourse}}" color="#4B63D3" bindchange="onInstitutionCourseChange" />
     </view>
 
   </view>

@@ -1,7 +1,7 @@
 .prompt-page { min-height: 100vh; padding-bottom: 48rpx; }
 .hero { margin: 12rpx 6rpx 24rpx; }
 .eyebrow { color: var(--accent); font-size: 24rpx; font-weight: 600; }
-.hero-title { margin-top: 8rpx; color: var(--accent); font-size: 44rpx; font-weight: 600; }
+.hero-title { margin-top: 8rpx; color: var(--ink); font-size: 44rpx; font-weight: 600; }
 .hero-subtitle { margin-top: 8rpx; color: var(--ink-2); font-size: 26rpx; line-height: 1.6; }
 
 .center-card { margin-top: 76rpx; padding: 40rpx 30rpx; text-align: center; }

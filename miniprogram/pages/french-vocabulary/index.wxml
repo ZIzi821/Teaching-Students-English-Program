@@ -32,7 +32,7 @@
       <view class="word-eyebrow">{{currentWord.cefrLevel}} · {{currentWord.topicLabel || '法语词汇'}}</view>
       <view class="word-line">
         <text class="word-text">{{currentWord.display}}</text>
-        <button class="audio-btn" bindtap="playAudio" disabled="{{audioLoading}}" aria-label="播放法语发音">{{audioLoading ? '…' : '🔊'}}</button>
+        <button class="audio-btn" bindtap="playAudio" disabled="{{audioLoading}}" aria-label="播放法语发音">{{audioLoading ? '…' : '▶'}}</button>
       </view>
       <view wx:if="{{!revealed}}" class="recall-hint">先在心里回忆意思，再翻开答案。</view>
       <button wx:if="{{!revealed}}" class="primary-btn reveal-btn" bindtap="reveal">显示答案</button>

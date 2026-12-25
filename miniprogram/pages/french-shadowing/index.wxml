@@ -28,7 +28,7 @@
       <view class="sentence-text">{{currentSentence.text}}</view>
       <view class="sentence-translation">{{currentSentence.translation}}</view>
       <view class="sentence-note" wx:if="{{currentSentence.note}}">提示：{{currentSentence.note}}</view>
-      <button class="listen-btn" data-key="{{currentSentence.audioKey}}" bindtap="playAudio" disabled="{{audioLoading}}">{{audioLoading ? '准备发音…' : '🔊 播放示范'}}</button>
+      <button class="listen-btn" data-key="{{currentSentence.audioKey}}" bindtap="playAudio" disabled="{{audioLoading}}">{{audioLoading ? '准备发音…' : '▶ 示范发音'}}</button>
     </view>
 
     <view class="repeat-hint">听完后自己读一遍，专注模仿节奏和发音。</view>

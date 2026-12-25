@@ -1,7 +1,7 @@
-.practice-page { min-height: 100vh; background: var(--accent-soft), var(--surface-2); }
+.practice-page { min-height: 100vh; background: var(--bg); }
 .hero { margin: 12rpx 6rpx 26rpx; }
 .eyebrow { color: var(--accent); font-size: 24rpx; font-weight: 600;  }
-.hero-title { margin-top: 8rpx; color: var(--accent); font-size: 56rpx; font-weight: 600; }
+.hero-title { margin-top: 8rpx; color: var(--ink); font-size: 56rpx; font-weight: 600; }
 .hero-subtitle { margin-top: 9rpx; color: var(--ink-2); font-size: 24rpx; }
 .instruction-card { padding: 30rpx; }
 .mode-pill { display: inline-block; padding: 8rpx 14rpx; border-radius: 999rpx; color: var(--accent); background: var(--accent-soft); font-size: 24rpx; font-weight: 600; }
